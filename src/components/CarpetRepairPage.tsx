@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Camera,
   Check,
@@ -14,7 +14,6 @@ import {
   Ruler,
   Scissors,
   ShieldAlert,
-  Sparkles,
   Store,
   Truck,
 } from 'lucide-react';
@@ -35,38 +34,101 @@ interface CarpetRepairPageProps {
   onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
+const STORE_DETAIL_HREFS: Record<string, string> = {
+  'as-teixugueiras': '/tienda-mimos-navia-vigo',
+  'gregorio-espino': '/tienda-mimos-gregorio-espino-vigo',
+  'rua-venezuela': '/tienda-mimos-venezuela-vigo',
+};
+
+const COMARCA_LOCALIDADES = new Set([
+  'Redondela',
+  'Gondomar',
+  'Ponteareas',
+  'O Porriño',
+  'Mos',
+  'Nigrán',
+]);
+
 const REPAIR_MODALITIES = [
-  'Solo reparación (sin necesidad de limpieza previa)',
-  'Limpieza en taller + reparación en el mismo encargo',
+  {
+    id: 'solo-reparacion' as const,
+    value: 'Solo reparación (sin necesidad de limpieza previa)',
+    shortLabel: 'Solo reparación',
+  },
+  {
+    id: 'limpieza-mas-reparacion' as const,
+    value: 'Limpieza en taller + reparación en el mismo encargo',
+    shortLabel: 'Limpieza + reparación',
+  },
 ];
 
 const REPAIR_WORK_TYPES = [
-  'Flecos sueltos, rotos o desgastados en cabeceras',
-  'Festón lateral, ribete o borde perimetral abierto',
-  'Esquinas abiertas o descosidos entre borde y cabecera',
-  'Rotura puntual, polilla o daño complejo (para valorar viabilidad)',
+  {
+    specId: 'flecos',
+    value: 'Flecos sueltos, rotos o desgastados en cabeceras',
+    shortLabel: 'Flecos sueltos o rotos',
+  },
+  {
+    specId: 'feston-ribete',
+    value: 'Festón lateral, ribete o borde perimetral abierto',
+    shortLabel: 'Festón y ribetes laterales',
+  },
+  {
+    specId: 'esquinas-descosidos',
+    value: 'Esquinas abiertas o descosidos entre borde y cabecera',
+    shortLabel: 'Esquinas y descosidos',
+  },
+  {
+    specId: 'roturas-valoracion',
+    value: 'Rotura puntual, polilla o daño complejo (para valorar viabilidad)',
+    shortLabel: 'Roturas o daños a valorar',
+  },
+];
+
+const TRAMO_PRESETS: { label: string; value: string; unit: 'cm' | 'm' }[] = [
+  { label: 'No lo medí aún', value: '', unit: 'cm' },
+  { label: '1 esquina (~30 cm)', value: '30', unit: 'cm' },
+  { label: '1 extremo (~1,70 m)', value: '1,70', unit: 'm' },
+  { label: '2 extremos (~3,40 m)', value: '3,40', unit: 'm' },
 ];
 
 const RUG_TYPES = [
-  'Lana o anudada a mano / oriental / persa',
-  'Kilim, algodón o tejido plano',
-  'Sintética / alfombra de salón',
-  'No estoy seguro / Sin etiqueta (envío foto del frente y reverso)',
+  {
+    value: 'Lana o anudada a mano / oriental / persa',
+    shortLabel: 'Lana / oriental',
+  },
+  {
+    value: 'Kilim, algodón o tejido plano',
+    shortLabel: 'Kilim / algodón',
+  },
+  {
+    value: 'Sintética / alfombra de salón',
+    shortLabel: 'Sintética / salón',
+  },
+  {
+    value: 'No estoy seguro / Sin etiqueta (envío foto del frente y reverso)',
+    shortLabel: 'No estoy seguro',
+  },
 ];
 
 const DELIVERY_MODES = [
-  'Entrega y recogida en Tienda Navia (C/ Teixugueiras, 11)',
-  'Entrega y recogida en Tienda Venezuela (Rúa de Venezuela, 29, Entreplanta)',
-  'Entrega y recogida en Tienda Gregorio Espino (Avda. Gregorio Espino, 42)',
-  'Quiero consultar recogida y entrega a domicilio (con Mimo)',
+  {
+    value: 'Entrega y recogida en Tienda Navia (C/ Teixugueiras, 11)',
+    shortLabel: 'Tienda Navia',
+  },
+  {
+    value: 'Entrega y recogida en Tienda Venezuela (Rúa de Venezuela, 29, Entreplanta)',
+    shortLabel: 'Tienda Venezuela',
+  },
+  {
+    value: 'Entrega y recogida en Tienda Gregorio Espino (Avda. Gregorio Espino, 42)',
+    shortLabel: 'Gregorio Espino',
+  },
+  {
+    value: 'Quiero consultar recogida y entrega a domicilio (con Mimo)',
+    shortLabel: 'Recogida en casa',
+  },
 ];
-
-const SPEC_TO_FORM_TYPE: Record<string, string> = {
-  flecos: REPAIR_WORK_TYPES[0],
-  'feston-ribete': REPAIR_WORK_TYPES[1],
-  'esquinas-descosidos': REPAIR_WORK_TYPES[2],
-  'roturas-valoracion': REPAIR_WORK_TYPES[3],
-};
 
 export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }) => {
   const [activeSpecId, setActiveSpecId] = useState<string>(
@@ -75,34 +137,31 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
   const [activeModeId, setActiveModeId] = useState<'solo-reparacion' | 'limpieza-mas-reparacion'>(
     'solo-reparacion'
   );
+  const [mobileGuideTab, setMobileGuideTab] = useState<'fotos' | 'criterios'>('fotos');
 
-  const [modalidad, setModalidad] = useState(REPAIR_MODALITIES[0]);
-  const [trabajoNecesario, setTrabajoNecesario] = useState(REPAIR_WORK_TYPES[0]);
+  const [modalidad, setModalidad] = useState(REPAIR_MODALITIES[0].value);
+  const [trabajoNecesario, setTrabajoNecesario] = useState(REPAIR_WORK_TYPES[0].value);
   const [tramoAfectado, setTramoAfectado] = useState('');
-  const [tipoAlfombra, setTipoAlfombra] = useState(RUG_TYPES[0]);
+  const [unidadTramo, setUnidadTramo] = useState<'cm' | 'm'>('cm');
+  const [tipoAlfombra, setTipoAlfombra] = useState(RUG_TYPES[0].value);
   const [localidad, setLocalidad] = useState('Vigo');
-  const [formaEntrega, setFormaEntrega] = useState(DELIVERY_MODES[0]);
+  const [formaEntrega, setFormaEntrega] = useState(DELIVERY_MODES[0].value);
   const [notas, setNotas] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const activeSpec =
-    SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades.find(
-      (item) => item.id === activeSpecId
-    ) ?? SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades[0];
-
-  const activeMode =
-    SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades.find(
-      (item) => item.id === activeModeId
-    ) ?? SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades[0];
-
   const buildRepairWhatsAppMessage = () => {
+    const cleanTramo = tramoAfectado.trim();
+    const tramoTexto = cleanTramo
+      ? /[a-zA-Z]/.test(cleanTramo)
+        ? cleanTramo
+        : `${cleanTramo} ${unidadTramo}`
+      : 'pendiente de medir (te lo indico con la foto)';
+
     const lines = [
       'Hola, Mimo. Quiero consultar la reparación o restauración de una alfombra para que la valore el restaurador.',
       `Modalidad: ${modalidad}`,
       `Trabajo necesario: ${trabajoNecesario}`,
-      `Tramo o lados afectados (cm/m): ${
-        tramoAfectado.trim() || 'pendiente de medir (te lo indico con la foto)'
-      }`,
+      `Tramo o lados afectados: ${tramoTexto}`,
       `Tipo de alfombra: ${tipoAlfombra}`,
       `Localidad: ${localidad}`,
       `Entrega o recogida: ${formaEntrega}`,
@@ -128,238 +187,298 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
     }
   };
 
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const scrollToFormWithPreset = (
     specId?: string,
     mode?: 'solo-reparacion' | 'limpieza-mas-reparacion'
   ) => {
-    if (specId && SPEC_TO_FORM_TYPE[specId]) {
-      setTrabajoNecesario(SPEC_TO_FORM_TYPE[specId]);
+    const matchedWork = REPAIR_WORK_TYPES.find((w) => w.specId === specId);
+    if (matchedWork) {
+      setTrabajoNecesario(matchedWork.value);
     }
     if (mode === 'solo-reparacion') {
-      setModalidad(REPAIR_MODALITIES[0]);
+      setModalidad(REPAIR_MODALITIES[0].value);
     } else if (mode === 'limpieza-mas-reparacion') {
-      setModalidad(REPAIR_MODALITIES[1]);
+      setModalidad(REPAIR_MODALITIES[1].value);
     }
-    const el = document.getElementById('consulta-reparacion-alfombra');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollToSection('consulta-reparacion-alfombra');
   };
 
+  const isComarca =
+    COMARCA_LOCALIDADES.has(localidad) || localidad === 'Otra localidad cercana a Vigo';
+
   return (
-    <MotionConfig reducedMotion="user">
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="focus:outline-hidden bg-white text-slate-900 border-b border-slate-200"
-      >
-        {/* 1. CABECERA LUMINOSA */}
-        <PageHeroLight
-          breadcrumbs={[
-            { label: 'Inicio', href: '/' },
-            { label: 'Limpieza de alfombras', href: '/limpieza-alfombras-vigo' },
-            { label: 'Reparación de alfombras en Vigo' },
-          ]}
-          onNavigate={onNavigate}
-          kicker="Solo reparación o limpieza + arreglo · Restaurador especialista colaborador"
-          title={SERVICIO_REPARACION_ALFOMBRAS_DATA.h1}
-          description={SERVICIO_REPARACION_ALFOMBRAS_DATA.subtituloCabecera}
-          note={SERVICIO_REPARACION_ALFOMBRAS_DATA.aclaracionOperativa}
-          whatsappHref={whatsappUrl}
-          whatsappLabel="Consultar reparación por WhatsApp"
-          onWhatsAppClick={() =>
-            trackWhatsAppClick(SERVICIO_REPARACION_ALFOMBRAS_DATA.url, 'service_detail', {
-              service_id: 'reparacion-alfombras',
-            })
-          }
-          secondaryAction={{
-            label: 'Ver tiendas y recogida',
-            href: '#puntos-entrega-reparacion',
-            icon: <Store className="w-4 h-4 shrink-0" aria-hidden="true" />,
-            isInternalRoute: false,
-          }}
-          image={{
-            src: reparacionAlfombrasImg,
-            alt: 'Trabajo artesanal de remate de flecos y festón lateral sobre una alfombra tejida en mesa de restauración',
-            caption:
-              'Remate de flecos, festón perimetral y refuerzo de esquinas valorados por restaurador especialista mediante colaborador de Tintorería Mimos.',
-            fallbackTitle: 'Reparación y restauración de alfombras en Vigo',
-            fallbackSubtitle: 'Recepción en tiendas y recogida concertada a domicilio',
-          }}
-        />
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="font-editorial-body focus:outline-hidden bg-white text-slate-800"
+    >
+      {/* 1. CABECERA LUMINOSA EDITORIAL + MOBILE-FIRST */}
+      <PageHeroLight
+        editorial
+        compactMobile
+        breadcrumbs={[
+          { label: 'Inicio', href: '/' },
+          { label: 'Limpieza de alfombras', href: '/limpieza-alfombras-vigo' },
+          { label: 'Reparación de alfombras en Vigo' },
+        ]}
+        onNavigate={onNavigate}
+        kicker="Solo reparación o limpieza + arreglo · Restaurador especialista colaborador"
+        title={SERVICIO_REPARACION_ALFOMBRAS_DATA.h1}
+        mobileDescription="Frena el deshilachado antes de que alcance el tejido: contrata solo reparación o limpieza + arreglo en nuestras 3 tiendas propias de Vigo o a domicilio."
+        description={SERVICIO_REPARACION_ALFOMBRAS_DATA.subtituloCabecera}
+        note={SERVICIO_REPARACION_ALFOMBRAS_DATA.aclaracionOperativa}
+        mobileNoteLabel="¿Cómo trabaja el restaurador colaborador? Ver nota"
+        mobileNoteHideLabel="Ocultar nota sobre el restaurador"
+        whatsappHref={whatsappUrl}
+        whatsappLabel="Consultar reparación por WhatsApp"
+        onWhatsAppClick={() =>
+          trackWhatsAppClick(SERVICIO_REPARACION_ALFOMBRAS_DATA.url, 'service_detail', {
+            service_id: 'reparacion-alfombras',
+          })
+        }
+        secondaryAction={{
+          label: 'Preparar consulta con fotos',
+          href: '#consulta-reparacion-alfombra',
+          icon: <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />,
+          isInternalRoute: false,
+        }}
+        image={{
+          src: reparacionAlfombrasImg,
+          sizes: '(max-width: 1023px) 100vw, 42vw',
+          alt: 'Trabajo artesanal de remate de flecos y festón lateral sobre una alfombra tejida en mesa de restauración',
+          caption:
+            'Remate de flecos, festón perimetral y refuerzo de esquinas valorados por restaurador especialista colaborador.',
+          fallbackTitle: 'Reparación y restauración de alfombras en Vigo',
+          fallbackSubtitle: 'Recepción en 3 tiendas propias y recogida concertada a domicilio',
+        }}
+        extraContent={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs font-medium text-slate-600">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileGuideTab('fotos');
+                scrollToSection('guia-fotos-valoracion');
+              }}
+              className="inline-flex items-center min-h-[44px] hover:text-[#0C65A1] underline-offset-4 hover:underline transition-colors cursor-pointer"
+            >
+              Qué 4 fotos necesita el restaurador ↓
+            </button>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <a
+              href="/limpieza-alfombras-vigo"
+              onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
+              className="inline-flex items-center gap-1 min-h-[44px] hover:text-[#0C65A1] underline-offset-4 hover:underline transition-colors"
+            >
+              <span>Ver limpieza de alfombras</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        }
+      />
 
-        {/* 2. ESPECIALIDADES DE REPARACIÓN + MODALIDAD FLEXIBLE (Blanco) */}
-        <section className="py-14 lg:py-20 bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-            {/* Selector de modalidad: Solo reparación vs Limpieza + Reparación */}
-            <div>
-              <div className="max-w-3xl mb-6 space-y-1.5">
-                <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
-                  Contratación flexible según lo que necesite tu pieza
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                  Elige solo reparación o combina limpieza + arreglo en un viaje
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-5 flex flex-col gap-3">
-                  {SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades.map((mode) => {
-                    const isSelected = mode.id === activeModeId;
-                    return (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => setActiveModeId(mode.id)}
-                        className={`text-left min-h-[72px] p-5 rounded-sm border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-[#0F76BB] border-l-4 border-l-[#0F76BB] bg-[#EDF5FD]'
-                            : 'border-slate-200 bg-white hover:border-[#0F76BB]'
-                        }`}
-                      >
-                        <p className="text-xs font-mono font-bold text-[#0C65A1] mb-1">
-                          {mode.etiqueta}
-                        </p>
-                        <p className="text-base sm:text-lg font-extrabold text-[#002147]">
-                          {mode.titulo}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="lg:col-span-7">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeMode.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="h-full rounded-sm border border-[#0F76BB]/25 bg-[#EDF5FD] p-6 sm:p-8 flex flex-col justify-between space-y-5"
-                    >
-                      <div className="space-y-3">
-                        <p className="text-xs font-mono font-bold text-[#0C65A1]">
-                          {activeMode.etiqueta}
-                        </p>
-                        <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147]">
-                          {activeMode.titulo}
-                        </h3>
-                        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                          {activeMode.resumen}
-                        </p>
-                        <ul className="space-y-2.5 pt-3 border-t border-[#0F76BB]/20">
-                          {activeMode.puntos.map((pt) => (
-                            <li
-                              key={pt}
-                              className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
-                            >
-                              <CheckCircle2
-                                className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
-                                aria-hidden="true"
-                              />
-                              <span>{pt}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => scrollToFormWithPreset(activeSpecId, activeMode.id)}
-                          className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow-xs"
-                        >
-                          <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>Preparar consulta con esta opción</span>
-                        </button>
-                        {activeMode.id === 'limpieza-mas-reparacion' && (
-                          <a
-                            href="/limpieza-alfombras-vigo"
-                            onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap"
-                          >
-                            <span>Ver cómo limpiamos alfombras</span>
-                            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
+      {/* 2. MODALIDADES FLEXIBLES Y CATÁLOGO DE DAÑOS (#FFFFFF, DOM único sin ocultar contenido SEO en escritorio) */}
+      <section className="py-12 sm:py-16 lg:py-24 bg-white border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
+          {/* Bloque A: Solo reparación vs Limpieza + Reparación */}
+          <div className="space-y-5 sm:space-y-7">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
+                Contratación flexible según tu pieza
+              </p>
+              <h2 className="font-editorial-display text-[1.7rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
+                Elige solo reparación o combina limpieza + arreglo en un viaje
+              </h2>
             </div>
 
-            {/* Catálogo interactivo de 4 daños y restauraciones frecuentes */}
-            <div className="pt-10 border-t border-slate-200">
-              <div className="max-w-3xl mb-6 space-y-1.5">
-                <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
-                  Actuación temprana para frenar el deterioro del nudo
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                  Qué daños de alfombra valoramos con nuestro restaurador colaborador
-                </h2>
-              </div>
+            {/* Selector móvil de 2 pestañas; en escritorio ambas opciones visibles lado a lado */}
+            <div
+              role="tablist"
+              aria-label="Modalidades de contratación de reparación"
+              className="grid grid-cols-2 border-b border-slate-200 md:hidden"
+            >
+              {SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades.map((mode) => {
+                const isSelected = mode.id === activeModeId;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setActiveModeId(mode.id);
+                      const matched = REPAIR_MODALITIES.find((m) => m.id === mode.id);
+                      if (matched) setModalidad(matched.value);
+                    }}
+                    className={`min-h-[44px] px-2 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#002147] text-[#002147] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-[#002147]'
+                    }`}
+                  >
+                    {mode.id === 'solo-reparacion' ? 'Solo reparación' : 'Limpieza + arreglo'}
+                  </button>
+                );
+              })}
+            </div>
 
-              <div
-                role="tablist"
-                aria-label="Especialidades de reparación de alfombras"
-                className="flex flex-wrap gap-2.5 mb-6"
-              >
-                {SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades.map((spec) => {
-                  const isActive = spec.id === activeSpecId;
-                  return (
-                    <button
-                      key={spec.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveSpecId(spec.id)}
-                      className={`min-h-[44px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer border whitespace-nowrap ${
-                        isActive
-                          ? 'bg-[#002147] text-white border-[#002147]'
-                          : 'bg-white text-[#002147] border-slate-200 hover:border-[#0F76BB]'
-                      }`}
-                    >
-                      {spec.tituloCorto}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeSpec.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="rounded-sm border border-slate-200 bg-[#F7F6F2] p-6 sm:p-8 lg:p-10"
-                >
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    <div className="lg:col-span-7 space-y-4">
-                      <p className="text-xs font-mono font-bold text-[#0C65A1]">
-                        {activeSpec.soporte}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              {SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades.map((mode) => {
+                const isSelected = mode.id === activeModeId;
+                const isCombined = mode.id === 'limpieza-mas-reparacion';
+                return (
+                  <article
+                    key={mode.id}
+                    className={`rounded-2xl border p-5 sm:p-7 flex-col justify-between space-y-5 ${
+                      isCombined
+                        ? 'border-[#0F76BB]/25 bg-[#F4F9FE]'
+                        : 'border-slate-200/80 bg-[#FAF9F6]'
+                    } ${isSelected ? 'flex' : 'hidden md:flex'}`}
+                  >
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium text-[#0C65A1]">
+                        {mode.etiqueta}
                       </p>
-                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147] tracking-tight">
-                        {activeSpec.titulo}
+                      <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] leading-snug">
+                        {mode.titulo}
                       </h3>
-                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                        {activeSpec.descripcion}
+                      <p className="text-sm sm:text-[15px] text-slate-700 leading-[1.65]">
+                        {mode.resumen}
                       </p>
 
-                      <div className="pt-2 space-y-2.5">
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-[#002147]">
+                      <ul className="space-y-2.5 pt-3 border-t border-slate-200/70">
+                        {mode.puntos.map((pt) => (
+                          <li
+                            key={pt}
+                            className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                          >
+                            <CheckCircle2
+                              className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveModeId(mode.id);
+                          scrollToFormWithPreset(activeSpecId, mode.id);
+                        }}
+                        className="min-h-[46px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {isCombined
+                            ? 'Pedir limpieza + reparación'
+                            : 'Consultar solo reparación'}
+                        </span>
+                      </button>
+
+                      {isCombined && (
+                        <a
+                          href="/limpieza-alfombras-vigo"
+                          onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
+                          className="inline-flex items-center justify-center sm:justify-start gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#0C65A1] hover:underline whitespace-nowrap"
+                        >
+                          <span>Ver limpieza de alfombras</span>
+                          <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bloque B: Qué daños valoramos (Móvil con chips de 1 toque / Escritorio 4 casos abiertos en 2×2) */}
+          <div className="pt-10 sm:pt-12 border-t border-slate-200/80 space-y-5 sm:space-y-7">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
+                Actuación temprana para frenar el deterioro del nudo
+              </p>
+              <h2 className="font-editorial-display text-[1.7rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
+                Qué daños de alfombra valoramos con nuestro restaurador colaborador
+              </h2>
+            </div>
+
+            {/* Conmutador táctil en móvil para no apilar 4 tarjetas largas */}
+            <div
+              role="tablist"
+              aria-label="Especialidades de reparación de alfombras"
+              className="grid grid-cols-2 gap-2 md:hidden"
+            >
+              {SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades.map((spec) => {
+                const isActive = spec.id === activeSpecId;
+                return (
+                  <button
+                    key={spec.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveSpecId(spec.id);
+                      const matchedWork = REPAIR_WORK_TYPES.find((w) => w.specId === spec.id);
+                      if (matchedWork) setTrabajoNecesario(matchedWork.value);
+                    }}
+                    className={`min-h-[48px] px-3 py-2 rounded-full text-xs font-medium leading-snug transition-colors cursor-pointer border text-center flex items-center justify-center ${
+                      isActive
+                        ? 'bg-[#002147] text-white border-[#002147]'
+                        : 'bg-[#FAF9F6] text-[#002147] border-slate-200 hover:border-[#0C65A1]'
+                    }`}
+                  >
+                    {spec.tituloCorto}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              {SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades.map((spec) => {
+                const isActive = spec.id === activeSpecId;
+                return (
+                  <article
+                    key={spec.id}
+                    className={`rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 sm:p-7 flex-col justify-between space-y-5 ${
+                      isActive ? 'flex' : 'hidden md:flex'
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs font-medium text-[#0C65A1] mb-1">
+                          {spec.soporte}
+                        </p>
+                        <h3 className="font-editorial-display text-xl sm:text-[1.35rem] font-medium text-[#002147] leading-snug">
+                          {spec.titulo}
+                        </h3>
+                      </div>
+
+                      <p className="text-sm text-slate-600 leading-[1.65]">
+                        {spec.descripcion}
+                      </p>
+
+                      <div className="space-y-2 pt-1">
+                        <p className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[#002147]">
                           Situaciones habituales que revisamos
                         </p>
-                        <ul className="space-y-2">
-                          {activeSpec.causasHabituales.map((causa) => (
+                        <ul className="space-y-1.5">
+                          {spec.causasHabituales.map((causa) => (
                             <li
                               key={causa}
-                              className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
+                              className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed"
                             >
                               <Scissors
-                                className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                                className="w-3.5 h-3.5 text-[#0C65A1] shrink-0 mt-1"
                                 aria-hidden="true"
                               />
                               <span>{causa}</span>
@@ -369,559 +488,381 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 space-y-4">
-                      <div className="rounded-sm bg-white border border-slate-200 p-5 sm:p-6 space-y-3">
-                        <div className="flex items-center gap-2 text-[#002147] font-extrabold text-sm">
-                          <ShieldAlert className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                          <span>Criterio real del restaurador colaborador</span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                          {activeSpec.criterioRestaurador}
+                    <div className="space-y-3 pt-3 border-t border-slate-200/80">
+                      <div className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+                        <ShieldAlert
+                          className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <p>
+                          <strong className="font-semibold text-[#002147]">
+                            Criterio del restaurador:
+                          </strong>{' '}
+                          {spec.criterioRestaurador}
                         </p>
                       </div>
 
                       <button
                         type="button"
-                        onClick={() => scrollToFormWithPreset(activeSpec.id, activeModeId)}
-                        className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-lg transition-colors cursor-pointer shadow-xs"
+                        onClick={() => {
+                          setActiveSpecId(spec.id);
+                          scrollToFormWithPreset(spec.id, activeModeId);
+                        }}
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-full transition-colors cursor-pointer"
                       >
                         <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>Valorar este caso con fotos</span>
                       </button>
                     </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+                  </article>
+                );
+              })}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* 3. CÓMO TRABAJA EL RESTAURADOR COLABORADOR Y LÍMITES REALES (#F7F6F2) */}
-        <section className="py-14 lg:py-20 bg-[#F7F6F2] border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-2">
-              <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
-                Operativa transparente de principio a fin
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                Cómo gestionamos la reparación con nuestro restaurador colaborador
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                En Tintorería Mimos recepcionamos tu pieza con total comodidad en Vigo mientras la intervención técnica corre a cargo de un especialista en restauración textil.
-              </p>
-            </div>
+      {/* 3. CÓMO FUNCIONA EN 4 PASOS + VIABILIDAD DEL REVERSO (#FAF9F6, DOM único responsive) */}
+      <section className="py-12 sm:py-16 lg:py-24 bg-[#FAF9F6] border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
+              Operativa transparente de principio a fin
+            </p>
+            <h2 className="font-editorial-display text-[1.7rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
+              Cómo gestionamos la reparación con nuestro restaurador colaborador
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
+              En Tintorería Mimos recepcionamos tu pieza cómodamente en Vigo mientras la intervención artesanal corre a cargo de un especialista en restauración textil.
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {SERVICIO_REPARACION_ALFOMBRAS_DATA.pasosColaborador.map((paso) => (
-                <article
-                  key={paso.num}
-                  className="rounded-sm border border-slate-200 bg-white p-6 space-y-3"
-                >
-                  <p className="text-xs font-mono tabular-nums font-bold text-[#0C65A1]">
-                    PASO {paso.num}
-                  </p>
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#002147]">
+          {/* Lista única DOM: en móvil flujo editorial compacto con divide-y; en escritorio 4 columnas con filete superior */}
+          <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 md:gap-8 divide-y divide-slate-200/80 md:divide-y-0 border-y md:border-y-0 border-slate-200/80">
+            {SERVICIO_REPARACION_ALFOMBRAS_DATA.pasosColaborador.map((paso) => (
+              <li
+                key={paso.num}
+                className="py-4 md:py-0 md:pt-5 md:border-t md:border-slate-200/90 flex md:block items-start gap-3.5 md:space-y-2"
+              >
+                <span className="font-editorial-display text-2xl md:text-3xl font-normal text-[#0C65A1] md:block tabular-nums shrink-0 leading-none pt-0.5 md:pt-0">
+                  {paso.num}
+                </span>
+                <div className="space-y-1">
+                  <h3 className="text-[15px] md:text-base lg:text-lg font-semibold text-[#002147] leading-snug">
                     {paso.titulo}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-[1.6] md:leading-[1.65]">
                     {paso.descripcion}
                   </p>
-                </article>
-              ))}
-            </div>
+                </div>
+              </li>
+            ))}
+          </ol>
 
-            {/* Bloque honesto de viabilidad técnica y reverso */}
-            <div className="rounded-sm border border-[#0F76BB]/25 bg-[#EDF5FD] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 space-y-3">
-                <p className="text-xs font-bold text-[#0C65A1] uppercase tracking-wider">
-                  Honestidad técnica antes de que te desplaces
-                </p>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147]">
-                  ¿Por qué la viabilidad y el presupuesto los confirma siempre el restaurador?
-                </h3>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  No todas las alfombras responden igual a la aguja: una alfombra anudada de lana suele consolidar muy bien flecos y festones, mientras que piezas con soporte trasero de látex reseco o cuarteado por los años, humedad podrida o pérdida masiva de trama pueden no admitir costura fiable. Revisamos contigo el frente y el reverso para decírtelo con claridad antes de empezar.
-                </p>
+          {/* Bloque honesto de viabilidad técnica y estado del reverso */}
+          <div className="rounded-2xl border border-[#0F76BB]/20 bg-[#F4F9FE] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-2.5">
+              <p className="text-xs font-medium text-[#0C65A1] uppercase tracking-[0.06em]">
+                Honestidad técnica antes de que te desplaces
+              </p>
+              <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] leading-snug">
+                ¿Por qué la viabilidad y el presupuesto los confirma siempre el restaurador?
+              </h3>
+              <p className="text-sm text-slate-700 leading-[1.7]">
+                No todas las alfombras responden igual a la aguja: una alfombra anudada de lana suele consolidar muy bien flecos y festones, mientras que piezas con soporte trasero de látex reseco o cuarteado por los años, humedad podrida o pérdida masiva de trama pueden no admitir costura fiable. Revisamos contigo frente y reverso para decírtelo con claridad antes de empezar.
+              </p>
+            </div>
+            <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <p className="font-semibold text-[#002147]">
+                Lo que comprobamos antes de aceptar la pieza:
+              </p>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>Resistencia de la urdimbre y primer nudo junto al borde</span>
               </div>
-              <div className="lg:col-span-5 rounded-sm bg-white border border-slate-200 p-5 sm:p-6 space-y-2.5 text-xs sm:text-sm text-slate-700">
-                <p className="font-extrabold text-[#002147]">
-                  Lo que comprobamos antes de aceptar la pieza:
-                </p>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>Resistencia de la urdimbre y primer nudo junto al borde</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>Estado del reverso (yute, algodón o goma/látex)</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>Si precisa limpieza previa o puede ir directa a reparación</span>
-                </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>Estado del reverso (yute, algodón o base de goma/látex)</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>Si precisa limpieza previa o puede ir directa a reparación</span>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* 4. CONSULTOR GUIADO DE WHATSAPP + GUÍA DE FOTOS PARA EL RESTAURADOR (#EDF5FD) */}
-        <section
-          id="consulta-reparacion-alfombra"
-          className="py-14 lg:py-20 bg-[#EDF5FD] border-b border-slate-200"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-10 space-y-2">
-              <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+      {/* 4. CONSULTOR TÁCTIL DE WHATSAPP + GUÍA DE FOTOS CON OSITO (#F4F9FE) */}
+      <section
+        id="consulta-reparacion-alfombra"
+        className="py-12 sm:py-16 lg:py-24 bg-[#F4F9FE] border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-8 sm:mb-10 space-y-2">
+            <div className="inline-flex items-center gap-3">
+              <img
+                src="/images/ositos/osito-arreglo-alfombras.webp"
+                alt=""
+                aria-hidden="true"
+                width={52}
+                height={52}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-13 h-13 object-contain mix-blend-multiply shrink-0"
+              />
+              <span className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
                 Valoración previa por foto · WhatsApp {CONTACT_INFO.whatsappNumber}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                Prepara los datos de tu alfombra para que el restaurador la valore
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700">
-                Como un enlace de WhatsApp solo abre con texto, prepara aquí tu ficha y justo al entrar en el chat envíanos las fotografías del borde o fleco y del reverso.
-              </p>
+              </span>
             </div>
+            <h2 className="font-editorial-display text-[1.75rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
+              Prepara los datos de tu alfombra para que el restaurador la valore
+            </h2>
+            <p className="sm:hidden text-sm text-slate-600 leading-[1.65]">
+              Marca tu caso en unos segundos para abrir WhatsApp con el resumen listo; dentro del chat podrás adjuntar las fotos del daño y del reverso.
+            </p>
+            <p className="hidden sm:block text-base text-slate-600 leading-[1.7]">
+              Como un enlace de WhatsApp solo abre con texto, prepara aquí tu ficha y justo al entrar en el chat envíanos las fotografías del fleco, borde o rotura y del reverso.
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Configurador */}
-              <div className="lg:col-span-7 rounded-sm border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="rep-modalidad"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      1. Modalidad de encargo
-                    </label>
-                    <select
-                      id="rep-modalidad"
-                      value={modalidad}
-                      onChange={(e) => setModalidad(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    >
-                      {REPAIR_MODALITIES.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="rep-trabajo"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      2. Reparación que necesitas
-                    </label>
-                    <select
-                      id="rep-trabajo"
-                      value={trabajoNecesario}
-                      onChange={(e) => setTrabajoNecesario(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    >
-                      {REPAIR_WORK_TYPES.map((w) => (
-                        <option key={w} value={w}>
-                          {w}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="rep-tramo"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      3. Tramo o lados afectados (cm o m)
-                    </label>
-                    <input
-                      id="rep-tramo"
-                      type="text"
-                      value={tramoAfectado}
-                      onChange={(e) => setTramoAfectado(e.target.value)}
-                      placeholder="Ej.: 1,70 m de flecos en un lado / 35 cm de festón"
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="rep-tipo"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      4. Tipo de alfombra (si lo conoces)
-                    </label>
-                    <select
-                      id="rep-tipo"
-                      value={tipoAlfombra}
-                      onChange={(e) => setTipoAlfombra(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    >
-                      {RUG_TYPES.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="rep-localidad"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      5. Localidad
-                    </label>
-                    <select
-                      id="rep-localidad"
-                      value={localidad}
-                      onChange={(e) => setLocalidad(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    >
-                      {ZONAS_SERVICIO.map((loc) => (
-                        <option key={loc} value={loc}>
-                          {loc}
-                        </option>
-                      ))}
-                      <option value="Otra localidad cercana a Vigo">
-                        Otra localidad cercana a Vigo
-                      </option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="rep-entrega"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
-                    >
-                      6. Tienda de entrega o recogida
-                    </label>
-                    <select
-                      id="rep-entrega"
-                      value={formaEntrega}
-                      onChange={(e) => setFormaEntrega(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                    >
-                      {DELIVERY_MODES.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Configurador táctil mobile-first */}
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
+              {/* 1. Modalidad (1 toque) */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-700">
+                  1. Modalidad de encargo
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {REPAIR_MODALITIES.map((m) => {
+                    const active = modalidad === m.value;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setModalidad(m.value)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#002147] border-[#002147] text-white'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                        }`}
+                      >
+                        {m.shortLabel}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div>
+              {/* 2. Tipo de reparación (1 toque) */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-700">
+                  2. ¿Qué parte necesita reparación?
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {REPAIR_WORK_TYPES.map((w) => {
+                    const active = trabajoNecesario === w.value;
+                    return (
+                      <button
+                        key={w.specId}
+                        type="button"
+                        onClick={() => setTrabajoNecesario(w.value)}
+                        aria-pressed={active}
+                        className={`min-h-[48px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium leading-snug border transition-colors cursor-pointer text-center flex items-center justify-center ${
+                          active
+                            ? 'bg-[#002147] border-[#002147] text-white'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                        }`}
+                      >
+                        {w.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Tramo aproximado con atajos táctiles + teclado numérico */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <label
-                    htmlFor="rep-notas"
-                    className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                    htmlFor="rep-tramo"
+                    className="text-xs font-semibold text-slate-700"
                   >
-                    Notas adicionales (medida total de la alfombra, si está enrollada, manchas si añades limpieza...)
+                    3. Tramo afectado (opcional)
                   </label>
-                  <textarea
-                    id="rep-notas"
-                    rows={2}
-                    value={notas}
-                    onChange={(e) => setNotas(e.target.value)}
-                    placeholder="Ej.: Alfombra de lana de 2,40 × 1,70 m. El aspirador arrancó parte de los flecos de un extremo."
-                    className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
-                  />
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackWhatsAppClick(
-                        SERVICIO_REPARACION_ALFOMBRAS_DATA.url,
-                        'service_detail',
-                        { service_id: 'reparacion-alfombras-builder' }
-                      )
-                    }
-                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm sm:text-base py-3 px-5 rounded-lg transition-colors sm:whitespace-nowrap shadow-xs"
-                  >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Abrir WhatsApp para enviar fotos</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-[#002147] bg-white hover:bg-[#002147] hover:text-white px-4 py-3 rounded-lg text-xs font-bold text-[#002147] cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 text-[#147A3E]" aria-hidden="true" />
-                        <span>Copiado</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Copiar texto</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Barra lateral: Qué 3 fotos enviar + Cómo calcula el restaurador */}
-              <aside className="lg:col-span-5 space-y-6">
-                <div className="rounded-sm border border-[#0F76BB]/25 bg-white/90 p-6 sm:p-7 space-y-4">
-                  <div className="flex items-center gap-2 text-[#0C65A1]">
-                    <Camera className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <h3 className="text-lg font-extrabold text-[#002147]">
-                      Qué fotos enviar en el chat
-                    </h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {SERVICIO_REPARACION_ALFOMBRAS_DATA.fotosNecesarias.map((foto) => (
-                      <li key={foto.titulo} className="text-xs sm:text-sm space-y-0.5">
-                        <p className="font-extrabold text-[#002147]">{foto.titulo}</p>
-                        <p className="text-slate-600 leading-relaxed">{foto.detalle}</p>
-                      </li>
+                  <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#FAF9F6] border border-slate-200">
+                    {(['cm', 'm'] as const).map((unit) => (
+                      <button
+                        key={unit}
+                        type="button"
+                        onClick={() => setUnidadTramo(unit)}
+                        aria-pressed={unidadTramo === unit}
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-full text-xs font-mono font-medium transition-colors cursor-pointer ${
+                          unidadTramo === unit
+                            ? 'bg-[#002147] text-white'
+                            : 'text-slate-600 hover:text-[#002147]'
+                        }`}
+                      >
+                        {unit}
+                      </button>
                     ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-sm border border-slate-200 bg-white p-6 sm:p-7 space-y-4">
-                  <div className="flex items-center gap-2 text-[#0C65A1]">
-                    <Ruler className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <h3 className="text-lg font-extrabold text-[#002147]">
-                      De qué depende el presupuesto
-                    </h3>
                   </div>
-                  <dl className="divide-y divide-slate-200">
-                    {SERVICIO_REPARACION_ALFOMBRAS_DATA.criteriosValoracion.map((criterio, idx) => (
-                      <div key={criterio.titulo} className="py-3 first:pt-0 last:pb-0">
-                        <dt className="text-xs sm:text-sm font-extrabold text-[#002147] flex items-center gap-2">
-                          <span className="font-mono text-[#0C65A1]">0{idx + 1}</span>
-                          <span>{criterio.titulo}</span>
-                        </dt>
-                        <dd className="text-xs text-slate-600 mt-1 leading-relaxed">
-                          {criterio.detalle}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
                 </div>
-              </aside>
-            </div>
-          </div>
-        </section>
 
-        {/* 5. RESEÑAS REALES + 3 TIENDAS PROPIAS Y RECOGIDA (Blanco) */}
-        <section
-          id="puntos-entrega-reparacion"
-          className="py-14 lg:py-20 bg-white border-b border-slate-200"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-            {/* Opiniones reales de Google */}
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs sm:text-sm font-bold text-[#0C65A1] mb-1">
-                    Reseñas verificadas en Google
-                  </p>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
-                    Confianza de nuestros clientes en Vigo
-                  </h2>
+                {/* Atajos de 1 toque si el usuario no tiene el metro delante */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {TRAMO_PRESETS.map((preset) => {
+                    const active =
+                      tramoAfectado === preset.value &&
+                      (preset.value === '' || unidadTramo === preset.unit);
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => {
+                          setTramoAfectado(preset.value);
+                          setUnidadTramo(preset.unit);
+                        }}
+                        className={`min-h-[44px] px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#0C65A1] bg-[#F4F9FE] text-[#002147]'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-[#0C65A1] hover:text-[#002147]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                 </div>
-                <a
-                  href={CONTACT_INFO.googleReviewsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#002147] hover:text-[#0F76BB] hover:underline whitespace-nowrap shrink-0"
-                >
-                  <span>Ver todas las reseñas en Google</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
+
+                <input
+                  id="rep-tramo"
+                  type="text"
+                  inputMode="decimal"
+                  value={tramoAfectado}
+                  onChange={(e) => setTramoAfectado(e.target.value)}
+                  placeholder={
+                    unidadTramo === 'cm'
+                      ? 'Ej.: 40 (o 170 para un lado completo)'
+                      : 'Ej.: 1,70 (o 3,40 si son los 2 lados)'
+                  }
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {RESENAS_REALES.map((resena) => (
-                  <blockquote
-                    key={resena.autor}
-                    className="rounded-sm bg-[#F7F6F2]/70 border border-slate-200 p-6 flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <span
-                          className="text-amber-700 font-bold tracking-tight"
-                          aria-label="Valoración de 5 estrellas"
-                        >
-                          ★★★★★
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{resena.origen}</span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        «{resena.texto}»
-                      </p>
-                    </div>
-                    <footer className="text-xs sm:text-sm font-extrabold text-[#002147] pt-3 border-t border-slate-200">
-                      {resena.autor}
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
-            </div>
-
-            {/* Tiendas propias + Recogida */}
-            <div className="pt-10 border-t border-slate-200">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                <div>
-                  <h2 className="text-2xl font-extrabold text-[#002147]">
-                    Dónde entregar tu alfombra para reparar en Vigo (3 tiendas propias y recogida)
-                  </h2>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Sin importe mínimo en tiendas propias; recogida a domicilio sujeta a zona y condiciones del servicio (en puntos colaboradores, solo si admiten piezas de este tamaño).
-                  </p>
+              {/* 4. Tipo de alfombra (1 toque táctil en lugar de ruleta nativa) */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-700">
+                  4. Tipo de alfombra (si se conoce)
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {RUG_TYPES.map((r) => {
+                    const active = tipoAlfombra === r.value;
+                    return (
+                      <button
+                        key={r.value}
+                        type="button"
+                        onClick={() => setTipoAlfombra(r.value)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap truncate ${
+                          active
+                            ? 'bg-[#002147] border-[#002147] text-white'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                        }`}
+                      >
+                        {r.shortLabel}
+                      </button>
+                    );
+                  })}
                 </div>
-                <a
-                  href="/puntos-mimos"
-                  onClick={(e) => onNavigate('/puntos-mimos', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+              </div>
+
+              {/* 5. Localidad */}
+              <div>
+                <label
+                  htmlFor="rep-localidad"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
-                  <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Ver mapa y horarios completos</span>
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
-                {TIENDAS_PROPIAS.map((t) => (
-                  <div
-                    key={t.id}
-                    className="rounded-sm border border-slate-200 bg-[#F7F6F2]/70 p-5 space-y-2"
-                  >
-                    <p className="text-xs font-bold text-[#0C65A1]">
-                      Tienda propia Mimos · {t.localidad}
-                    </p>
-                    <h3 className="text-base font-extrabold text-[#002147]">
-                      {t.nombre_mostrado}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      {t.direccion} · {t.codigo_postal} {t.localidad}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {t.horario.resumen} · Tel. {t.telefonos_mostrados}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-sm border border-slate-200 bg-[#F7F6F2] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <Truck className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <strong className="text-[#002147]">
-                      Recogida a domicilio y puntos colaboradores:
-                    </strong>{' '}
-                    consulta recogida en casa con Mimo según cobertura y condiciones. Para entregar en los {PUNTOS_COLABORADORES.length} puntos colaboradores de comarca, confirma primero con Mimo que ese comercio admita el volumen de tu alfombra.
+                  5. Localidad
+                </label>
+                <select
+                  id="rep-localidad"
+                  value={localidad}
+                  onChange={(e) => setLocalidad(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                >
+                  {ZONAS_SERVICIO.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
+                  <option value="Otra localidad cercana a Vigo">
+                    Otra localidad cercana a Vigo
+                  </option>
+                </select>
+                {isComarca && (
+                  <p className="mt-1.5 text-xs text-[#0C65A1]">
+                    En {localidad}, la recogida a domicilio está sujeta a ruta e importe mínimo; si prefieres un punto colaborador, confirma primero con Mimo que admita el volumen de tu alfombra.
                   </p>
+                )}
+              </div>
+
+              {/* 6. Tienda de entrega o recogida (1 toque) */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-700">
+                  6. ¿Dónde prefieres entregarla?
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {DELIVERY_MODES.map((d) => {
+                    const active = formaEntrega === d.value;
+                    return (
+                      <button
+                        key={d.value}
+                        type="button"
+                        onClick={() => setFormaEntrega(d.value)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap truncate ${
+                          active
+                            ? 'bg-[#002147] border-[#002147] text-white'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                        }`}
+                      >
+                        {d.shortLabel}
+                      </button>
+                    );
+                  })}
                 </div>
-                <a
-                  href="/recogida-a-domicilio"
-                  onClick={(e) => onNavigate('/recogida-a-domicilio', e)}
-                  className="inline-flex items-center min-h-[44px] text-xs sm:text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
-                >
-                  Ver recogida a domicilio →
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. PREGUNTAS FRECUENTES (#F7F6F2) + ENLACES RELACIONADOS (Blanco) */}
-        <section className="py-14 lg:py-20 bg-[#F7F6F2] border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-8 space-y-1.5">
-              <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
-                Dudas habituales antes de reparar tu alfombra
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                Preguntas frecuentes sobre reparación y restauración de alfombras en Vigo
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SERVICIO_REPARACION_ALFOMBRAS_DATA.preguntasFrecuentes.map((faq) => (
-                <details
-                  key={faq.pregunta}
-                  className="group rounded-sm border border-slate-200 bg-white p-5"
-                >
-                  <summary className="min-h-[44px] font-extrabold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base">
-                    <span>{faq.pregunta}</span>
-                    <span className="text-[#0C65A1] font-mono text-lg group-open:rotate-45 transition-transform shrink-0">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-sm text-slate-600 leading-relaxed pt-3 border-t border-slate-100">
-                    {faq.respuesta}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-14 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-6 space-y-1">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#002147]">
-                ¿Necesitas también limpieza de la alfombra o cuidado del hogar?
-              </h2>
-              <p className="text-sm text-slate-600">
-                Accede directamente al servicio específico que buscas en Tintorería Mimos:
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-              {SERVICIO_REPARACION_ALFOMBRAS_DATA.enlacesRelacionados.map((rel) => (
-                <a
-                  key={rel.href}
-                  href={rel.href}
-                  onClick={(e) => onNavigate(rel.href, e)}
-                  className="p-6 rounded-sm border border-slate-200 hover:border-[#0F76BB] bg-[#F7F6F2]/60 flex flex-col justify-between group transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="text-base font-extrabold text-[#002147] group-hover:text-[#0F76BB]">
-                        {rel.titulo}
-                      </h3>
-                      <ArrowUpRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      {rel.descripcion}
-                    </p>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-4">
-                <a
-                  href="/limpieza-alfombras-vigo"
-                  onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#0C65A1] hover:underline"
-                >
-                  <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Ir a limpieza de alfombras</span>
-                </a>
-                <a
-                  href="/"
-                  onClick={(e) => onNavigate('/', e)}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#002147] hover:text-[#0F76BB]"
-                >
-                  <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Volver a portada</span>
-                </a>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div>
+                <label
+                  htmlFor="rep-notas"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
+                  Observaciones (medida total de la alfombra, manchas si añades limpieza...)
+                </label>
+                <textarea
+                  id="rep-notas"
+                  rows={2}
+                  value={notas}
+                  onChange={(e) => setNotas(e.target.value)}
+                  placeholder="Ej.: Alfombra de lana de 2,40 × 1,70 m. El aspirador arrancó parte de los flecos de un extremo."
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                />
+              </div>
+
+              <div className="rounded-xl bg-[#FAF9F6] border border-slate-200/80 px-3.5 py-2.5 flex items-start gap-2 text-xs text-slate-600">
+                <Camera className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  En el chat adjunta <strong className="font-semibold text-[#002147]">1) vista general</strong>,{' '}
+                  <strong className="font-semibold text-[#002147]">2) primer plano del daño</strong> y{' '}
+                  <strong className="font-semibold text-[#002147]">3) reverso</strong> para confirmar viabilidad antes de venir.
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <a
                   href={whatsappUrl}
                   target="_blank"
@@ -929,33 +870,405 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   onClick={() =>
                     trackWhatsAppClick(
                       SERVICIO_REPARACION_ALFOMBRAS_DATA.url,
-                      'service_detail_footer',
-                      { service_id: 'reparacion-alfombras' }
+                      'service_detail',
+                      { service_id: 'reparacion-alfombras-builder' }
                     )
                   }
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-lg transition-colors whitespace-nowrap shadow-xs"
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm sm:text-base py-3 px-6 rounded-full transition-colors sm:whitespace-nowrap"
                 >
-                  <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Enviar fotos por WhatsApp</span>
+                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Abrir WhatsApp para enviar fotos</span>
                 </a>
-                <a
-                  href={CONTACT_INFO.phoneHref}
-                  onClick={() =>
-                    trackPhoneClick(SERVICIO_REPARACION_ALFOMBRAS_DATA.url, 'service_detail')
-                  }
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white border border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] font-bold text-sm px-4 py-3 rounded-lg transition-colors whitespace-nowrap group"
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-slate-300 bg-white hover:border-[#002147] px-5 py-3 rounded-full text-xs font-medium text-[#002147] cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Phone
-                    className="w-4 h-4 text-[#0C65A1] group-hover:text-white shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{CONTACT_INFO.phoneDisplay}</span>
-                </a>
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#13733B]" aria-hidden="true" />
+                      <span>Copiado</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Copiar texto</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
+
+            {/* Barra lateral en DOM único: Qué 4 fotos enviar + De qué depende el presupuesto */}
+            <aside id="guia-fotos-valoracion" className="lg:col-span-5 space-y-6">
+              {/* Conmutador solo en móvil */}
+              <div
+                role="tablist"
+                aria-label="Guía de fotos y criterios de valoración"
+                className="grid grid-cols-2 border-b border-slate-200 bg-white rounded-t-2xl px-4 md:hidden"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobileGuideTab === 'fotos'}
+                  onClick={() => setMobileGuideTab('fotos')}
+                  className={`min-h-[44px] px-2 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                    mobileGuideTab === 'fotos'
+                      ? 'border-[#002147] text-[#002147] font-semibold'
+                      : 'border-transparent text-slate-600 hover:text-[#002147]'
+                  }`}
+                >
+                  Qué 4 fotos enviar
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobileGuideTab === 'criterios'}
+                  onClick={() => setMobileGuideTab('criterios')}
+                  className={`min-h-[44px] px-2 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                    mobileGuideTab === 'criterios'
+                      ? 'border-[#002147] text-[#002147] font-semibold'
+                      : 'border-transparent text-slate-600 hover:text-[#002147]'
+                  }`}
+                >
+                  De qué depende el precio
+                </button>
+              </div>
+
+              {/* Bloque 1: Qué fotos enviar */}
+              <div
+                className={`rounded-2xl md:rounded-2xl border border-[#0F76BB]/20 bg-white p-5 sm:p-7 space-y-4 ${
+                  mobileGuideTab === 'fotos' ? 'block' : 'hidden md:block'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-[#0C65A1]">
+                  <Camera className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
+                    Qué fotos enviar en el chat
+                  </h3>
+                </div>
+
+                {/* Esquema visual rápido para distinguir cabecera/fleco, festón lateral, esquina y reverso */}
+                <div className="rounded-xl bg-[#F4F9FE] border border-[#0F76BB]/20 p-3.5 space-y-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0C65A1]">
+                    Referencia rápida de partes de la alfombra
+                  </p>
+                  <div className="rounded-lg bg-white border border-slate-200/80 p-3 flex items-center justify-between gap-3">
+                    <div className="relative flex-1 min-w-[140px] border border-dashed border-[#0C65A1] rounded-md bg-[#FAF9F6] px-3 py-3 text-center">
+                      <span className="block text-[10px] font-mono font-semibold text-[#0C65A1] uppercase">
+                        ↑ Cabecera / Flecos
+                      </span>
+                      <span className="block text-[11px] font-semibold text-[#002147] my-1">
+                        Festón / ribete lateral ↔
+                      </span>
+                      <span className="block text-[10px] font-mono text-slate-600">
+                        Esquina (unión borde + cabecera)
+                      </span>
+                    </div>
+                    <div className="w-24 shrink-0 rounded-md border border-dashed border-slate-400 bg-[#FAF9F6] px-2 py-3 text-center">
+                      <span className="block text-[10px] font-mono font-semibold text-[#002147] uppercase">
+                        Reverso
+                      </span>
+                      <span className="block text-[10px] text-slate-600 mt-1 leading-tight">
+                        Nudo, yute o látex
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-slate-200/80">
+                  {SERVICIO_REPARACION_ALFOMBRAS_DATA.fotosNecesarias.map((foto) => (
+                    <li key={foto.titulo} className="py-3 first:pt-0 last:pb-0 text-sm space-y-0.5">
+                      <p className="font-semibold text-[#002147]">{foto.titulo}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {foto.detalle}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Bloque 2: Criterios de valoración */}
+              <div
+                className={`rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 space-y-4 ${
+                  mobileGuideTab === 'criterios' ? 'block' : 'hidden md:block'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-[#0C65A1]">
+                  <Ruler className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
+                    De qué depende el presupuesto
+                  </h3>
+                </div>
+                <dl className="divide-y divide-slate-200/80">
+                  {SERVICIO_REPARACION_ALFOMBRAS_DATA.criteriosValoracion.map((criterio, idx) => (
+                    <div key={criterio.titulo} className="py-3 first:pt-0 last:pb-0">
+                      <dt className="text-sm font-semibold text-[#002147] flex items-center gap-2">
+                        <span className="font-mono tabular-nums text-[#0C65A1]">0{idx + 1}</span>
+                        <span>{criterio.titulo}</span>
+                      </dt>
+                      <dd className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                        {criterio.detalle}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </aside>
           </div>
-        </section>
-      </main>
-    </MotionConfig>
+        </div>
+      </section>
+
+      {/* 5. RESEÑAS REALES + 3 TIENDAS PROPIAS Y RECOGIDA (#FFFFFF) */}
+      <section
+        id="puntos-entrega-reparacion"
+        className="py-12 sm:py-16 lg:py-24 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
+          {/* Opiniones reales de Google */}
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1] mb-1">
+                  Reseñas verificadas en Google · Servicio general en Vigo
+                </p>
+                <h2 className="font-editorial-display text-[1.7rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em]">
+                  Confianza de nuestros clientes en Tintorería Mimos
+                </h2>
+              </div>
+              <a
+                href={CONTACT_INFO.googleReviewsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+              >
+                <span>Ver todas las reseñas en Google</span>
+                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {RESENAS_REALES.map((resena) => (
+                <blockquote
+                  key={resena.autor}
+                  className="rounded-2xl bg-[#FAF9F6] border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs text-slate-600">
+                      <span
+                        className="text-amber-700 font-semibold tracking-tight"
+                        aria-label="Valoración de 5 estrellas"
+                      >
+                        ★★★★★
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{resena.origen}</span>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-[1.65]">
+                      «{resena.texto}»
+                    </p>
+                  </div>
+                  <footer className="text-xs sm:text-sm font-semibold text-[#002147] pt-3 border-t border-slate-200/80">
+                    {resena.autor}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+
+          {/* 3 Tiendas propias enlazadas + Recogida */}
+          <div className="pt-10 border-t border-slate-200/80 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-1.5">
+                <h2 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.015em]">
+                  Dónde entregar tu alfombra para reparar en Vigo ({TIENDAS_PROPIAS.length} tiendas propias)
+                </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Sin importe mínimo en tiendas propias; recogida a domicilio sujeta a zona y condiciones del servicio.
+                </p>
+              </div>
+              <a
+                href="/puntos-mimos"
+                onClick={(e) => onNavigate('/puntos-mimos', e)}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+              >
+                <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Ver mapa y horarios completos</span>
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              {TIENDAS_PROPIAS.map((t) => {
+                const href = STORE_DETAIL_HREFS[t.id] || '/puntos-mimos';
+                return (
+                  <a
+                    key={t.id}
+                    href={href}
+                    onClick={(e) => onNavigate(href, e)}
+                    className="group rounded-2xl border border-slate-200/80 hover:border-[#0F76BB] bg-[#FAF9F6] p-5 flex flex-col justify-between space-y-3 transition-colors"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-[#0C65A1]">
+                          Tienda propia · {t.localidad}
+                        </p>
+                        <ArrowUpRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
+                      </div>
+                      <h3 className="text-base font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
+                        {t.nombre_mostrado}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600">
+                        {t.direccion} · {t.codigo_postal} {t.localidad}
+                      </p>
+                    </div>
+                    <p className="text-xs text-slate-600 pt-2 border-t border-slate-200/70 tabular-nums">
+                      {t.horario.resumen} · Tel. {t.telefonos_mostrados}
+                    </p>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Truck className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong className="font-semibold text-[#002147]">
+                    Recogida a domicilio y puntos colaboradores:
+                  </strong>{' '}
+                  consulta recogida en casa con Mimo según cobertura y condiciones. Para entregar en los {PUNTOS_COLABORADORES.length} puntos colaboradores de comarca, confirma primero con Mimo que ese comercio admita el volumen de tu alfombra.
+                </p>
+              </div>
+              <a
+                href="/recogida-a-domicilio"
+                onClick={(e) => onNavigate('/recogida-a-domicilio', e)}
+                className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-medium text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+              >
+                <span>Ver recogida a domicilio</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PREGUNTAS FRECUENTES (Columna única limpia, 100 % en el DOM para SEO) */}
+      <section className="py-12 sm:py-16 lg:py-24 bg-[#FAF9F6] border-b border-slate-200/70">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 sm:mb-10 space-y-1.5">
+            <p className="text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
+              Dudas habituales antes de reparar tu alfombra
+            </p>
+            <h2 className="font-editorial-display text-[1.7rem] sm:text-3xl font-medium text-[#002147] tracking-[-0.015em] text-balance">
+              Preguntas frecuentes sobre reparación y restauración de alfombras en Vigo
+            </h2>
+          </div>
+
+          <div className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+            {SERVICIO_REPARACION_ALFOMBRAS_DATA.preguntasFrecuentes.map((faq) => (
+              <details key={faq.pregunta} className="group py-4 sm:py-5">
+                <summary className="min-h-[44px] font-medium text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-[15px] sm:text-base">
+                  <span>{faq.pregunta}</span>
+                  <span className="text-[#0C65A1] text-xl font-light group-open:rotate-45 transition-transform shrink-0">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-[15px] text-slate-600 leading-[1.7] pr-6">
+                  {faq.respuesta}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. ENLACES RELACIONADOS Y CIERRE (#FFFFFF, pb-28 móvil para evitar solapamiento con barra fija) */}
+      <section className="pt-12 pb-28 sm:py-16 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-6 sm:mb-8 space-y-1">
+            <h2 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147]">
+              ¿Necesitas también limpieza de la alfombra o cuidado del hogar?
+            </h2>
+            <p className="text-sm text-slate-600">
+              Accede directamente al servicio específico que buscas en Tintorería Mimos:
+            </p>
+          </div>
+
+          <div className="divide-y divide-slate-200/80 md:divide-y-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-8 mb-10 sm:mb-12">
+            {SERVICIO_REPARACION_ALFOMBRAS_DATA.enlacesRelacionados.map((rel) => (
+              <a
+                key={rel.href}
+                href={rel.href}
+                onClick={(e) => onNavigate(rel.href, e)}
+                className="py-4 md:py-0 md:pt-5 md:border-t md:border-slate-200/80 flex flex-col justify-between group transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <h3 className="text-base font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
+                      {rel.titulo}
+                    </h3>
+                    <ArrowUpRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm text-slate-600 leading-[1.65]">
+                    {rel.descripcion}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href="/limpieza-alfombras-vigo"
+                onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
+                className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#0C65A1] hover:underline"
+              >
+                <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Ir a limpieza de alfombras</span>
+              </a>
+              <a
+                href="/"
+                onClick={(e) => onNavigate('/', e)}
+                className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-slate-600 hover:text-[#002147] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Volver a portada</span>
+              </a>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackWhatsAppClick(
+                    SERVICIO_REPARACION_ALFOMBRAS_DATA.url,
+                    'service_detail_footer',
+                    { service_id: 'reparacion-alfombras' }
+                  )
+                }
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Enviar fotos por WhatsApp</span>
+              </a>
+              <a
+                href={CONTACT_INFO.phoneHref}
+                onClick={() =>
+                  trackPhoneClick(SERVICIO_REPARACION_ALFOMBRAS_DATA.url, 'service_detail')
+                }
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-[#002147] text-[#002147] font-medium text-sm px-5 py-3 rounded-full transition-colors whitespace-nowrap tabular-nums"
+              >
+                <Phone className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
+                <span>{CONTACT_INFO.phoneDisplay}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 };

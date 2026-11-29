@@ -43,18 +43,27 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
     title: 'Limpieza de Alfombras en Vigo a Domicilio | Mimos',
     h1: 'Limpieza de alfombras en Vigo con recogida y entrega a domicilio',
     description:
-      'Limpieza e higienización de alfombras en Vigo con recogida a domicilio o entrega en nuestras 3 tiendas propias. Pide presupuesto con Mimo hoy.',
+      'Limpieza de alfombras en Vigo (lana, pelo largo, sintéticas y orientales) con recogida a domicilio o en 3 tiendas propias. Pide presupuesto hoy.',
     canonical: 'https://www.tintoreriamimos.es/limpieza-alfombras-vigo',
     robots: 'index, follow',
     ogType: 'website',
     ogImage: 'https://www.tintoreriamimos.es/alfombras-mimos.jpg',
     breadcrumbName: 'Limpieza de alfombras en Vigo',
+    areaServed: [
+      { '@type': 'City', name: 'Vigo' },
+      { '@type': 'City', name: 'Redondela' },
+      { '@type': 'City', name: 'Gondomar' },
+      { '@type': 'City', name: 'Ponteareas' },
+      { '@type': 'City', name: 'O Porriño' },
+      { '@type': 'City', name: 'Mos' },
+      { '@type': 'City', name: 'Nigrán' },
+    ],
   },
   '/reparacion-alfombras-vigo': {
     title: 'Reparación de Alfombras en Vigo: Flecos y Ribetes | Mimos',
     h1: 'Reparación y restauración de alfombras en Vigo: flecos, ribetes y bordes',
     description:
-      'Reparación de flecos, festón lateral y ribetes en alfombras en Vigo con restaurador colaborador. Contrata solo arreglo o limpieza + reparación.',
+      'Reparación de alfombras en Vigo: flecos, festón lateral, ribetes y esquinas con restaurador colaborador. Contrata solo arreglo o limpieza + reparación.',
     canonical: 'https://www.tintoreriamimos.es/reparacion-alfombras-vigo',
     robots: 'index, follow',
     ogType: 'website',
@@ -70,6 +79,8 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
       { '@type': 'City', name: 'Gondomar' },
       { '@type': 'City', name: 'Ponteareas' },
       { '@type': 'City', name: 'O Porriño' },
+      { '@type': 'City', name: 'Mos' },
+      { '@type': 'City', name: 'Nigrán' },
     ],
   },
   '/limpieza-pieles-cuero-vigo': {

@@ -171,6 +171,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const localMobileTriggerRef = useRef<HTMLButtonElement>(null);
   const dialogPanelRef = useRef<HTMLDivElement>(null);
   const cookieBannerRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
@@ -179,13 +180,14 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 50);
     } else if (wasOpenRef.current && !open) {
-      // Devolver foco al disparador visible (píldora en escritorio o botón de barra inferior en móvil)
+      // Devolver foco al disparador visible (píldora en escritorio o bolita flotante en móvil)
       setTimeout(() => {
         const desktopTrigger = triggerButtonRef.current;
+        const mobileTrigger = localMobileTriggerRef.current || mobileTriggerRef?.current;
         if (desktopTrigger && desktopTrigger.offsetParent !== null) {
           desktopTrigger.focus();
         } else {
-          mobileTriggerRef?.current?.focus();
+          mobileTrigger?.focus();
         }
       }, 50);
     }
@@ -347,29 +349,58 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
         </div>
       )}
 
-      {/* Floating Assistant Trigger: visible solo en escritorio; en móvil Mimo está integrado en la barra inferior */}
+      {/* Floating Assistant Trigger: escritorio con etiqueta corta + bolita azul flotante compacta en móvil */}
       {!open && !cookieBannerOpen && (
-        <button
-          ref={triggerButtonRef}
-          type="button"
-          onClick={() => {
-            setOpen(true);
-            setTimeout(() => inputRef.current?.focus(), 50);
-          }}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className="hidden md:inline-flex fixed right-4 bottom-5 z-40 items-center gap-2.5 font-bold text-sm px-4 py-2.5 rounded-full shadow-lg border bg-white hover:bg-[#EDF5FD] text-[#002147] border-slate-200 transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
-        >
-          <img
-            src={IMAGES.logoMimos}
-            alt=""
-            aria-hidden="true"
-            width={26}
-            height={26}
-            className="w-6.5 h-6.5 rounded-full bg-[#EDF5FD] p-0.5"
-          />
-          <span>Asistente Mimo · Precios y dudas</span>
-        </button>
+        <>
+          <button
+            ref={triggerButtonRef}
+            type="button"
+            onClick={() => {
+              setOpen(true);
+              setTimeout(() => inputRef.current?.focus(), 50);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            className="hidden md:inline-flex fixed right-4 bottom-5 z-40 items-center gap-2.5 font-semibold text-sm px-4 py-2.5 rounded-full shadow-lg border bg-white hover:bg-[#EDF5FD] text-[#002147] border-slate-200 transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+          >
+            <img
+              src={IMAGES.logoMimos}
+              alt=""
+              aria-hidden="true"
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-full bg-[#EDF5FD] p-0.5 shrink-0"
+            />
+            <span>Asistente Mimo · Dudas</span>
+          </button>
+
+          <button
+            ref={localMobileTriggerRef}
+            type="button"
+            onClick={() => {
+              setOpen(true);
+              setTimeout(() => inputRef.current?.focus(), 50);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-label="Abrir asistente Mimo"
+            className="md:hidden fixed right-3 bottom-[74px] z-40 inline-flex flex-col items-center cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-full"
+          >
+            <span className="w-12 h-12 rounded-full bg-[#0F76BB] p-1 border-2 border-white shadow-[0_6px_20px_-4px_rgba(0,33,71,0.32)] flex items-center justify-center">
+              <img
+                src={IMAGES.logoMimos}
+                alt=""
+                aria-hidden="true"
+                width={44}
+                height={44}
+                className="w-full h-full rounded-full bg-white object-contain"
+              />
+            </span>
+            <span className="-mt-2 px-2 py-0.5 rounded-full bg-[#002147] text-white text-[10px] font-semibold leading-none shadow-xs">
+              Mimo
+            </span>
+          </button>
+        </>
       )}
 
       {/* Assistant Dialog Panel */}
@@ -450,7 +481,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
                         'mimo_assistant'
                       )
                     }
-                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-xs px-3 py-2 rounded-lg transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1FA855]"
+                    className="mt-2.5 inline-flex items-center gap-1.5 min-h-[44px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs px-3.5 py-2 rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#13733B]"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{m.whatsappCtaLabel || 'Abrir WhatsApp de Mimo'}</span>

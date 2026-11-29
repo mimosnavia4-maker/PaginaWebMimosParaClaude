@@ -465,15 +465,15 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </footer>
 
-      {/* Barra Inferior Fija en Móvil: 4 Accesos Rápidos (Llamar, WhatsApp, Mimo, Puntos Mimos) */}
+      {/* Barra Inferior Fija en Móvil: 3 Accesos Rápidos (Llamar, WhatsApp, Puntos) */}
       <nav
         aria-label="Accesos rápidos en móvil"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 bg-white/95 backdrop-blur-xs border-slate-200 shadow-[0_-8px_24px_-8px_rgba(0,33,71,0.12)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-3 gap-2 bg-white/95 backdrop-blur-xs border-slate-200 shadow-[0_-8px_24px_-8px_rgba(0,33,71,0.12)]"
       >
         <a
           href={CONTACT_INFO.phoneHref}
           onClick={() => trackPhoneClick(activePath, 'mobile_bar')}
-          className="flex items-center justify-center gap-1 min-h-[46px] py-2 px-1 rounded-full text-[11px] font-semibold tabular-nums bg-[#F4F9FE] text-[#002147] border border-slate-200 whitespace-nowrap"
+          className="flex items-center justify-center gap-1.5 min-h-[46px] py-2 px-2 rounded-full text-xs font-semibold tabular-nums bg-[#F4F9FE] text-[#002147] border border-slate-200 whitespace-nowrap"
         >
           <Phone className={`w-3.5 h-3.5 shrink-0 ${headingAccent}`} aria-hidden="true" />
           <span>Llamar</span>
@@ -484,41 +484,17 @@ export const Footer: React.FC<FooterProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackWhatsAppClick(activePath, 'mobile_bar')}
-          className="flex items-center justify-center gap-1 min-h-[46px] py-2 px-1 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+          className="flex items-center justify-center gap-1.5 min-h-[46px] py-2 px-2 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white text-xs font-semibold transition-colors whitespace-nowrap"
         >
           <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>WhatsApp</span>
         </a>
 
-        <button
-          ref={mimoTriggerRef}
-          type="button"
-          onClick={() => onToggleMimo?.()}
-          aria-haspopup="dialog"
-          aria-expanded={mimoOpen}
-          aria-label="Abrir asistente Mimo"
-          className={`flex items-center justify-center gap-1 min-h-[46px] py-2 px-1 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-            mimoOpen
-              ? 'bg-[#002147] text-white border-[#002147]'
-              : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-          }`}
-        >
-          <img
-            src={IMAGES.logoMimos}
-            alt=""
-            aria-hidden="true"
-            width={16}
-            height={16}
-            className="w-4 h-4 rounded-full bg-[#EDF5FD] shrink-0"
-          />
-          <span>Mimo</span>
-        </button>
-
         <a
           href="/puntos-mimos"
           onClick={(e) => onNavigate('/puntos-mimos', e)}
           aria-label="Puntos Mimos"
-          className="flex items-center justify-center gap-1 min-h-[46px] py-2 px-1 rounded-full bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+          className="flex items-center justify-center gap-1.5 min-h-[46px] py-2 px-2 rounded-full bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-xs font-semibold transition-colors whitespace-nowrap"
         >
           <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Puntos</span>

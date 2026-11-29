@@ -12,7 +12,11 @@ export interface PageHeroLightProps {
   kicker: string;
   title: string;
   description: string;
+  mobileDescription?: string;
+  compactMobile?: boolean;
   note?: React.ReactNode;
+  mobileNoteLabel?: string;
+  mobileNoteHideLabel?: string;
   whatsappHref: string;
   whatsappLabel: string;
   onWhatsAppClick?: () => void;
@@ -41,7 +45,11 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
   kicker,
   title,
   description,
+  mobileDescription,
+  compactMobile = false,
   note,
+  mobileNoteLabel = '¿Cómo funciona la recogida a domicilio? Ver nota',
+  mobileNoteHideLabel = 'Ocultar nota sobre recogida y taller',
   whatsappHref,
   whatsappLabel,
   onWhatsAppClick,
@@ -51,6 +59,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
   editorial = false,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const [mobileNoteOpen, setMobileNoteOpen] = useState(false);
 
   const handleSecondaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!secondaryAction) return;
@@ -69,12 +78,12 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
     <section
       className={
         editorial
-          ? 'relative py-10 sm:py-14 lg:py-16 bg-[#FAF9F6] border-b border-slate-200/70 overflow-hidden'
-          : 'relative py-10 sm:py-14 lg:py-16 bg-gradient-to-br from-white via-[#F4F9FE] to-[#EDF5FD] border-b border-slate-200 overflow-hidden'
+          ? `relative ${compactMobile ? 'py-7 sm:py-14 lg:py-16' : 'py-10 sm:py-14 lg:py-16'} bg-[#FAF9F6] border-b border-slate-200/70 overflow-hidden`
+          : `relative ${compactMobile ? 'py-7 sm:py-14 lg:py-16' : 'py-10 sm:py-14 lg:py-16'} bg-gradient-to-br from-white via-[#F4F9FE] to-[#EDF5FD] border-b border-slate-200 overflow-hidden`
       }
     >
       <div className={editorial ? 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
-        <nav aria-label="Migas de pan" className="mb-5 sm:mb-6">
+        <nav aria-label="Migas de pan" className={compactMobile ? 'mb-3 sm:mb-6' : 'mb-5 sm:mb-6'}>
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-slate-600">
             {breadcrumbs.map((crumb, idx) => {
               const isLast = idx === breadcrumbs.length - 1;
@@ -129,8 +138,15 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
             </h1>
 
             {editorial ? (
-              <p className="text-[15px] sm:text-base lg:text-[17px] text-slate-600 leading-[1.65] font-normal max-w-2xl">
-                {description}
+              <p className="text-[15px] sm:text-base lg:text-[17px] text-slate-600 leading-[1.6] sm:leading-[1.65] font-normal max-w-2xl">
+                {mobileDescription ? (
+                  <>
+                    <span className="sm:hidden">{mobileDescription}</span>
+                    <span className="hidden sm:inline">{description}</span>
+                  </>
+                ) : (
+                  description
+                )}
               </p>
             ) : (
               <div className="flex items-start gap-4 max-w-2xl">
@@ -139,20 +155,41 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                   aria-hidden="true"
                 />
                 <p className="text-sm sm:text-base lg:text-lg text-slate-700 leading-relaxed font-medium">
-                  {description}
+                  {mobileDescription ? (
+                    <>
+                      <span className="sm:hidden">{mobileDescription}</span>
+                      <span className="hidden sm:inline">{description}</span>
+                    </>
+                  ) : (
+                    description
+                  )}
                 </p>
               </div>
             )}
 
             {note && (
-              <div
-                className={
-                  editorial
-                    ? 'rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-2xl'
-                    : 'border-l-2 border-[#0F76BB] pl-4 py-1 text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/70 rounded-r-sm max-w-2xl'
-                }
-              >
-                {note}
+              <div className="max-w-2xl space-y-2">
+                {compactMobile && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileNoteOpen((v) => !v)}
+                    aria-expanded={mobileNoteOpen}
+                    className="sm:hidden inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#0C65A1] hover:underline cursor-pointer text-left"
+                  >
+                    <span>{mobileNoteOpen ? mobileNoteHideLabel : mobileNoteLabel}</span>
+                  </button>
+                )}
+                <div
+                  className={`${
+                    compactMobile && !mobileNoteOpen ? 'hidden sm:block' : 'block'
+                  } ${
+                    editorial
+                      ? 'rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs sm:text-sm text-slate-600 leading-[1.6]'
+                      : 'border-l-2 border-[#0F76BB] pl-4 py-1 text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/70 rounded-r-sm'
+                  }`}
+                >
+                  {note}
+                </div>
               </div>
             )}
 

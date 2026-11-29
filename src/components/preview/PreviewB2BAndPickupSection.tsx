@@ -85,7 +85,7 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                 id="b2b-heading"
                 className="font-editorial-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] leading-[1.15] text-balance text-[#002147]"
               >
-                Lavandería y limpieza periódica para apartamentos y empresas
+                Lavandería y limpieza periódica para apartamentos turísticos (VUT), comunidades y empresas en Vigo
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-[1.65] font-normal">
                 Un mismo equipo con planta propia en Navia, facturación mensual con CIF y documentación laboral al día para anfitriones, administradores de fincas y comercios de Vigo.
@@ -116,7 +116,7 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
             <div className="lg:col-span-7 divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
               {b2bLines.map((item) => (
                 <div key={item.title} className="py-6 space-y-2">
-                  <h3 className="font-editorial-display text-xl font-medium text-[#002147] leading-snug">
+                  <h3 className="text-lg font-semibold text-[#002147] leading-snug">
                     {item.title}
                   </h3>
                   <p className="text-sm text-slate-600 leading-[1.65] font-normal">{item.text}</p>

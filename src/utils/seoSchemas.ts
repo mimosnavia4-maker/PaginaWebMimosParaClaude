@@ -580,9 +580,10 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
         '@type': 'Service',
         '@id': `${meta.canonical}#servicio`,
         name: SERVICIO_ALFOMBRAS_DATA.h1,
+        serviceType: 'Limpieza e higienización especializada de alfombras',
         description: meta.description,
         provider: { '@id': 'https://www.tintoreriamimos.es/#organization' },
-        areaServed: [
+        areaServed: meta.areaServed || [
           { '@type': 'City', name: 'Vigo' },
           { '@type': 'City', name: 'Redondela' },
           { '@type': 'City', name: 'Gondomar' },
@@ -591,6 +592,18 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
           { '@type': 'City', name: 'Mos' },
           { '@type': 'City', name: 'Nigrán' },
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Tipos de alfombras valoradas',
+          itemListElement: SERVICIO_ALFOMBRAS_DATA.tiposAlfombrasValoradas.map((tipo) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: tipo.titulo,
+              description: tipo.descripcion,
+            },
+          })),
+        },
         url: meta.canonical,
       },
       {
@@ -612,6 +625,8 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
         '@type': 'Service',
         '@id': `${meta.canonical}#servicio`,
         name: SERVICIO_REPARACION_ALFOMBRAS_DATA.h1,
+        serviceType:
+          'Reparación y restauración artesanal de alfombras (flecos, festones y bordes)',
         description: meta.description,
         provider: { '@id': 'https://www.tintoreriamimos.es/#organization' },
         areaServed: meta.areaServed || [
@@ -620,7 +635,21 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
           { '@type': 'City', name: 'Gondomar' },
           { '@type': 'City', name: 'Ponteareas' },
           { '@type': 'City', name: 'O Porriño' },
+          { '@type': 'City', name: 'Mos' },
+          { '@type': 'City', name: 'Nigrán' },
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Especialidades de reparación y restauración de alfombras',
+          itemListElement: SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades.map((esp) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: esp.titulo,
+              description: esp.descripcion,
+            },
+          })),
+        },
         url: meta.canonical,
       },
       {
@@ -758,6 +787,8 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
         '@type': 'Service',
         '@id': `${meta.canonical}#servicio`,
         name: meta.h1,
+        serviceType:
+          'Costura, composturas y arreglos de ropa, prendas de piel, bordados personalizados y confección de textiles del hogar',
         description: meta.description,
         provider: { '@id': 'https://www.tintoreriamimos.es/#organization' },
         areaServed: meta.areaServed || [
@@ -766,6 +797,36 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
           { '@type': 'City', name: 'Ponteareas' },
           { '@type': 'City', name: 'O Porriño' },
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Catálogo de costura, arreglos y confección en Vigo',
+          itemListElement: [
+            ...SERVICIO_ARREGLOS_DATA.trabajosConfirmados.map((item) => ({
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: item.titulo,
+                description: item.descripcion,
+              },
+            })),
+            ...SERVICIO_ARREGLOS_DATA.especialidadesTallerPropio.map((esp) => ({
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: esp.titulo,
+                description: esp.descripcion,
+              },
+            })),
+            ...SERVICIO_ARREGLOS_DATA.confeccionHogar.map((conf) => ({
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: conf.titulo,
+                description: conf.descripcion,
+              },
+            })),
+          ],
+        },
         url: meta.canonical,
       },
       {

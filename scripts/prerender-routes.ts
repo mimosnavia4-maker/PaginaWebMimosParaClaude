@@ -321,6 +321,21 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
         `</section>`;
     }
   } else if (routePath === '/limpieza-alfombras-vigo') {
+    const pasosHtml = SERVICIO_ALFOMBRAS_DATA.pasosComoFunciona
+      .map(
+        (p) =>
+          `<li><strong>${escapeHtml(p.num)}. ${escapeHtml(p.titulo)}:</strong> ${escapeHtml(p.descripcion)}</li>`
+      )
+      .join('');
+    const tiposHtml = SERVICIO_ALFOMBRAS_DATA.tiposAlfombrasValoradas
+      .map((t) => `<li><strong>${escapeHtml(t.titulo)}:</strong> ${escapeHtml(t.descripcion)}</li>`)
+      .join('');
+    const medirHtml = SERVICIO_ALFOMBRAS_DATA.guiaComoMedir.pasos
+      .map((p) => `<li>${escapeHtml(p)}</li>`)
+      .join('');
+    const factoresHtml = SERVICIO_ALFOMBRAS_DATA.factoresPresupuesto
+      .map((f) => `<li><strong>${escapeHtml(f.factor)}:</strong> ${escapeHtml(f.detalle)}</li>`)
+      .join('');
     const faqsHtml = SERVICIO_ALFOMBRAS_DATA.preguntasFrecuentes
       .map(
         (f) =>
@@ -330,16 +345,41 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
     specificHtml =
       `<section>` +
       `<p>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.subtituloCabecera)}</p>` +
+      `<p>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.aclaracionDomicilio)}</p>` +
+      `<h2>Cómo funciona nuestro servicio de limpieza de alfombras en 4 pasos</h2>` +
+      `<ol>${pasosHtml}</ol>` +
+      `<h2>Qué tipos de alfombras valoramos</h2>` +
+      `<ul>${tiposHtml}</ul>` +
+      `<h2>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.guiaComoMedir.titulo)}</h2>` +
+      `<p>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.guiaComoMedir.introduccion)}</p>` +
+      `<ol>${medirHtml}</ol>` +
+      `<p>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.reparacionYRestauracion.descripcion)} <a href="/reparacion-alfombras-vigo">Ver servicio de reparación de alfombras en Vigo</a>.</p>` +
+      `<h2>¿De qué depende el presupuesto, dónde entregamos y plazos?</h2>` +
+      `<ul>${factoresHtml}</ul>` +
+      `<p>${escapeHtml(SERVICIO_ALFOMBRAS_DATA.dondeRecogemosORecibimos.domicilio)} ${escapeHtml(SERVICIO_ALFOMBRAS_DATA.dondeRecogemosORecibimos.tiendasPropias)} ${escapeHtml(SERVICIO_ALFOMBRAS_DATA.dondeRecogemosORecibimos.puntosColaboradores)}</p>` +
+      `<p>Entrega sin importe mínimo en <a href="/tienda-mimos-navia-vigo">Mimos Navia</a>, <a href="/tienda-mimos-gregorio-espino-vigo">Mimos Gregorio Espino</a> y <a href="/tienda-mimos-venezuela-vigo">Mimos Venezuela</a>.</p>` +
       `<h2>Preguntas frecuentes sobre limpieza de alfombras en Vigo</h2>` +
       `<dl>${faqsHtml}</dl>` +
       `</section>`;
   } else if (routePath === '/reparacion-alfombras-vigo') {
+    const modalidadesHtml = SERVICIO_REPARACION_ALFOMBRAS_DATA.modalidades
+      .map(
+        (m) =>
+          `<li><strong>${escapeHtml(m.titulo)}:</strong> ${escapeHtml(m.resumen)}</li>`
+      )
+      .join('');
     const especialidadesHtml = SERVICIO_REPARACION_ALFOMBRAS_DATA.especialidades
       .map(
         (e) =>
           `<li><strong>${escapeHtml(e.titulo)}:</strong> ${escapeHtml(e.descripcion)} ${escapeHtml(
             e.criterioRestaurador
           )}</li>`
+      )
+      .join('');
+    const pasosHtml = SERVICIO_REPARACION_ALFOMBRAS_DATA.pasosColaborador
+      .map(
+        (p) =>
+          `<li><strong>${escapeHtml(p.num)}. ${escapeHtml(p.titulo)}:</strong> ${escapeHtml(p.descripcion)}</li>`
       )
       .join('');
     const faqsHtml = SERVICIO_REPARACION_ALFOMBRAS_DATA.preguntasFrecuentes
@@ -352,8 +392,13 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
       `<section>` +
       `<p>${escapeHtml(SERVICIO_REPARACION_ALFOMBRAS_DATA.subtituloCabecera)}</p>` +
       `<p>${escapeHtml(SERVICIO_REPARACION_ALFOMBRAS_DATA.aclaracionOperativa)}</p>` +
+      `<h2>Modalidades de contratación</h2>` +
+      `<ul>${modalidadesHtml}</ul>` +
       `<h2>Especialidades de reparación y restauración de alfombras</h2>` +
       `<ul>${especialidadesHtml}</ul>` +
+      `<h2>Cómo gestionamos la reparación con nuestro restaurador colaborador</h2>` +
+      `<ol>${pasosHtml}</ol>` +
+      `<p>Servicio complementario: <a href="/limpieza-alfombras-vigo">Limpieza de alfombras en Vigo</a> · Entrega sin mínimo en <a href="/tienda-mimos-navia-vigo">Mimos Navia</a>, <a href="/tienda-mimos-gregorio-espino-vigo">Mimos Gregorio Espino</a> y <a href="/tienda-mimos-venezuela-vigo">Mimos Venezuela</a>.</p>` +
       `<h2>Preguntas frecuentes sobre reparación de alfombras en Vigo</h2>` +
       `<dl>${faqsHtml}</dl>` +
       `</section>`;
@@ -461,8 +506,29 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
       `<dl>${faqsHtml}</dl>` +
       `</section>`;
   } else if (routePath === '/arreglos-de-ropa-vigo') {
+    const trabajosHtml = SERVICIO_ARREGLOS_DATA.trabajosConfirmados
+      .map(
+        (t) =>
+          `<li><strong>${escapeHtml(t.titulo)} (${escapeHtml(t.disponibilidad)}):</strong> ${escapeHtml(t.descripcion)}</li>`
+      )
+      .join('');
+    const especialidadesHtml = SERVICIO_ARREGLOS_DATA.especialidadesTallerPropio
+      .map(
+        (e) =>
+          `<li><strong>${escapeHtml(e.titulo)} (${escapeHtml(e.disponibilidad)}):</strong> ${escapeHtml(e.descripcion)}</li>`
+      )
+      .join('');
+    const hogarHtml = SERVICIO_ARREGLOS_DATA.confeccionHogar
+      .map((c) => `<li><strong>${escapeHtml(c.titulo)}:</strong> ${escapeHtml(c.descripcion)}</li>`)
+      .join('');
     const catalogoHtml = SERVICIO_ARREGLOS_DATA.catalogoCompleto18Puntos
       .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join('');
+    const pasosHtml = SERVICIO_ARREGLOS_DATA.comoPedirloPasos
+      .map(
+        (p) =>
+          `<li><strong>${escapeHtml(p.num)}. ${escapeHtml(p.titulo)}:</strong> ${escapeHtml(p.descripcion)}</li>`
+      )
       .join('');
     const faqsHtml = SERVICIO_ARREGLOS_DATA.preguntasFrecuentes
       .map(
@@ -473,8 +539,17 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
     specificHtml =
       `<section>` +
       `<p>${escapeHtml(SERVICIO_ARREGLOS_DATA.subtituloCabecera)}</p>` +
-      `<h2>Arreglos de ropa y costura profesional de todo tipo de prendas</h2>` +
+      `<h2>Composturas habituales de vestir</h2>` +
+      `<ul>${trabajosHtml}</ul>` +
+      `<h2>Especialidades de taller propio (piel, prendas delicadas, bordados y express)</h2>` +
+      `<ul>${especialidadesHtml}</ul>` +
+      `<h2>Confección de textiles del hogar a medida</h2>` +
+      `<ul>${hogarHtml}</ul>` +
+      `<h2>Listado completo de 18 trabajos de costura y confección profesional</h2>` +
       `<ol>${catalogoHtml}</ol>` +
+      `<h2>Cómo solicitar tu arreglo sin cita previa</h2>` +
+      `<ol>${pasosHtml}</ol>` +
+      `<p>Taller propio in situ en <a href="/tienda-mimos-gregorio-espino-vigo">Mimos Gregorio Espino</a> y <a href="/tienda-mimos-venezuela-vigo">Mimos Venezuela</a>; recepción en <a href="/tienda-mimos-navia-vigo">Mimos Navia</a>. Más información en la <a href="/blog/guia-arreglos-ropa-bajo-vaquero-vigo">guía técnica de bajo original de vaquero</a>, <a href="/limpieza-vestidos-novia-ceremonia-vigo">vestidos de novia y ceremonia</a> y <a href="/tintoreria-vigo">tintorería profesional en Vigo</a>.</p>` +
       `<h2>Preguntas frecuentes sobre costura y arreglos de ropa</h2>` +
       `<dl>${faqsHtml}</dl>` +
       `</section>`;

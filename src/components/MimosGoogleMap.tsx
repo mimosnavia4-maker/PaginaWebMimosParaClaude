@@ -41,6 +41,8 @@ interface MimosGoogleMapProps {
   className?: string;
   onNavigate?: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
   initialManualLoad?: boolean;
+  compactMode?: boolean;
+  externalFilter?: 'todos' | 'tiendas' | 'colaboradores';
 }
 
 const FICHA_RUTA_POR_ID: Record<string, { href: string; label: string }> = {
@@ -108,12 +110,80 @@ function MapCameraController({
   return null;
 }
 
+function buildFallbackPinSvg(fillColor: string, ringColor: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="52" viewBox="0 0 44 52"><path d="M16 40 L22 50 L28 40 Z" fill="${fillColor}"/><circle cx="22" cy="22" r="20" fill="${ringColor}" opacity="0.45"/><circle cx="22" cy="22" r="18" fill="${fillColor}" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="15" cy="14" r="3.5" fill="#FFFFFF"/><circle cx="29" cy="14" r="3.5" fill="#FFFFFF"/><circle cx="22" cy="22" r="7.5" fill="#FFFFFF"/><circle cx="19.5" cy="21" r="1.1" fill="${fillColor}"/><circle cx="24.5" cy="21" r="1.1" fill="${fillColor}"/><ellipse cx="22" cy="23.8" rx="2.2" ry="1.6" fill="${fillColor}"/></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function drawMimosPinDataUrl(
+  logoImg: HTMLImageElement,
+  fillColor: string,
+  ringColor: string,
+  sizePx: number
+): string {
+  const scale = 2;
+  const w = sizePx * scale;
+  const h = Math.round(sizePx * 1.18 * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return buildFallbackPinSvg(fillColor, ringColor);
+
+  const cx = w / 2;
+  const cy = (sizePx / 2) * scale;
+  const radius = (sizePx / 2 - 3) * scale;
+
+  // Puntero inferior
+  ctx.beginPath();
+  ctx.moveTo(cx - 5 * scale, cy + radius - 2 * scale);
+  ctx.lineTo(cx, h - 2 * scale);
+  ctx.lineTo(cx + 5 * scale, cy + radius - 2 * scale);
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+
+  // Halo exterior sutil
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 2.5 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = ringColor;
+  ctx.fill();
+
+  // Círculo principal + borde blanco
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.lineWidth = 2.5 * scale;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.stroke();
+
+  // Osito de Mimos centrado dentro del círculo
+  const innerRadius = radius - 3 * scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(cx - innerRadius, cy - innerRadius, innerRadius * 2, innerRadius * 2);
+  const imgSize = innerRadius * 1.75;
+  ctx.drawImage(logoImg, cx - imgSize / 2, cy - imgSize / 2, imgSize, imgSize);
+  ctx.restore();
+
+  return canvas.toDataURL('image/png');
+}
+
+const DEFAULT_TIENDA_PIN_SVG = buildFallbackPinSvg('#0F76BB', '#60B5F6');
+const DEFAULT_PUNTO_PIN_SVG = buildFallbackPinSvg('#002147', '#64748B');
+
 export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
   selectedPuntoId,
   onSelectPunto,
   className = '',
   onNavigate,
   initialManualLoad = false,
+  compactMode = false,
+  externalFilter,
 }) => {
   const apiKey = ((import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string) || '').trim();
   const mapId = ((import.meta.env.VITE_GOOGLE_MAPS_MAP_ID as string) || '').trim();
@@ -123,6 +193,31 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
   const [filterType, setFilterType] = useState<'todos' | 'tiendas' | 'colaboradores'>('todos');
   const [activePunto, setActivePunto] = useState<PuntoRegistro | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
+  const [classicPinUrls, setClassicPinUrls] = useState<{ tienda: string; punto: string }>({
+    tienda: DEFAULT_TIENDA_PIN_SVG,
+    punto: DEFAULT_PUNTO_PIN_SVG,
+  });
+
+  useEffect(() => {
+    if (mapId || typeof window === 'undefined') return;
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        setClassicPinUrls({
+          tienda: drawMimosPinDataUrl(img, '#0F76BB', 'rgba(96,181,246,0.55)', 44),
+          punto: drawMimosPinDataUrl(img, '#002147', 'rgba(0,33,71,0.35)', 40),
+        });
+      } catch {
+        // Mantiene el fallback SVG del osito si el navegador bloquea canvas
+      }
+    };
+    img.src = '/logo-mimos.webp';
+    return () => {
+      cancelled = true;
+    };
+  }, [mapId]);
 
   useEffect(() => {
     const syncConsent = () => {
@@ -159,8 +254,10 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
     }
   }, [selectedPuntoId]);
 
+  const effectiveFilter = externalFilter ?? filterType;
+
   const displayedPoints = useMemo(() => {
-    switch (filterType) {
+    switch (effectiveFilter) {
       case 'tiendas':
         return TIENDAS_PROPIAS;
       case 'colaboradores':
@@ -169,7 +266,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
       default:
         return REGISTROS_PUNTOS;
     }
-  }, [filterType]);
+  }, [effectiveFilter]);
 
   const handleMarkerClick = useCallback(
     (punto: PuntoRegistro) => {
@@ -312,7 +409,8 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
 
   return (
     <div className={`w-full flex flex-col rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white ${className}`}>
-      {/* Barra de filtros interactivos del mapa (solo 2 colores: Azul claro y Azul oscuro) */}
+      {/* Barra de filtros interactivos del mapa (oculta en compactMode para no duplicar controles en Home) */}
+      {!compactMode && (
       <div className="p-3.5 sm:p-4 bg-[#F4F9FE] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="text-slate-600 mr-1 hidden sm:inline">
@@ -420,6 +518,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
           </span>
         </div>
       </div>
+      )}
 
       {/* Contenedor del mapa Google Maps (bloqueado por RGPD hasta consentimiento o clic explícito) */}
       {!canLoadInteractiveMap ? (
@@ -526,7 +625,13 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
           </div>
         </div>
       ) : (
-        <div className="relative w-full h-[430px] sm:h-[490px] lg:h-[530px]">
+        <div
+          className={`relative w-full ${
+            compactMode
+              ? 'h-[380px] sm:h-[420px] lg:h-[445px]'
+              : 'h-[430px] sm:h-[490px] lg:h-[530px]'
+          }`}
+        >
           <APIProvider apiKey={apiKey} libraries={mapId ? ['marker'] : undefined}>
             <Map
               {...(mapId ? { mapId } : {})}
@@ -548,11 +653,27 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                 const isSelected = activePunto?.id === punto.id;
 
                 if (!mapId) {
+                  const baseSize = isTienda ? 44 : 40;
+                  const pinScale = isSelected ? 1.15 : 1;
+                  const w = Math.round(baseSize * pinScale);
+                  const h = Math.round(baseSize * 1.18 * pinScale);
+                  const iconUrl = isTienda ? classicPinUrls.tienda : classicPinUrls.punto;
+                  const markerIcon =
+                    typeof google !== 'undefined' && google.maps?.Size && google.maps?.Point
+                      ? {
+                          url: iconUrl,
+                          scaledSize: new google.maps.Size(w, h),
+                          anchor: new google.maps.Point(Math.round(w / 2), h),
+                        }
+                      : iconUrl;
+
                   return (
                     <Marker
                       key={punto.id}
                       position={{ lat: punto.latitud, lng: punto.longitud }}
                       title={`${punto.nombre_mostrado} (${punto.direccion})`}
+                      icon={markerIcon}
+                      zIndex={isSelected ? 30 : isTienda ? 20 : 10}
                       onClick={() => handleMarkerClick(punto)}
                     />
                   );
@@ -622,11 +743,21 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                   position={{ lat: activePunto.latitud, lng: activePunto.longitud }}
                   onCloseClick={handleCloseInfoWindow}
                   headerDisabled={false}
-                  maxWidth={380}
+                  maxWidth={compactMode ? 280 : 360}
                 >
-                  <div className="min-w-[270px] max-w-[340px] p-0.5 text-slate-800 space-y-2 font-sans overflow-visible">
+                  <div
+                    className={`${
+                      compactMode
+                        ? 'min-w-[220px] max-w-[255px] space-y-1.5'
+                        : 'min-w-[260px] max-w-[330px] space-y-2'
+                    } p-0.5 text-slate-800 font-sans overflow-visible`}
+                  >
                     {activePunto.foto && !failedPhotos[activePunto.id] && (
-                      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-2 shadow-xs">
+                      <div
+                        className={`relative w-full overflow-hidden shadow-xs ${
+                          compactMode ? 'h-24 mb-1.5 rounded-lg' : 'aspect-[16/9] mb-2 rounded-xl'
+                        }`}
+                      >
                         <img
                           src={activePunto.foto}
                           alt={activePunto.nombre_mostrado}
@@ -643,7 +774,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                     {/* Cabecera InfoWindow */}
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md text-white ${
+                        className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded text-white ${
                           activePunto.tipo === 'tienda' ? 'bg-[#0F76BB]' : 'bg-[#002147]'
                         }`}
                       >
@@ -652,13 +783,13 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                             <img
                               src="/logo-mimos.webp"
                               alt=""
-                              width={14}
-                              height={14}
+                              width={12}
+                              height={12}
                               referrerPolicy="no-referrer"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
-                              className="w-3.5 h-3.5 object-contain rounded-full"
+                              className="w-3 h-3 object-contain rounded-full"
                             />
                             <span>Tienda Propia Mimos</span>
                           </>
@@ -667,86 +798,88 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                             <img
                               src="/logo-mimos.webp"
                               alt=""
-                              width={14}
-                              height={14}
+                              width={12}
+                              height={12}
                               referrerPolicy="no-referrer"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
-                              className="w-3.5 h-3.5 object-contain rounded-full bg-white/20"
+                              className="w-3 h-3 object-contain rounded-full bg-white/20"
                             />
                             <span>Punto Colaborador</span>
                           </>
                         )}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-600 font-bold">
+                      <span className="text-[11px] font-mono text-slate-600 font-semibold">
                         {activePunto.localidad}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-extrabold text-[#002147] leading-tight">
+                      <h3 className="text-sm font-bold text-[#002147] leading-tight">
                         {activePunto.nombre_mostrado}
                       </h3>
                       {activePunto.tipo === 'punto' && (
-                        <p className="text-xs font-bold text-[#0C65A1] mt-0.5">
+                        <p className="text-[11px] font-semibold text-[#0C65A1] mt-0.5">
                           Comercio: {activePunto.nombre_comercio}
                         </p>
                       )}
                     </div>
 
-                    <div className="space-y-1 text-xs text-slate-600">
+                    <div className="space-y-0.5 text-[11px] text-slate-600">
                       <p className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#0C65A1] shrink-0 mt-0.5" />
-                        <span className="font-semibold text-slate-800">
+                        <MapPin className="w-3 h-3 text-[#0C65A1] shrink-0 mt-0.5" />
+                        <span className="font-medium text-slate-800">
                           {activePunto.direccion} (CP {activePunto.codigo_postal})
                         </span>
                       </p>
                       <p className="flex items-start gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#0C65A1] shrink-0 mt-0.5" />
+                        <Clock className="w-3 h-3 text-[#0C65A1] shrink-0 mt-0.5" />
                         <span>{activePunto.horario.resumen}</span>
                       </p>
                       <p className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-[#0C65A1] shrink-0" />
+                        <Phone className="w-3 h-3 text-[#0C65A1] shrink-0" />
                         <a
                           href={`tel:+34${activePunto.telefono}`}
                           data-cta-zone="map_infowindow"
                           data-store-id={activePunto.id}
-                          className="font-bold text-[#002147] hover:underline"
+                          className="font-semibold text-[#002147] hover:underline"
                         >
                           {activePunto.telefonos_mostrados}
                         </a>
                       </p>
                     </div>
 
-                    {/* Servicios destacados */}
-                    <div className="pt-1.5 border-t border-slate-100 flex flex-wrap gap-1">
-                      {derivarEtiquetasServicios(activePunto.servicios_confirmados).map((srv) => (
-                        <span
-                          key={srv}
-                          className="inline-flex items-center gap-1 text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-medium"
-                        >
-                          <CheckCircle2 className="w-2.5 h-2.5 text-[#0C65A1]" />
-                          <span>{srv}</span>
-                        </span>
-                      ))}
-                      {activePunto.servicios_confirmados.includes('costura_arreglos') && (
-                        <span className="inline-flex items-center gap-1 text-[10px] bg-blue-50 text-[#0C65A1] font-bold px-1.5 py-0.5 rounded border border-[#0F76BB]/30">
-                          <Scissors className="w-2.5 h-2.5" />
-                          <span>Costura y Arreglos</span>
-                        </span>
-                      )}
-                    </div>
+                    {/* Servicios destacados (solo en vista completa para no tapar el mapa compacto) */}
+                    {!compactMode && (
+                      <div className="pt-1.5 border-t border-slate-100 flex flex-wrap gap-1">
+                        {derivarEtiquetasServicios(activePunto.servicios_confirmados).map((srv) => (
+                          <span
+                            key={srv}
+                            className="inline-flex items-center gap-1 text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-medium"
+                          >
+                            <CheckCircle2 className="w-2.5 h-2.5 text-[#0C65A1]" />
+                            <span>{srv}</span>
+                          </span>
+                        ))}
+                        {activePunto.servicios_confirmados.includes('costura_arreglos') && (
+                          <span className="inline-flex items-center gap-1 text-[10px] bg-blue-50 text-[#0C65A1] font-bold px-1.5 py-0.5 rounded border border-[#0F76BB]/30">
+                            <Scissors className="w-2.5 h-2.5" />
+                            <span>Costura y Arreglos</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                    {/* Botones de acción directa con color oficial de WhatsApp */}
-                    <div className="pt-2 flex flex-wrap items-center gap-2">
+                    {/* Botones de acción directa con contraste WCAG AA */}
+                    <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
                       <a
                         href={buildGoogleMapsUrl(activePunto)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#002147] text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-[#0a3161] transition-colors shadow-xs"
+                        className="flex-1 inline-flex items-center justify-center gap-1 bg-[#002147] text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg hover:bg-[#0a3161] transition-colors shadow-xs"
                       >
-                        <Navigation className="w-3.5 h-3.5" />
+                        <Navigation className="w-3 h-3" />
                         <span>Cómo llegar</span>
                       </a>
                       <a
@@ -757,18 +890,18 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                         rel="noopener noreferrer"
                         data-cta-zone="map_infowindow"
                         data-store-id={activePunto.id}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] text-xs font-bold px-3 py-2 rounded-lg transition-colors shadow-xs"
+                        className="flex-1 inline-flex items-center justify-center gap-1 bg-[#13733B] hover:bg-[#0F5C2F] text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors shadow-xs"
                       >
-                        <MessageCircle className="w-3.5 h-3.5" />
+                        <MessageCircle className="w-3 h-3" />
                         <span>WhatsApp</span>
                       </a>
                       {FICHA_RUTA_POR_ID[activePunto.id] && (
                         <a
                           href={FICHA_RUTA_POR_ID[activePunto.id].href}
                           onClick={(e) => onNavigate?.(FICHA_RUTA_POR_ID[activePunto.id].href, e)}
-                          className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0F76BB] hover:bg-[#0b5f97] text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors shadow-xs"
+                          className="w-full inline-flex items-center justify-center gap-1 bg-[#0F76BB] hover:bg-[#0b5f97] text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors shadow-xs"
                         >
-                          <Store className="w-3.5 h-3.5" />
+                          <Store className="w-3 h-3" />
                           <span>{FICHA_RUTA_POR_ID[activePunto.id].label}</span>
                         </a>
                       )}
@@ -781,7 +914,8 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
         </div>
       )}
 
-      {/* Lista rápida de acceso a cada punto debajo del mapa (2 colores) */}
+      {/* Lista rápida de acceso a cada punto debajo del mapa (oculta en compactMode para no duplicar directorio en Home) */}
+      {!compactMode && (
       <div className="p-3 sm:p-4 bg-[#F4F9FE] border-t border-slate-200">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-2">
           {REGISTROS_PUNTOS.map((p) => {
@@ -845,6 +979,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };

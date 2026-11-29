@@ -7,6 +7,7 @@ import {
   Map as MapIcon,
   ExternalLink,
   Search,
+  List,
 } from 'lucide-react';
 import {
   CONTACT_INFO,
@@ -141,6 +142,8 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
   const [zoneQuery, setZoneQuery] = useState('');
   const [selectedPuntoId, setSelectedPuntoId] = useState<string | null>('as-teixugueiras');
   const [mapShouldLoad, setMapShouldLoad] = useState(false);
+  const [manualMapLoad, setManualMapLoad] = useState(false);
+  const [mobileView, setMobileView] = useState<'lista' | 'mapa'>('lista');
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -201,22 +204,22 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
     <section
       id="puntos"
       aria-labelledby="puntos-heading"
-      className="py-16 lg:py-24 bg-[#FAF9F6] border-b border-slate-200"
+      className="py-16 lg:py-24 bg-[#FAF9F6] border-b border-slate-200/70"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-              Red sin pedido mínimo · Vigo y área metropolitana
+          <div className="max-w-xl space-y-2">
+            <p className="text-xs sm:text-sm font-medium text-[#0C65A1]">
+              Red sin pedido mínimo · Vigo y comarca
             </p>
             <h2
               id="puntos-heading"
-              className="font-editorial-display text-2xl sm:text-4xl font-medium text-[#002147] tracking-tight leading-[1.12] text-balance"
+              className="font-editorial-display text-2xl sm:text-[32px] lg:text-[34px] font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
             >
-              {TIENDAS_PROPIAS.length} tiendas propias en Vigo y {PUNTOS_COLABORADORES.length} comercios colaboradores
+              Dónde estamos: {TIENDAS_PROPIAS.length} tiendas propias en Vigo y {PUNTOS_COLABORADORES.length} puntos colaboradores
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-[1.6] font-normal">
-              Los 5 puntos colaboradores son establecimientos independientes con nuestras tarifas oficiales. Toca cualquiera para centrarlo en el mapa o abrir su ficha.
+            <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.6] font-normal">
+              Entrega sin mínimo en Vigo, Redondela, Gondomar, Ponteareas y O Porriño. Los 5 puntos colaboradores son comercios independientes con nuestras tarifas oficiales.
             </p>
           </div>
 
@@ -265,7 +268,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
 
           <div className="relative w-full lg:w-80">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -274,7 +277,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
               onChange={(e) => setZoneQuery(e.target.value)}
               aria-label="Filtrar por barrio, municipio o código postal"
               placeholder="Buscar zona o CP (Mos, Nigrán, 36212...)"
-              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-base text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
             />
           </div>
         </div>
@@ -296,9 +299,43 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
           </div>
         )}
 
+        {/* Conmutador móvil Listado / Mapa (evita recorrer 8 locales antes del mapa sin ocultar direcciones) */}
+        <div className="flex lg:hidden items-center p-1 bg-white border border-slate-200/80 rounded-full">
+          <button
+            type="button"
+            onClick={() => setMobileView('lista')}
+            aria-pressed={mobileView === 'lista'}
+            className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+              mobileView === 'lista'
+                ? 'bg-[#002147] text-white'
+                : 'text-slate-600 hover:text-[#002147]'
+            }`}
+          >
+            <List className="w-4 h-4" aria-hidden="true" />
+            <span>Ver listado ({visiblePuntos.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('mapa')}
+            aria-pressed={mobileView === 'mapa'}
+            className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+              mobileView === 'mapa'
+                ? 'bg-[#002147] text-white'
+                : 'text-slate-600 hover:text-[#002147]'
+            }`}
+          >
+            <MapIcon className="w-4 h-4" aria-hidden="true" />
+            <span>Ver mapa</span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Izquierda (5 cols): Directorio con líneas finas */}
-          <div className="lg:col-span-5 divide-y divide-slate-200 border-t border-b border-slate-200">
+          {/* Izquierda (5 cols): Directorio compacto con scroll interno en escritorio */}
+          <div
+            className={`lg:col-span-5 lg:max-h-[472px] lg:overflow-y-auto lg:pr-2 divide-y divide-slate-200/80 border-t border-b border-slate-200/80 ${
+              mobileView === 'lista' ? 'block' : 'hidden lg:block'
+            }`}
+          >
             {visiblePuntos.map((punto) => {
               const isSelected = selectedPuntoId === punto.id;
               const detailHref = getPointDetailHref(punto);
@@ -307,58 +344,45 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
               return (
                 <div
                   key={punto.id}
-                  className={`py-4 px-2 sm:px-3 transition-colors ${
-                    isSelected
-                      ? 'bg-white border-l-2 border-[#0F76BB]'
-                      : 'hover:bg-white/70'
-                  }`}
+                  className="py-3 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPuntoId(punto.id);
-                        setMapShouldLoad(true);
-                      }}
-                      className="text-left flex-1 cursor-pointer group min-h-[44px]"
-                    >
-                      <p className="text-xs font-semibold text-[#0C65A1]">
-                        {punto.tipo === 'tienda' ? 'Tienda propia' : 'Comercio colaborador'} ·{' '}
-                        <span className="text-slate-600 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedPuntoId(punto.id);
+                      setManualMapLoad(true);
+                      setMapShouldLoad(true);
+                      setMobileView('mapa');
+                    }}
+                    className="w-full text-left cursor-pointer group min-h-[44px] lg:min-h-0"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-medium text-[#0C65A1] leading-snug">
+                        {punto.tipo === 'tienda' ? 'Tienda propia' : 'Colaborador'} ·{' '}
+                        <span className="text-slate-600 font-normal">
                           {punto.localidad}
                         </span>
                       </p>
+                      {isSelected && (
+                        <span className="text-xs font-semibold text-[#0C65A1] shrink-0">
+                          En mapa
+                        </span>
+                      )}
+                    </div>
 
-                      <h3 className="text-base font-semibold text-[#002147] mt-0.5 group-hover:text-[#0F76BB] transition-colors">
-                        {punto.nombre_mostrado}
-                      </h3>
+                    <h3 className="text-[15px] font-semibold text-[#002147] mt-0.5 leading-snug group-hover:text-[#0F76BB] transition-colors">
+                      {punto.nombre_mostrado}
+                    </h3>
 
-                      <p className="text-xs sm:text-sm text-slate-600 mt-0.5 font-normal">
-                        {punto.direccion} · {punto.codigo_postal}
-                      </p>
-                      <p className="text-xs text-slate-600 mt-0.5 font-normal">
-                        {punto.horario.resumen}
-                      </p>
-                    </button>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-snug font-normal">
+                      {punto.direccion} · {punto.codigo_postal}
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-snug font-normal">
+                      {punto.horario.resumen}
+                    </p>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPuntoId(punto.id);
-                        setMapShouldLoad(true);
-                      }}
-                      aria-label={`Centrar ${punto.nombre_mostrado} en el mapa`}
-                      className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border transition-colors cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? 'bg-[#0F76BB] border-[#0F76BB] text-white'
-                          : 'border-slate-300 bg-white text-[#002147] hover:border-[#002147]'
-                      }`}
-                    >
-                      {isSelected ? 'En mapa' : 'Ver mapa'}
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs sm:text-sm font-semibold">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs font-medium">
                     <a
                       href={`tel:+34${punto.telefono}`}
                       onClick={() =>
@@ -366,9 +390,9 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                           store_id: punto.id,
                         })
                       }
-                      className="inline-flex items-center gap-1 min-h-[44px] text-[#002147] hover:text-[#0F76BB] tabular-nums"
+                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[#002147] hover:text-[#0F76BB] tabular-nums"
                     >
-                      <Phone className="w-3.5 h-3.5 text-[#0C65A1]" aria-hidden="true" />
+                      <Phone className="w-3 h-3 text-[#0C65A1]" aria-hidden="true" />
                       <span>{punto.telefonos_mostrados}</span>
                     </a>
 
@@ -376,20 +400,20 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                       href={mapsHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 min-h-[44px] text-[#0C65A1] hover:underline"
+                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[#0C65A1] hover:underline"
                     >
                       <span>Cómo llegar</span>
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
 
                     {detailHref && (
                       <a
                         href={detailHref}
                         onClick={(e) => onNavigate(detailHref, e)}
-                        className="inline-flex items-center gap-1 min-h-[44px] text-[#0C65A1] hover:underline"
+                        className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[#0C65A1] hover:underline"
                       >
                         <span>Ver ficha</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -398,67 +422,99 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
             })}
           </div>
 
-          {/* Derecha (7 cols): Mapa real + atención central sin relleno */}
-          <div className="lg:col-span-7 space-y-6">
-            <div ref={mapContainerRef}>
-              {!mapShouldLoad ? (
-                <div className="w-full h-[420px] lg:h-[520px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
-                  <MapPin className="w-6 h-6 text-[#0C65A1] mb-2.5" aria-hidden="true" />
-                  <h3 className="text-lg font-semibold text-[#002147] mb-1.5">
-                    Mapa interactivo de tiendas y puntos Mimos
-                  </h3>
-                  <p className="text-sm text-slate-600 max-w-md mb-5 font-normal">
-                    Consulta ubicaciones exactas y aparcamiento en nuestras {TIENDAS_PROPIAS.length} tiendas propias en Vigo y {PUNTOS_COLABORADORES.length} puntos colaboradores.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setMapShouldLoad(true)}
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
-                  >
-                    <MapIcon className="w-4 h-4" aria-hidden="true" />
-                    <span>Cargar mapa interactivo</span>
-                  </button>
+          {/* Derecha (7 cols): Leyenda superior limpia + Mapa proporcionado + Sede central */}
+          <div
+            className={`lg:col-span-7 space-y-5 ${
+              mobileView === 'mapa' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span>Toca un marcador para ver horarios, dirección y ficha</span>
+                <div className="flex items-center gap-4 font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-[#002147]">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F76BB]" aria-hidden="true" />
+                    <span>Tienda propia ({TIENDAS_PROPIAS.length})</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[#002147]">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#002147]" aria-hidden="true" />
+                    <span>Colaborador ({PUNTOS_COLABORADORES.length})</span>
+                  </span>
                 </div>
-              ) : (
-                <ErrorBoundary
-                  fallback={
-                    <div className="w-full h-[420px] lg:h-[520px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
-                      <MapPin className="w-6 h-6 text-[#0C65A1] mb-2.5" aria-hidden="true" />
-                      <h3 className="text-lg font-semibold text-[#002147] mb-1.5">
-                        Mapa interactivo no disponible temporalmente
-                      </h3>
-                      <p className="text-sm text-slate-600 max-w-md mb-5 font-normal">
-                        Puedes abrir «Cómo llegar» en Google Maps directamente desde cualquiera de nuestras 3 tiendas y 5 puntos colaboradores de la lista.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => window.location.reload()}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
-                      >
-                        <MapIcon className="w-4 h-4" aria-hidden="true" />
-                        <span>Recargar mapa</span>
-                      </button>
-                    </div>
-                  }
-                >
-                  <React.Suspense
+              </div>
+
+              <div ref={mapContainerRef}>
+                {!mapShouldLoad ? (
+                  <div className="w-full h-[380px] sm:h-[420px] lg:h-[445px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
+                    <MapPin className="w-6 h-6 text-[#0C65A1] mb-2.5" aria-hidden="true" />
+                    <h3 className="text-lg font-semibold text-[#002147] mb-1.5">
+                      Mapa interactivo de tiendas y puntos Mimos
+                    </h3>
+                    <p className="text-sm text-slate-600 max-w-md mb-5 font-normal">
+                      Consulta ubicaciones exactas y aparcamiento en nuestras {TIENDAS_PROPIAS.length} tiendas propias en Vigo y {PUNTOS_COLABORADORES.length} puntos colaboradores.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManualMapLoad(true);
+                        setMapShouldLoad(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                    >
+                      <MapIcon className="w-4 h-4" aria-hidden="true" />
+                      <span>Cargar mapa interactivo</span>
+                    </button>
+                  </div>
+                ) : (
+                  <ErrorBoundary
                     fallback={
-                      <div className="w-full h-[420px] lg:h-[520px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
-                        <MapPin className="w-7 h-7 text-[#0C65A1] mb-2" aria-hidden="true" />
-                        <p className="font-semibold text-[#002147] text-sm">
-                          Cargando mapa interactivo de Mimos...
+                      <div className="w-full h-[380px] sm:h-[420px] lg:h-[445px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
+                        <MapPin className="w-6 h-6 text-[#0C65A1] mb-2.5" aria-hidden="true" />
+                        <h3 className="text-lg font-semibold text-[#002147] mb-1.5">
+                          Mapa interactivo no disponible temporalmente
+                        </h3>
+                        <p className="text-sm text-slate-600 max-w-md mb-5 font-normal">
+                          Puedes abrir «Cómo llegar» en Google Maps directamente desde cualquiera de nuestras 3 tiendas y 5 puntos colaboradores de la lista.
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => window.location.reload()}
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                        >
+                          <MapIcon className="w-4 h-4" aria-hidden="true" />
+                          <span>Recargar mapa</span>
+                        </button>
                       </div>
                     }
                   >
-                    <MimosGoogleMap
-                      selectedPuntoId={selectedPuntoId}
-                      onSelectPunto={(p) => setSelectedPuntoId(p ? p.id : null)}
-                      onNavigate={onNavigate}
-                    />
-                  </React.Suspense>
-                </ErrorBoundary>
-              )}
+                    <React.Suspense
+                      fallback={
+                        <div className="w-full h-[380px] sm:h-[420px] lg:h-[445px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
+                          <MapPin className="w-7 h-7 text-[#0C65A1] mb-2" aria-hidden="true" />
+                          <p className="font-semibold text-[#002147] text-sm">
+                            Cargando mapa interactivo de Mimos...
+                          </p>
+                        </div>
+                      }
+                    >
+                      <MimosGoogleMap
+                        selectedPuntoId={selectedPuntoId}
+                        onSelectPunto={(p) => setSelectedPuntoId(p ? p.id : null)}
+                        onNavigate={onNavigate}
+                        initialManualLoad={manualMapLoad}
+                        compactMode
+                        externalFilter={
+                          filterKind === 'tienda'
+                            ? 'tiendas'
+                            : filterKind === 'punto'
+                              ? 'colaboradores'
+                              : 'todos'
+                        }
+                      />
+                    </React.Suspense>
+                  </ErrorBoundary>
+                )}
+              </div>
             </div>
 
             <div

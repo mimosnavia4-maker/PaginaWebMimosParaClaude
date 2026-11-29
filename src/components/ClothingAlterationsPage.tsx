@@ -42,12 +42,6 @@ function formatPuntoCosturaOptionValue(p: PuntoRegistro): string {
     : `Punto colaborador ${p.localidad} – ${p.nombre_comercio} (${p.direccion})`;
 }
 
-function formatPuntoCosturaOptionLabel(p: PuntoRegistro): string {
-  return p.tipo === 'tienda'
-    ? `${p.nombre_mostrado} · ${p.direccion} (${p.localidad})`
-    : `Punto colaborador ${p.localidad} (${p.nombre_comercio})`;
-}
-
 export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = ({
   onNavigate,
 }) => {
@@ -60,6 +54,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
   const [mobileCatalogTab, setMobileCatalogTab] = useState<
     'habituales' | 'taller_hogar' | 'prendas_lista'
   >('habituales');
+  const [mobileTipsOpen, setMobileTipsOpen] = useState<boolean>(false);
   const [heroImgError, setHeroImgError] = useState<boolean>(false);
 
   const localidadesCosturaDisponibles = useMemo(() => {
@@ -379,28 +374,31 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-              <div className="inline-flex items-center gap-2.5 text-xs tracking-[0.04em] uppercase font-semibold text-[#0C65A1]">
+              <div className="flex items-center gap-3">
                 <img
                   src="/images/ositos/osito-costura.webp"
                   alt=""
                   aria-hidden="true"
-                  width={26}
-                  height={26}
-                  className="w-6.5 h-6.5 object-contain shrink-0"
+                  width={54}
+                  height={54}
+                  className="w-12 h-12 sm:w-13.5 sm:h-13.5 object-contain mix-blend-multiply shrink-0"
                 />
-                <span>Sin cita previa · Taller propio en Vigo</span>
+                <p className="text-xs sm:text-[13px] tracking-[0.04em] uppercase font-semibold text-[#0C65A1] leading-snug">
+                  Sin cita previa · Taller propio en Vigo
+                </p>
               </div>
 
               <h1 className="font-editorial-display text-[2.05rem] sm:text-[2.75rem] lg:text-[3.35rem] font-medium text-[#002147] tracking-[-0.02em] leading-[1.09] text-balance">
                 {SERVICIO_ARREGLOS_DATA.h1}
               </h1>
 
-              <p className="md:hidden text-[15px] text-slate-600 leading-[1.7] max-w-[54ch]">
-                Bajos, bajo original de vaquero, cremalleras, piel, bordados y confección del hogar. Atención directa con probador en Gregorio Espino y Venezuela, y recepción en Navia.
-              </p>
-
-              <p className="hidden md:block text-lg text-slate-600 leading-[1.7] max-w-[56ch]">
-                {SERVICIO_ARREGLOS_DATA.subtituloCabecera}
+              <p className="text-[15px] md:text-lg text-slate-600 leading-[1.7] max-w-[56ch]">
+                <span className="md:hidden">
+                  Bajos, bajo original de vaquero, cremalleras, piel, bordados y confección del hogar. Atención directa con probador en Gregorio Espino y Venezuela, y recepción en Navia.
+                </span>
+                <span className="hidden md:inline">
+                  {SERVICIO_ARREGLOS_DATA.subtituloCabecera}
+                </span>
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -509,9 +507,14 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
         className="py-12 sm:py-16 lg:py-24 bg-[#FAF9F6] border-t border-slate-200/70"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
-          {/* Consejos prácticos antes de venir: acordeón en móvil, 3 columnas limpias en escritorio */}
-          <details className="md:hidden group border-y border-slate-200 py-1">
-            <summary className="min-h-[48px] flex items-center justify-between gap-3 cursor-pointer list-none py-2">
+          {/* Consejos prácticos antes de venir: DOM único (plegable en móvil, 3 columnas abiertas en escritorio) */}
+          <div className="border-y md:border-y-0 border-slate-200/80 md:border-0">
+            <button
+              type="button"
+              onClick={() => setMobileTipsOpen((v) => !v)}
+              aria-expanded={mobileTipsOpen}
+              className="md:hidden w-full min-h-[48px] flex items-center justify-between gap-3 py-3 text-left cursor-pointer"
+            >
               <div>
                 <p className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
                   Antes de venir sin cita
@@ -521,59 +524,14 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 </p>
               </div>
               <ChevronDown
-                className="w-5 h-5 text-slate-500 transition-transform group-open:rotate-180 shrink-0"
+                className={`w-5 h-5 text-slate-500 transition-transform shrink-0 ${
+                  mobileTipsOpen ? 'rotate-180' : ''
+                }`}
                 aria-hidden="true"
               />
-            </summary>
+            </button>
 
-            <div className="divide-y divide-slate-200/70 border-t border-slate-200/70 text-sm text-slate-600">
-              <div className="py-3.5 space-y-1">
-                <h3 className="font-semibold text-[#002147]">
-                  1. Calzado y margen de encogimiento
-                </h3>
-                <p className="leading-relaxed text-xs">
-                  Trae el calzado definitivo (misma altura de tacón o suela) para marcar bajos o ceremonia, y lava antes vaqueros crudos o lino nuevo si aún no han tocado el agua.
-                </p>
-              </div>
-              <div className="py-3.5 space-y-1">
-                <h3 className="font-semibold text-[#002147]">
-                  2. Taller propio con probador in situ
-                </h3>
-                <p className="leading-relaxed text-xs">
-                  Modista y probador propios en{' '}
-                  <strong className="font-medium text-[#002147]">
-                    Alcalde Gregorio Espino, 42
-                  </strong>{' '}
-                  (L–V y sábados mañana; piel, bordados, hogar) y{' '}
-                  <strong className="font-medium text-[#002147]">
-                    Rúa de Venezuela, 29, Entreplanta
-                  </strong>{' '}
-                  (L–V; cerrado sábados).
-                </p>
-              </div>
-              <div className="py-3.5 space-y-1">
-                <h3 className="font-semibold text-[#002147]">
-                  3. Navia y puntos colaboradores
-                </h3>
-                <p className="leading-relaxed text-xs">
-                  En <strong className="font-medium text-[#002147]">Navia</strong> (C/ Teixugueiras, 11, bajo 9) recepcionamos arreglos sin prueba con traslado gratuito; en Gondomar, Ponteareas y O Porriño disponen de costura local. D’Passo (As Travesas) y Redondela son solo tintorería/lavandería.
-                </p>
-              </div>
-              <div className="py-2">
-                <a
-                  href="/blog/guia-arreglos-ropa-bajo-vaquero-vigo"
-                  onClick={(e) => onNavigate('/blog/guia-arreglos-ropa-bajo-vaquero-vigo', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-[#0C65A1] hover:underline"
-                >
-                  <span>Leer guía técnica de bajo original y ceremonia</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </details>
-
-          <div className="hidden md:block">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
+            <div className="hidden md:flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
               <div className="space-y-1">
                 <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
                   Antes de acudir sin cita previa
@@ -592,27 +550,31 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
               </a>
             </div>
 
-            <div className="grid grid-cols-3 gap-8 pt-6 text-sm text-slate-600">
-              <div className="space-y-2">
-                <span className="font-editorial-display text-2xl font-normal text-[#0C65A1] block">
+            <div
+              className={`${
+                mobileTipsOpen ? 'grid border-t border-slate-200/70' : 'hidden md:grid'
+              } grid-cols-1 md:grid-cols-3 md:gap-8 divide-y divide-slate-200/70 md:divide-y-0 md:pt-6 text-sm text-slate-600`}
+            >
+              <div className="py-3.5 md:py-0 space-y-1.5 md:space-y-2">
+                <span className="hidden md:block font-editorial-display text-2xl font-normal text-[#0C65A1]">
                   01
                 </span>
                 <h3 className="font-semibold text-[#002147]">
                   Calzado y margen de encogimiento
                 </h3>
-                <p className="leading-[1.7]">
+                <p className="text-xs md:text-sm leading-relaxed md:leading-[1.7]">
                   Trae el calzado definitivo (misma altura de tacón o suela) para marcar bajos o ceremonia, y lava antes vaqueros crudos o lino nuevo si aún no han tocado el agua.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <span className="font-editorial-display text-2xl font-normal text-[#0C65A1] block">
+              <div className="py-3.5 md:py-0 space-y-1.5 md:space-y-2">
+                <span className="hidden md:block font-editorial-display text-2xl font-normal text-[#0C65A1]">
                   02
                 </span>
                 <h3 className="font-semibold text-[#002147]">
                   Taller propio con probador in situ
                 </h3>
-                <p className="leading-[1.7]">
+                <p className="text-xs md:text-sm leading-relaxed md:leading-[1.7]">
                   Modista y probador propios en{' '}
                   <strong className="font-medium text-[#002147]">
                     Alcalde Gregorio Espino, 42
@@ -625,234 +587,109 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <span className="font-editorial-display text-2xl font-normal text-[#0C65A1] block">
+              <div className="py-3.5 md:py-0 space-y-1.5 md:space-y-2">
+                <span className="hidden md:block font-editorial-display text-2xl font-normal text-[#0C65A1]">
                   03
                 </span>
                 <h3 className="font-semibold text-[#002147]">
                   Navia y puntos colaboradores
                 </h3>
-                <p className="leading-[1.7]">
+                <p className="text-xs md:text-sm leading-relaxed md:leading-[1.7]">
                   En <strong className="font-medium text-[#002147]">Navia</strong> (C/ Teixugueiras, 11, bajo 9) recepcionamos arreglos sin prueba con traslado gratuito; en Gondomar, Ponteareas y O Porriño disponen de costura local. D’Passo (As Travesas) y Redondela son solo tintorería/lavandería.
                 </p>
+                <a
+                  href="/blog/guia-arreglos-ropa-bajo-vaquero-vigo"
+                  onClick={(e) => onNavigate('/blog/guia-arreglos-ropa-bajo-vaquero-vigo', e)}
+                  className="md:hidden inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-[#0C65A1] hover:underline pt-1"
+                >
+                  <span>Leer guía técnica de bajo original y ceremonia</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
 
-          {/* BLOQUE PRINCIPAL DE CATÁLOGO: único <h2> semántico compartido entre móvil y escritorio */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-8 space-y-6 md:space-y-8">
-              <div className="max-w-2xl">
-                <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-1.5">
-                  Composturas de vestir · Tiendas propias y puntos con costura
-                </p>
-                <h2 className="font-editorial-display text-[1.75rem] md:text-3xl lg:text-[2.35rem] font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
-                  Qué arreglos de ropa realizamos
-                </h2>
-                <p className="hidden md:block text-base text-slate-600 mt-3 leading-[1.7]">
-                  Trabajamos tanto las composturas habituales del día a día como trabajos especializados de taller propio (piel, prendas delicadas, bordados, confección hogar y servicio express), siempre con revisión previa del tejido y las costuras.
-                </p>
-              </div>
+          {/* BLOQUE PRINCIPAL DE CATÁLOGO: DOM único compartido entre móvil y escritorio */}
+          <div className="space-y-6 md:space-y-12">
+            <div className="max-w-2xl">
+              <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-1.5">
+                Composturas de vestir · Tiendas propias y puntos con costura
+              </p>
+              <h2 className="font-editorial-display text-[1.75rem] md:text-3xl lg:text-[2.35rem] font-medium text-[#002147] tracking-[-0.015em] leading-[1.15] text-balance">
+                Qué arreglos de ropa realizamos
+              </h2>
+              <p className="hidden md:block text-base text-slate-600 mt-3 leading-[1.7]">
+                Trabajamos tanto las composturas habituales del día a día como trabajos especializados de taller propio (piel, prendas delicadas, bordados, confección hogar y servicio express), siempre con revisión previa del tejido y las costuras.
+              </p>
+            </div>
 
-              {/* Pestañas móviles limpias (< md) */}
-              <div className="md:hidden space-y-5">
-                <div
-                  role="tablist"
-                  aria-label="Categorías de arreglos y confección"
-                  className="grid grid-cols-3 border-b border-slate-200"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mobileCatalogTab === 'habituales'}
-                    onClick={() => setMobileCatalogTab('habituales')}
-                    className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
-                      mobileCatalogTab === 'habituales'
-                        ? 'border-[#002147] text-[#002147] font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-[#002147]'
-                    }`}
-                  >
-                    Habituales (6)
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mobileCatalogTab === 'taller_hogar'}
-                    onClick={() => setMobileCatalogTab('taller_hogar')}
-                    className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
-                      mobileCatalogTab === 'taller_hogar'
-                        ? 'border-[#002147] text-[#002147] font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-[#002147]'
-                    }`}
-                  >
-                    Taller y hogar
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mobileCatalogTab === 'prendas_lista'}
-                    onClick={() => setMobileCatalogTab('prendas_lista')}
-                    className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
-                      mobileCatalogTab === 'prendas_lista'
-                        ? 'border-[#002147] text-[#002147] font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-[#002147]'
-                    }`}
-                  >
-                    Prendas y 18
-                  </button>
-                </div>
+            {/* Pestañas móviles limpias (< md) sin desmontar el DOM */}
+            <div
+              role="tablist"
+              aria-label="Categorías de arreglos y confección"
+              className="md:hidden grid grid-cols-3 border-b border-slate-200"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileCatalogTab === 'habituales'}
+                onClick={() => setMobileCatalogTab('habituales')}
+                className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                  mobileCatalogTab === 'habituales'
+                    ? 'border-[#002147] text-[#002147] font-semibold'
+                    : 'border-transparent text-slate-600 hover:text-[#002147]'
+                }`}
+              >
+                Habituales (6)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileCatalogTab === 'taller_hogar'}
+                onClick={() => setMobileCatalogTab('taller_hogar')}
+                className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                  mobileCatalogTab === 'taller_hogar'
+                    ? 'border-[#002147] text-[#002147] font-semibold'
+                    : 'border-transparent text-slate-600 hover:text-[#002147]'
+                }`}
+              >
+                Taller y hogar
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileCatalogTab === 'prendas_lista'}
+                onClick={() => setMobileCatalogTab('prendas_lista')}
+                className={`min-h-[44px] px-1 py-2.5 text-xs font-medium text-center border-b-2 -mb-px transition-colors cursor-pointer ${
+                  mobileCatalogTab === 'prendas_lista'
+                    ? 'border-[#002147] text-[#002147] font-semibold'
+                    : 'border-transparent text-slate-600 hover:text-[#002147]'
+                }`}
+              >
+                Prendas y 18
+              </button>
+            </div>
 
-                {mobileCatalogTab === 'habituales' && (
-                  <div className="divide-y divide-slate-200/80">
-                    {SERVICIO_ARREGLOS_DATA.trabajosConfirmados.map((item) => (
-                      <article key={item.id} className="py-5 space-y-1.5">
-                        <p className="text-[11px] font-semibold text-[#0C65A1]">
-                          {item.disponibilidad}
-                        </p>
-                        <h3 className="text-base font-semibold text-[#002147] leading-snug">
-                          {item.titulo}
-                        </h3>
-                        <p className="text-[15px] text-slate-600 leading-[1.7]">
-                          {item.descripcion}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
-                )}
-
-                {mobileCatalogTab === 'taller_hogar' && (
-                  <div className="space-y-8">
-                    <div>
-                      <h3 className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-2">
-                        Especialidades de taller propio
-                      </h3>
-                      <div className="divide-y divide-slate-200/80 border-t border-slate-200/80">
-                        {SERVICIO_ARREGLOS_DATA.especialidadesTallerPropio.map((esp) => (
-                          <article key={esp.id} className="py-4 space-y-1.5">
-                            <p className="text-[11px] font-semibold text-[#0C65A1]">
-                              {esp.disponibilidad}
-                            </p>
-                            <h4 className="text-base font-semibold text-[#002147]">
-                              {esp.titulo}
-                            </h4>
-                            <p className="text-[15px] text-slate-600 leading-[1.7]">
-                              {esp.descripcion}
-                            </p>
-                          </article>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-1">
-                        Confección hogar a medida · Gregorio Espino
-                      </h3>
-                      <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-                        Textiles para tu vivienda u oficina bajo medida y valoración en taller:
-                      </p>
-                      <div className="divide-y divide-slate-200/80 border-t border-slate-200/80">
-                        {SERVICIO_ARREGLOS_DATA.confeccionHogar.map((conf) => (
-                          <article key={conf.id} className="py-4 space-y-1">
-                            <h4 className="text-base font-semibold text-[#002147]">
-                              {conf.titulo}
-                            </h4>
-                            <p className="text-[15px] text-slate-600 leading-[1.7]">
-                              {conf.descripcion}
-                            </p>
-                          </article>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {mobileCatalogTab === 'prendas_lista' && (
-                  <div className="space-y-8">
-                    <div>
-                      <h3 className="text-base font-semibold text-[#002147] mb-3">
-                        Prendas que atendemos
-                      </h3>
-                      <ul className="divide-y divide-slate-200/70 border-t border-b border-slate-200/70 text-sm text-slate-600">
-                        {SERVICIO_ARREGLOS_DATA.prendasConfirmadas.map((prenda) => (
-                          <li key={prenda} className="py-3 flex items-start gap-2.5">
-                            <CheckCircle2
-                              className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
-                              aria-hidden="true"
-                            />
-                            <span>{prenda}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="text-xs text-slate-600 leading-relaxed mt-3">
-                        Arreglos en piel, bordados personalizados, confección de cortinas, estores y cojines, y servicio express en nuestro taller de{' '}
-                        <strong className="font-medium text-[#002147]">Gregorio Espino</strong> (recepción previa en Navia bajo consulta con Mimo).
-                      </p>
-                    </div>
-
-                    <div>
-                      <h3 className="text-base font-semibold text-[#002147] mb-3">
-                        Listado completo de 18 trabajos
-                      </h3>
-                      <ul className="divide-y divide-slate-200/60 border-t border-b border-slate-200/60 text-sm text-slate-600">
-                        {SERVICIO_ARREGLOS_DATA.catalogoCompleto18Puntos.map((puntoNombre, idx) => (
-                          <li key={puntoNombre} className="py-2.5 flex items-center gap-3">
-                            <span className="font-mono text-xs text-[#0C65A1] tabular-nums w-6 shrink-0">
-                              {idx + 1 < 10 ? `0${idx + 1}.` : `${idx + 1}.`}
-                            </span>
-                            <span>{puntoNombre}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <a
-                        href="/blog/guia-arreglos-ropa-bajo-vaquero-vigo"
-                        onClick={(e) => onNavigate('/blog/guia-arreglos-ropa-bajo-vaquero-vigo', e)}
-                        className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-[#0C65A1] hover:underline"
-                      >
-                        <span>Leer guía de bajo original y modista in situ</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                )}
-
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-5 flex items-start gap-3.5">
-                  <img
-                    src="/images/ositos/osito-tintoreria.webp"
-                    alt=""
-                    aria-hidden="true"
-                    width={42}
-                    height={42}
-                    className="w-10.5 h-10.5 object-contain shrink-0 mt-0.5"
-                  />
-                  <div className="space-y-1">
-                    <p className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
-                      Servicio combinado Mimos
-                    </p>
-                    <h3 className="text-base font-semibold text-[#002147]">
-                      Costura + Tintorería y Planchado en un solo paso
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Sube el bajo de un traje, ajusta un vestido o cambia la cremallera de un abrigo y llévatelo limpio y planchado de una sola vez.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Rejilla de escritorio (>= md) */}
-              <div className="hidden md:grid grid-cols-2 gap-x-10 gap-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Bloque 1: 6 composturas habituales en DOM único */}
+              <div
+                className={`lg:col-span-8 divide-y divide-slate-200/80 md:divide-y-0 md:grid md:grid-cols-2 md:gap-x-10 md:gap-y-8 ${
+                  mobileCatalogTab === 'habituales' ? 'block' : 'hidden md:grid'
+                }`}
+              >
                 {SERVICIO_ARREGLOS_DATA.trabajosConfirmados.map((item) => (
                   <article
                     key={item.id}
-                    className="pt-5 border-t border-slate-200/80 flex flex-col justify-between"
+                    className="py-5 md:py-0 md:pt-5 md:border-t md:border-slate-200/80 flex flex-col justify-between"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-[#0C65A1] mb-1.5">
+                      <p className="text-[11px] md:text-xs font-semibold text-[#0C65A1] mb-1.5">
                         {item.disponibilidad}
                       </p>
-                      <h3 className="text-lg font-semibold text-[#002147] leading-snug mb-2">
+                      <h3 className="text-base md:text-lg font-semibold text-[#002147] leading-snug mb-1.5 md:mb-2">
                         {item.titulo}
                       </h3>
-                      <p className="text-sm text-slate-600 leading-[1.7] mb-3">
+                      <p className="text-[15px] md:text-sm text-slate-600 leading-[1.7] mb-2 md:mb-3">
                         {item.descripcion}
                       </p>
                     </div>
@@ -863,79 +700,88 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   </article>
                 ))}
               </div>
-            </div>
 
-            {/* Panel lateral de escritorio (>= md), sin tarjeta vacía del vídeo */}
-            <aside className="hidden md:block lg:col-span-4 space-y-6">
-              <div className="rounded-2xl bg-white border border-slate-200/80 p-7 space-y-4">
-                <h3 className="font-editorial-display text-xl font-medium text-[#002147]">
-                  Prendas que atendemos
-                </h3>
-                <ul className="space-y-2.5 text-sm text-slate-600">
-                  {SERVICIO_ARREGLOS_DATA.prendasConfirmadas.map((prenda) => (
-                    <li key={prenda} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{prenda}</span>
-                    </li>
-                  ))}
-                </ul>
+              {/* Panel lateral único: Prendas que atendemos (pestaña 'prendas_lista' en móvil / sidebar en desktop) + Servicio combinado */}
+              <aside className="lg:col-span-4 space-y-6">
+                <div
+                  className={`rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-7 space-y-4 ${
+                    mobileCatalogTab === 'prendas_lista' ? 'block' : 'hidden md:block'
+                  }`}
+                >
+                  <h3 className="font-editorial-display text-xl font-medium text-[#002147]">
+                    Prendas que atendemos
+                  </h3>
+                  <ul className="space-y-2.5 text-sm text-slate-600">
+                    {SERVICIO_ARREGLOS_DATA.prendasConfirmadas.map((prenda) => (
+                      <li key={prenda} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>{prenda}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-                <p className="pt-4 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
-                  <span className="font-medium text-[#002147]">Especialidades y hogar:</span> Arreglos en piel, bordados personalizados, confección de cortinas, estores y cojines, y servicio express en{' '}
-                  <span className="font-medium text-[#002147]">Gregorio Espino</span> (con recepción previa en Navia bajo consulta con Mimo).
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[#F4F9FE] border border-[#0F76BB]/15 p-7 space-y-3">
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/images/ositos/osito-tintoreria.webp"
-                    alt=""
-                    aria-hidden="true"
-                    width={40}
-                    height={40}
-                    className="w-10 h-10 object-contain shrink-0"
-                  />
-                  <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
-                    Servicio combinado Mimos
+                  <p className="pt-4 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
+                    <span className="font-medium text-[#002147]">Especialidades y hogar:</span> Arreglos en piel, bordados personalizados, confección de cortinas, estores y cojines, y servicio express en{' '}
+                    <span className="font-medium text-[#002147]">Gregorio Espino</span> (con recepción previa en Navia bajo consulta con Mimo).
                   </p>
                 </div>
-                <h3 className="font-editorial-display text-xl font-medium text-[#002147] leading-snug">
-                  Costura + Tintorería y Planchado en un solo paso
-                </h3>
-                <p className="text-sm text-slate-600 leading-[1.7]">
-                  ¿Necesitas subir el bajo de un pantalón de traje, ajustar un vestido de invitada o cambiar la cremallera de un abrigo y dejarlo limpio y planchado? En Mimos puedes solicitar ambos servicios a la vez.
-                </p>
-              </div>
-            </aside>
-          </div>
 
-          {/* Especialidades de taller propio + Confección Hogar (escritorio) */}
-          <div className="hidden md:block space-y-16">
-            <div className="pt-12 border-t border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              <div className="lg:col-span-7 space-y-6">
+                <div className="rounded-2xl bg-[#F4F9FE] border border-[#0F76BB]/15 p-5 sm:p-7 space-y-3">
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src="/images/ositos/osito-tintoreria.webp"
+                      alt=""
+                      aria-hidden="true"
+                      width={54}
+                      height={54}
+                      className="w-13.5 h-13.5 object-contain mix-blend-multiply shrink-0"
+                    />
+                    <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
+                      Servicio combinado Mimos
+                    </p>
+                  </div>
+                  <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147] leading-snug">
+                    Costura + Tintorería y Planchado en un solo paso
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-[1.7]">
+                    ¿Necesitas subir el bajo de un pantalón de traje, ajustar un vestido de invitada o cambiar la cremallera de un abrigo y dejarlo limpio y planchado? En Mimos puedes solicitar ambos servicios a la vez.
+                  </p>
+                </div>
+              </aside>
+            </div>
+
+            {/* Bloque 2: Especialidades de taller propio + Confección Hogar (DOM único) */}
+            <div
+              className={`pt-8 md:pt-12 border-t border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start ${
+                mobileCatalogTab === 'taller_hogar' ? 'grid' : 'hidden md:grid'
+              }`}
+            >
+              <div className="lg:col-span-7 space-y-5 md:space-y-6">
                 <div>
                   <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-1.5">
                     Especialidades de taller propio en Vigo
                   </p>
-                  <h3 className="font-editorial-display text-2xl lg:text-[1.9rem] font-medium text-[#002147] leading-tight">
+                  <h3 className="font-editorial-display text-xl sm:text-2xl lg:text-[1.9rem] font-medium text-[#002147] leading-tight">
                     Prendas delicadas, piel, bordados y servicio express
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-8 gap-y-7">
+                <div className="divide-y divide-slate-200/80 md:divide-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-7 border-t md:border-t-0 border-slate-200/80">
                   {SERVICIO_ARREGLOS_DATA.especialidadesTallerPropio.map((esp) => (
-                    <article key={esp.id} className="pt-4 border-t border-slate-200/80">
-                      <p className="text-xs font-semibold text-[#0C65A1] mb-1">
+                    <article
+                      key={esp.id}
+                      className="py-4 md:py-0 md:pt-4 md:border-t md:border-slate-200/80"
+                    >
+                      <p className="text-[11px] md:text-xs font-semibold text-[#0C65A1] mb-1">
                         {esp.disponibilidad}
                       </p>
                       <h4 className="text-base font-semibold text-[#002147] mb-1.5">
                         {esp.titulo}
                       </h4>
-                      <p className="text-sm text-slate-600 leading-[1.7]">
+                      <p className="text-[15px] md:text-sm text-slate-600 leading-[1.7]">
                         {esp.descripcion}
                       </p>
                     </article>
@@ -943,7 +789,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-7 space-y-5">
+              <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-7 space-y-5">
                 <div>
                   <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-1.5">
                     Taller propio Gregorio Espino · Vigo
@@ -975,12 +821,16 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
               </div>
             </div>
 
-            {/* Índice completo de 18 trabajos de costura */}
-            <div className="pt-10 border-t border-slate-200/80">
+            {/* Bloque 3: Índice completo de 18 trabajos de costura (DOM único) */}
+            <div
+              className={`pt-8 md:pt-10 border-t border-slate-200/80 ${
+                mobileCatalogTab === 'prendas_lista' ? 'block' : 'hidden md:block'
+              }`}
+            >
               <p className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1] mb-4">
                 Listado completo de trabajos de costura y confección profesional
               </p>
-              <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 text-sm text-slate-600">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 text-sm text-slate-600">
                 {SERVICIO_ARREGLOS_DATA.catalogoCompleto18Puntos.map((puntoNombre, idx) => (
                   <li key={puntoNombre} className="flex items-center gap-2.5">
                     <span className="font-mono text-xs text-[#0C65A1] tabular-nums w-6 shrink-0">
@@ -991,7 +841,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 ))}
               </ul>
 
-              <div className="mt-8 pt-6 border-t border-slate-200/70 flex items-center justify-between gap-4">
+              <div className="mt-8 pt-6 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <p className="text-sm text-slate-600">
                   ¿Dudas sobre cómo conservamos el desgastado en el{' '}
                   <strong className="font-medium text-[#002147]">bajo original de vaquero</strong> o dónde acudir sin cita previa según la prenda?
@@ -999,7 +849,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 <a
                   href="/blog/guia-arreglos-ropa-bajo-vaquero-vigo"
                   onClick={(e) => onNavigate('/blog/guia-arreglos-ropa-bajo-vaquero-vigo', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#0C65A1] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#0C65A1] hover:underline underline-offset-4 sm:whitespace-nowrap shrink-0"
                 >
                   <span>Leer guía de arreglos y modista in situ</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1065,7 +915,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   aria-pressed={selectedTipo === 'todos'}
                   className={`min-h-[44px] px-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     selectedTipo === 'todos'
-                      ? 'bg-[#0F76BB] text-white'
+                      ? 'bg-[#002147] text-white'
                       : 'text-slate-600 hover:text-[#002147]'
                   }`}
                 >
@@ -1077,7 +927,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   aria-pressed={selectedTipo === 'tienda'}
                   className={`min-h-[44px] px-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     selectedTipo === 'tienda'
-                      ? 'bg-[#0F76BB] text-white'
+                      ? 'bg-[#002147] text-white'
                       : 'text-slate-600 hover:text-[#002147]'
                   }`}
                 >
@@ -1089,7 +939,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   aria-pressed={selectedTipo === 'punto'}
                   className={`min-h-[44px] px-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     selectedTipo === 'punto'
-                      ? 'bg-[#0F76BB] text-white'
+                      ? 'bg-[#002147] text-white'
                       : 'text-slate-600 hover:text-[#002147]'
                   }`}
                 >
@@ -1305,14 +1155,14 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
       >
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-left sm:text-center max-w-xl mx-auto mb-8">
-            <div className="flex items-center sm:justify-center gap-2.5 mb-2">
+            <div className="flex flex-col items-start sm:items-center gap-2.5 mb-3">
               <img
                 src="/images/ositos/osito-costura.webp"
                 alt=""
                 aria-hidden="true"
-                width={38}
-                height={38}
-                className="w-9.5 h-9.5 object-contain shrink-0"
+                width={76}
+                height={76}
+                className="w-16 h-16 sm:w-19 sm:h-19 object-contain mix-blend-multiply"
               />
               <span className="text-xs uppercase tracking-[0.06em] font-semibold text-[#0C65A1]">
                 WhatsApp · {CONTACT_INFO.whatsappNumber}
@@ -1321,32 +1171,63 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
             <h2 className="font-editorial-display text-[1.85rem] sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.015em] mb-3 text-balance">
               Consultar mi arreglo con Mimo
             </h2>
-            <p className="sm:hidden text-[15px] text-slate-600 leading-[1.65]">
-              Elige arreglo, prenda y tienda para abrir WhatsApp con el mensaje listo; Mimo te pedirá fotos en el chat si hacen falta.
-            </p>
-            <p className="hidden sm:block text-base text-slate-600 leading-[1.7]">
-              Selecciona el tipo de arreglo, la prenda y tu establecimiento más cercano para abrir WhatsApp con el mensaje listo.{' '}
-              <strong className="font-medium text-[#002147]">
-                Mimo te pedirá fotos dentro del chat
-              </strong>{' '}
-              si hacen falta para orientarte.
+            <p className="text-[15px] sm:text-base text-slate-600 leading-[1.65] sm:leading-[1.7]">
+              <span className="sm:hidden">
+                Elige arreglo, prenda y tienda para abrir WhatsApp con el mensaje listo; Mimo te pedirá fotos en el chat si hacen falta.
+              </span>
+              <span className="hidden sm:inline">
+                Selecciona el tipo de arreglo, la prenda y tu establecimiento más cercano para abrir WhatsApp con el mensaje listo.{' '}
+                <strong className="font-medium text-[#002147]">
+                  Mimo te pedirá fotos dentro del chat
+                </strong>{' '}
+                si hacen falta para orientarte.
+              </span>
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200/70 p-6 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-2xl bg-white border border-slate-200/70 p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
+            {/* 1. Tipo de arreglo (chips rápidos 1 toque + select sincronizado completo) */}
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold text-slate-700">
+                1. Tipo de arreglo más habitual (o elige en la lista completa)
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { value: 'Bajos o bastillas', label: 'Bajos / bastillas' },
+                  { value: 'Bajo original de vaquero', label: 'Bajo original vaquero' },
+                  { value: 'Cambio o reparación de cremallera', label: 'Cremallera' },
+                  { value: 'Ajuste de cintura', label: 'Cintura / estrechar' },
+                  { value: 'Zurcido, descosido o roto', label: 'Zurcido / roto' },
+                  { value: 'Arreglo + Tintorería / Planchado', label: 'Arreglo + tintorería' },
+                ].map((opt) => {
+                  const active = tipoArreglo === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setTipoArreglo(opt.value)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] px-3 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer text-center flex items-center justify-center leading-snug ${
+                        active
+                          ? 'bg-[#002147] border-[#002147] text-white'
+                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div>
-                <label
-                  htmlFor="arr-tipo"
-                  className="block text-xs font-medium text-slate-600 mb-1.5"
-                >
-                  Tipo de arreglo
+                <label htmlFor="arr-tipo" className="sr-only">
+                  Todos los tipos de arreglo y confección
                 </label>
                 <select
                   id="arr-tipo"
                   value={tipoArreglo}
                   onChange={(e) => setTipoArreglo(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                 >
                   <option value="Bajos o bastillas">Bajos o bastillas</option>
                   <option value="Bajo original de vaquero">Bajo original de vaquero</option>
@@ -1381,53 +1262,74 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   </option>
                 </select>
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="arr-prenda"
-                  className="block text-xs font-medium text-slate-600 mb-1.5"
-                >
-                  Prenda
-                </label>
-                <select
-                  id="arr-prenda"
-                  value={tipoPrenda}
-                  onChange={(e) => setTipoPrenda(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
-                >
-                  <option value="Pantalón">Pantalón</option>
-                  <option value="Falda">Falda</option>
-                  <option value="Vestido o prenda delicada">Vestido o prenda delicada</option>
-                  <option value="Camisa o blusa">Camisa o blusa</option>
-                  <option value="Chaqueta o americana">Chaqueta o americana</option>
-                  <option value="Abrigo o gabardina">Abrigo o gabardina</option>
-                  <option value="Prenda de piel o cuero">Prenda de piel o cuero</option>
-                  <option value="Cortinas, estores o cojines">Cortinas, estores o cojines</option>
-                  <option value="Otra prenda o textil (consultar)">
-                    Otra prenda o textil (consultar)
-                  </option>
-                </select>
+            {/* 2. Prenda (1 toque táctil) */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-700">
+                2. Prenda o textil
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { value: 'Pantalón', label: 'Pantalón / vaquero' },
+                  { value: 'Falda', label: 'Falda' },
+                  { value: 'Vestido o prenda delicada', label: 'Vestido / delicada' },
+                  { value: 'Camisa o blusa', label: 'Camisa / blusa' },
+                  { value: 'Chaqueta o americana', label: 'Chaqueta / blazer' },
+                  { value: 'Abrigo o gabardina', label: 'Abrigo / gabardina' },
+                  { value: 'Prenda de piel o cuero', label: 'Prenda de piel' },
+                  { value: 'Cortinas, estores o cojines', label: 'Cortinas / estores' },
+                  { value: 'Otra prenda o textil (consultar)', label: 'Otra prenda' },
+                ].map((pr) => {
+                  const active = tipoPrenda === pr.value;
+                  return (
+                    <button
+                      key={pr.value}
+                      type="button"
+                      onClick={() => setTipoPrenda(pr.value)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] px-3 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer text-center flex items-center justify-center leading-snug ${
+                        active
+                          ? 'bg-[#002147] border-[#002147] text-white'
+                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
+                      }`}
+                    >
+                      {pr.label}
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="arr-zona"
-                  className="block text-xs font-medium text-slate-600 mb-1.5"
-                >
-                  Tienda o punto de costura
-                </label>
-                <select
-                  id="arr-zona"
-                  value={zonaPreferida}
-                  onChange={(e) => setZonaPreferida(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
-                >
-                  {PUNTOS_CON_COSTURA.map((p) => (
-                    <option key={p.id} value={formatPuntoCosturaOptionValue(p)}>
-                      {formatPuntoCosturaOptionLabel(p)}
-                    </option>
-                  ))}
-                </select>
+            {/* 3. Tienda o punto de costura (1 toque táctil) */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-700">
+                3. Tienda o punto colaborador con costura
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {PUNTOS_CON_COSTURA.map((p) => {
+                  const val = formatPuntoCosturaOptionValue(p);
+                  const active = zonaPreferida === val;
+                  const shortText =
+                    p.tipo === 'tienda'
+                      ? `${p.nombre_mostrado} · ${p.localidad}`
+                      : `${p.localidad} · ${p.nombre_comercio}`;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setZonaPreferida(val)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer text-center flex items-center justify-center leading-snug ${
+                        active
+                          ? 'bg-[#002147] border-[#002147] text-white'
+                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
+                      }`}
+                    >
+                      {shortText}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1523,8 +1425,8 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
         </div>
       </section>
 
-      {/* 7. ENLACES RELACIONADOS Y LLAMADA FINAL */}
-      <section className="pt-12 pb-24 sm:py-16 bg-[#FAF9F6] border-t border-slate-200/70">
+      {/* 7. ENLACES RELACIONADOS Y LLAMADA FINAL (pb-28 móvil para barra fija y botón Mimo) */}
+      <section className="pt-12 pb-28 sm:py-16 bg-[#FAF9F6] border-t border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] mb-6 sm:mb-8">
             Servicios relacionados y red de puntos
