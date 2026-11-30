@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ChevronLeft,
   ArrowRight,
-  Sparkles,
   Store,
   MapPin,
   CheckCircle2,
@@ -30,10 +29,373 @@ interface HeaderProps {
 
 type ActiveMegaMenu = 'tintoreria' | 'limpieza' | 'apartamentos' | 'puntos' | 'alfombras' | null;
 
+interface NavLinkItem {
+  title: string;
+  desc: string;
+  href: string;
+  note?: string;
+}
+
+interface NavColumnGroup {
+  heading: string;
+  items: NavLinkItem[];
+}
+
+interface NumberedCardItem {
+  num: string;
+  title: string;
+  desc: string;
+  href: string;
+  ctaLabel: string;
+}
+
+interface TiendaPropiaMenuItem {
+  name: string;
+  role: string;
+  isCentral?: boolean;
+  meta: string;
+  desc: string;
+  href: string;
+}
+
+interface PuntoColaboradorMenuItem {
+  localidad: string;
+  detalle: string;
+  href: string;
+}
+
+interface QuickOsitoItem {
+  label: string;
+  href: string;
+  imgSrc: string;
+  imgAlt: string;
+}
+
+const TINTORERIA_GROUPS: NavColumnGroup[] = [
+  {
+    heading: 'Prendas de vestir y sastrería',
+    items: [
+      {
+        title: 'Tintorería profesional',
+        desc: 'Trajes, abrigos, sedas y desmanchado técnico',
+        href: '/tintoreria-vigo',
+      },
+      {
+        title: 'Vestidos de novia y ceremonia',
+        desc: 'Novia, fiesta, comunión, bautizo y chaqués',
+        href: '/limpieza-vestidos-novia-ceremonia-vigo',
+      },
+      {
+        title: 'Planchado artesanal',
+        desc: 'Camisas en percha o dobladas sin brillos',
+        href: '/planchado-vigo',
+      },
+      {
+        title: 'Pieles, cuero y ante',
+        desc: 'Ante, nobuk, doble faz y peletería',
+        href: '/limpieza-pieles-cuero-vigo',
+      },
+    ],
+  },
+  {
+    heading: 'Hogar, lavandería y costura',
+    items: [
+      {
+        title: 'Lavandería profesional atendida',
+        desc: 'Plumíferos, anoraks y ropa técnica sin monedas',
+        href: '/lavanderia-vigo',
+      },
+      {
+        title: 'Colada familiar y ropa diaria',
+        desc: 'Lavar y doblar o lavado con planchado combinado',
+        href: '/colada-familiar-vigo',
+      },
+      {
+        title: 'Edredones, mantas y cortinas',
+        desc: 'Plumas, colchas, estores y secado gran formato',
+        href: '/textiles-hogar-vigo',
+      },
+      {
+        title: 'Costura y arreglos de ropa',
+        desc: 'Taller in situ en Gregorio Espino y Venezuela',
+        href: '/arreglos-de-ropa-vigo',
+      },
+    ],
+  },
+  {
+    heading: 'Especialidades y recogida',
+    items: [
+      {
+        title: 'Limpieza de alfombras',
+        desc: 'Lavado por fibra con secado anti-humedad',
+        href: '/limpieza-alfombras-vigo',
+      },
+      {
+        title: 'Reparación de alfombras',
+        desc: 'Flecos, ribetes, festón y bordes por especialista',
+        href: '/reparacion-alfombras-vigo',
+      },
+      {
+        title: 'Siniestros, humo e incendios',
+        desc: 'Prueba previa de viabilidad y factura con CIF',
+        href: '/limpieza-incendios-siniestros-vigo',
+      },
+      {
+        title: 'Recogida y entrega a domicilio',
+        desc: 'Vigo, comarca y polígonos según ruta y mínimo',
+        href: '/recogida-a-domicilio',
+      },
+    ],
+  },
+];
+
+const LIMPIEZA_INMUEBLES_ITEMS: NavLinkItem[] = [
+  {
+    title: 'Limpieza de casas y pisos particulares',
+    desc: 'Mantenimiento periódico o puesta a punto en Vigo con personal en Régimen General y RC.',
+    href: '/limpieza-casas-vigo',
+  },
+  {
+    title: 'Limpieza de oficinas y despachos',
+    desc: 'Mantenimiento periódico adaptado a tu horario comercial.',
+    href: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
+  },
+  {
+    title: 'Limpieza de comunidades de propietarios',
+    desc: 'Portales, escaleras y zonas comunes con personal de confianza.',
+    href: '/blog/limpieza-comunidades-propietarios-vigo',
+  },
+  {
+    title: 'Limpieza de locales comerciales',
+    desc: 'Aperturas, cristales, escaparates y mantenimiento continuo.',
+    href: '/limpieza-profesional-vigo',
+  },
+  {
+    title: 'Limpieza de clínicas y consultas',
+    desc: 'Protocolos de higiene y desinfección sanitaria estricta.',
+    href: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
+  },
+  {
+    title: 'Espacios profesionales y empresariales',
+    desc: 'Contratos flexibles con facturación transparente para autónomos y pymes.',
+    href: '/limpieza-profesional-vigo',
+  },
+];
+
+const LIMPIEZA_TEXTIL_ITEMS: NavLinkItem[] = [
+  {
+    title: 'Limpieza de sofás y chaiselongues',
+    note: 'A domicilio',
+    desc: 'Inyección-extracción e higienización profunda en tu vivienda sin mover el sofá.',
+    href: '/limpieza-sofas-vigo',
+  },
+  {
+    title: 'Colchones, sillones y sillas tapizadas',
+    desc: 'Valoración y presupuesto rápido para colchones, cabeceros y fundas.',
+    href: '/limpieza-sofas-vigo#presupuestar-sofa',
+  },
+  {
+    title: 'Lavandería para empresas y negocios',
+    desc: 'Toallas de peluquerías y clínicas, vestuario laboral (suciedad normal) y factura mensual con CIF.',
+    href: '/servicios-empresas',
+  },
+];
+
+const APARTAMENTOS_ITEMS: NumberedCardItem[] = [
+  {
+    num: '01',
+    title: 'Servicio de Limpieza y Lavandería',
+    desc: 'Limpieza completa del apartamento en cada rotación y suministro de ropa de cama y toallas higienizadas con planchado profesional entre huéspedes.',
+    href: '/limpieza-apartamentos-turisticos-vigo',
+    ctaLabel: 'Ver modalidad y presupuesto',
+  },
+  {
+    num: '02',
+    title: 'Coordinación Integral de Limpieza y Lavandería',
+    desc: 'Tú gestionas reservas y calendario; Mimos asume limpieza en checkout, control básico y entrega puntual de lencería hotelera impecable.',
+    href: '/limpieza-apartamentos-turisticos-vigo',
+    ctaLabel: 'Consultar propuesta a medida',
+  },
+];
+
+const ALFOMBRAS_ITEMS: NumberedCardItem[] = [
+  {
+    num: '01',
+    title: 'Limpieza de alfombras',
+    desc: 'Lavado adaptado según fibra y reverso (lana, seda, yute, algodón o fibras modernas) con secado completo anti-humedad. Entrega en tienda o recogida a domicilio.',
+    href: '/limpieza-alfombras-vigo',
+    ctaLabel: 'Ver limpieza de alfombras',
+  },
+  {
+    num: '02',
+    title: 'Arreglo y reparación de alfombras',
+    desc: 'Restauración artesanal de flecos, festón, ribetes, descosidos y bordes mediante especialista. Puedes contratar solo el arreglo o junto con la limpieza.',
+    href: '/reparacion-alfombras-vigo',
+    ctaLabel: 'Ver arreglos de alfombras',
+  },
+];
+
+const TIENDAS_PROPIAS_MENU: TiendaPropiaMenuItem[] = [
+  {
+    name: 'Sede Central Navia',
+    role: 'Central',
+    isCentral: true,
+    meta: 'C/ Teixugueiras, 11, bajo 9 · 986 12 51 41',
+    desc: 'Planta de tintorería, planchado y recepción de costura.',
+    href: '/tienda-mimos-navia-vigo',
+  },
+  {
+    name: 'Mimos Gregorio Espino',
+    role: 'Taller in situ',
+    meta: 'Alcalde Gregorio Espino, 42 · 986 19 27 87',
+    desc: 'Taller propio de costura y tintorería directa.',
+    href: '/tienda-mimos-gregorio-espino-vigo',
+  },
+  {
+    name: 'Mimos Venezuela',
+    role: 'Taller in situ',
+    meta: 'Rúa de Venezuela, 29, Entrep. · 646 94 67 64',
+    desc: 'Taller propio de costura y atención en Vigo Centro.',
+    href: '/tienda-mimos-venezuela-vigo',
+  },
+];
+
+const PUNTOS_COLABORADORES_MENU: PuntoColaboradorMenuItem[] = [
+  {
+    localidad: 'Vigo · As Travesas',
+    detalle: "D'Passo (Camiño Espedrigada, 9)",
+    href: '/punto-mimos-dpasso-vigo',
+  },
+  {
+    localidad: 'Redondela',
+    detalle: 'Mimos Redondela (C/ José Regojo, 29)',
+    href: '/zonas/redondela',
+  },
+  {
+    localidad: 'Gondomar',
+    detalle: 'Puntadas No Aire (costura y recepción)',
+    href: '/zonas/gondomar',
+  },
+  {
+    localidad: 'Ponteareas',
+    detalle: 'Arregla2 (C/ Argentina, 4)',
+    href: '/zonas/ponteareas',
+  },
+  {
+    localidad: 'O Porriño',
+    detalle: 'Telas y Más (C/ Manuel Rodríguez, 30)',
+    href: '/zonas/o-porrino',
+  },
+];
+
+const COLABORADOR_PITCH_BULLETS: Array<{ bold: string; text: string }> = [
+  {
+    bold: 'Servicio complementario:',
+    text: 'entrega y recogida de prendas directamente en tu mostrador.',
+  },
+  {
+    bold: 'Más clientes y ventas:',
+    text: 'atrae visitas nuevas dos veces sin cuotas ni inversión inicial.',
+  },
+  {
+    bold: 'Destaca en tu zona:',
+    text: 'nosotros nos encargamos de todo (furgoneta, resguardos y limpieza en Vigo).',
+  },
+];
+
+const MOBILE_QUICK_SERVICES: QuickOsitoItem[] = [
+  {
+    label: 'Tintorería y lavandería',
+    href: '/tintoreria-vigo',
+    imgSrc: '/images/ositos/osito-tintoreria.webp',
+    imgAlt: 'Osito Mimos con traje para tintorería y lavandería',
+  },
+  {
+    label: 'Costura y arreglos',
+    href: '/arreglos-de-ropa-vigo',
+    imgSrc: '/images/ositos/osito-costura.webp',
+    imgAlt: 'Osito Mimos con tijeras y cinta métrica para costura y arreglos',
+  },
+  {
+    label: 'Sofás a domicilio',
+    href: '/limpieza-sofas-vigo',
+    imgSrc: '/images/ositos/osito-sofas.webp',
+    imgAlt: 'Osito Mimos limpiando un sofá a domicilio',
+  },
+  {
+    label: 'Alfombras y arreglos',
+    href: '/limpieza-alfombras-vigo',
+    imgSrc: '/images/ositos/osito-alfombras.webp',
+    imgAlt: 'Osito Mimos enrollando una alfombra con flecos',
+  },
+  {
+    label: 'Limpieza profesional',
+    href: '/limpieza-profesional-vigo',
+    imgSrc: '/images/ositos/osito-limpieza.webp',
+    imgAlt: 'Osito Mimos con mopa y cubo para limpieza profesional',
+  },
+  {
+    label: 'Alojamientos turísticos',
+    href: '/limpieza-apartamentos-turisticos-vigo',
+    imgSrc: '/images/ositos/osito-apartamentos.webp',
+    imgAlt: 'Osito Mimos con llaves para alojamientos turísticos',
+  },
+];
+
+const TINTORERIA_ROUTES = new Set([
+  '/tintoreria-vigo',
+  '/limpieza-vestidos-novia-ceremonia-vigo',
+  '/planchado-vigo',
+  '/limpieza-pieles-cuero-vigo',
+  '/lavanderia-vigo',
+  '/colada-familiar-vigo',
+  '/textiles-hogar-vigo',
+  '/limpieza-incendios-siniestros-vigo',
+  '/recogida-a-domicilio',
+]);
+
+const LIMPIEZA_ROUTES = new Set([
+  '/limpieza-profesional-vigo',
+  '/limpieza-casas-vigo',
+  '/servicios-empresas',
+  '/blog/limpieza-oficinas-despachos-clinicas-vigo',
+  '/blog/limpieza-comunidades-propietarios-vigo',
+]);
+
+const PUNTOS_ROUTES = new Set([
+  '/puntos-mimos',
+  '/tienda-mimos-navia-vigo',
+  '/tienda-mimos-gregorio-espino-vigo',
+  '/tienda-mimos-venezuela-vigo',
+  '/punto-mimos-dpasso-vigo',
+  '/se-punto-colaborador',
+  '/contacto',
+]);
+
+const SHARED_MENU_HREFS = new Set([
+  '/limpieza-profesional-vigo',
+  '/blog/limpieza-oficinas-despachos-clinicas-vigo',
+  '/limpieza-apartamentos-turisticos-vigo',
+]);
+
+function matchesNavHref(activePath: string, href: string): boolean {
+  const cleanHref = href.split('#')[0] || '/';
+  return activePath === cleanHref;
+}
+
+function isUniqueMenuItemActive(activePath: string, href: string): boolean {
+  if (href.includes('#')) return false;
+  if (SHARED_MENU_HREFS.has(href)) return false;
+  return matchesNavHref(activePath, href);
+}
+
 export const Header: React.FC<HeaderProps> = ({
   currentPath,
   onNavigate,
 }) => {
+  const activePath =
+    currentPath && currentPath.length > 1 ? currentPath.replace(/\/+$/, '') : currentPath || '/';
+
   const [activeMenu, setActiveMenu] = useState<ActiveMegaMenu>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpandedSection, setMobileExpandedSection] = useState<string | null>(null);
@@ -42,19 +404,26 @@ export const Header: React.FC<HeaderProps> = ({
   const [orderNumber, setOrderNumber] = useState('');
   const [canScrollNavLeft, setCanScrollNavLeft] = useState(false);
   const [canScrollNavRight, setCanScrollNavRight] = useState(true);
+
   const menuCloseTimeoutRef = useRef<number | null>(null);
+  const activeMegaMenuRef = useRef<HTMLDivElement | null>(null);
+  const lastTriggeredMenuRef = useRef<HTMLAnchorElement | null>(null);
   const trackingLinkRef = useRef<HTMLAnchorElement | null>(null);
   const orderInputRef = useRef<HTMLInputElement | null>(null);
   const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const mobileTrackingBtnRef = useRef<HTMLButtonElement | null>(null);
   const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
   const mobileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
   const chapterNavRef = useRef<HTMLDivElement | null>(null);
   const skipMobileRestoreFocusRef = useRef(false);
+  const openedTrackingFromDrawerRef = useRef(false);
+  const wasTrackingOpenRef = useRef(false);
 
+  const cleanOrderNumber = orderNumber.trim();
   const trackingWhatsAppUrl = buildMimoWhatsAppUrl(
-    orderNumber.trim()
-      ? `Hola, Mimo. Quiero consultar el estado de mi encargo/ticket n.º ${orderNumber.trim()}: `
+    cleanOrderNumber
+      ? `Hola, Mimo. Quiero consultar el estado de mi encargo/ticket n.º ${cleanOrderNumber}: `
       : 'Hola, Mimo. Quiero consultar el estado de mi encargo o ticket oficial: '
   );
 
@@ -70,11 +439,17 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }, []);
 
-  // Cierre de menús con tecla Escape (el modal Dialog gestiona su propia pila Escape)
+  // Cierre de menús con tecla Escape (devuelve el foco al disparador del megamenú si estaba dentro)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        const focusWasInsideMegaMenu = Boolean(
+          activeMegaMenuRef.current && activeMegaMenuRef.current.contains(document.activeElement)
+        );
         setActiveMenu(null);
+        if (focusWasInsideMegaMenu && lastTriggeredMenuRef.current?.isConnected) {
+          lastTriggeredMenuRef.current.focus();
+        }
         if (mobileMenuOpen && !isTrackingModalOpen) {
           setMobileMenuOpen(false);
         }
@@ -140,13 +515,30 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [mobileMenuOpen]);
 
-  // Enfocar campo de resguardo al abrir el modal de seguimiento tras montar Dialog
+  // Enfocar campo de resguardo al abrir y devolver foco coherente al cerrar si se abrió desde el drawer móvil
   useEffect(() => {
-    if (!isTrackingModalOpen) return;
-    const timer = window.setTimeout(() => {
-      orderInputRef.current?.focus();
-    }, 65);
-    return () => window.clearTimeout(timer);
+    if (isTrackingModalOpen) {
+      wasTrackingOpenRef.current = true;
+      const timer = window.setTimeout(() => {
+        orderInputRef.current?.focus();
+      }, 65);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (wasTrackingOpenRef.current) {
+      wasTrackingOpenRef.current = false;
+      if (openedTrackingFromDrawerRef.current) {
+        openedTrackingFromDrawerRef.current = false;
+        const restoreTimer = window.setTimeout(() => {
+          const target =
+            mobileMenuBtnRef.current && mobileMenuBtnRef.current.isConnected
+              ? mobileMenuBtnRef.current
+              : mobileTrackingBtnRef.current;
+          target?.focus();
+        }, 60);
+        return () => window.clearTimeout(restoreTimer);
+      }
+    }
   }, [isTrackingModalOpen]);
 
   // Cerrar menús al cambiar de ruta
@@ -225,6 +617,31 @@ export const Header: React.FC<HeaderProps> = ({
     }, 180);
   };
 
+  const handleDesktopTriggerKeyDown = (
+    menu: Exclude<ActiveMegaMenu, null>,
+    e: React.KeyboardEvent<HTMLAnchorElement>
+  ) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      lastTriggeredMenuRef.current = e.currentTarget;
+      handleMouseEnterMenu(menu);
+      window.setTimeout(() => {
+        const firstInteractive = activeMegaMenuRef.current?.querySelector<HTMLElement>(
+          'a[href], button:not([disabled])'
+        );
+        firstInteractive?.focus();
+      }, 20);
+    } else if (e.key === 'Escape') {
+      setActiveMenu(null);
+    }
+  };
+
+  const handleDesktopTriggerFocus = (menu: Exclude<ActiveMegaMenu, null>) => {
+    if (activeMenu && activeMenu !== menu) {
+      setActiveMenu(null);
+    }
+  };
+
   const handleLinkClick = (href: string, e: React.MouseEvent<HTMLAnchorElement>) => {
     setActiveMenu(null);
     setMobileExpandedSection(null);
@@ -235,67 +652,32 @@ export const Header: React.FC<HeaderProps> = ({
     onNavigate(href, e);
   };
 
-  const whatsappConsultarPedidoUrl = buildMimoWhatsAppUrl(
-    'Hola, Mimo. Quiero consultar el estado de mi encargo/ticket n.º: '
-  );
+  const isAlfombrasActive =
+    activeMenu === 'alfombras' ||
+    activePath === '/limpieza-alfombras-vigo' ||
+    activePath === '/reparacion-alfombras-vigo';
+  const isTintoreriaActive = activeMenu === 'tintoreria' || TINTORERIA_ROUTES.has(activePath);
+  const isLimpiezaActive = activeMenu === 'limpieza' || LIMPIEZA_ROUTES.has(activePath);
+  const isApartamentosActive =
+    activeMenu === 'apartamentos' || activePath === '/limpieza-apartamentos-turisticos-vigo';
+  const isPuntosActive =
+    activeMenu === 'puntos' ||
+    PUNTOS_ROUTES.has(activePath) ||
+    activePath.startsWith('/zonas/');
+
+  const desktopDropdownTriggerClass = (isActive: boolean) =>
+    `w-full min-h-[34px] inline-flex items-center justify-center gap-1 py-1 px-2 rounded-xl transition-colors text-xs font-semibold cursor-pointer border whitespace-nowrap ${
+      isActive
+        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0C65A1]/25'
+        : 'text-[#002147] hover:text-[#0C65A1] hover:bg-[#EDF5FD] border-transparent'
+    }`;
 
   return (
     <>
-      {/* Estilos CSS embebidos para animación de caída suave, transiciones móviles y scroll limpio */}
-      <style>{`
-        @keyframes curtainDrop {
-          0% {
-            opacity: 0;
-            transform: translateY(-12px) scaleY(0.98);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scaleY(1);
-          }
-        }
-        .animate-curtain-drop {
-          animation: curtainDrop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-          transform-origin: top center;
-        }
-        @keyframes slideInRight {
-          0% {
-            opacity: 0;
-            transform: translateX(24px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        @keyframes slideInLeft {
-          0% {
-            opacity: 0;
-            transform: translateX(-24px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        .animate-slide-in-right {
-          animation: slideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .animate-slide-in-left {
-          animation: slideInLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-
       {/* Enlace accesible para saltar directamente al contenido principal con Tab */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#002147] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:ring-2 focus:ring-[#60B5F6]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#002147] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:ring-2 focus:ring-[#0C65A1]"
       >
         Saltar al contenido principal
       </a>
@@ -304,17 +686,20 @@ export const Header: React.FC<HeaderProps> = ({
       <header
         className="sticky top-0 z-50 select-none bg-white/95 backdrop-blur-xs text-[#002147] border-b border-slate-200/80"
         onMouseLeave={handleMouseLeaveMenu}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setActiveMenu(null);
+          }
+        }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-2 sm:py-2.5 gap-1 sm:gap-3 lg:gap-5">
-            {/* =========================================================================
-                1. BLOQUE IZQUIERDO (Identidad y Marca a doble altura)
-                ========================================================================= */}
-            <div className="flex items-center min-w-0 shrink lg:shrink-0 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-2 sm:py-2.5 gap-2 sm:gap-4 lg:gap-6">
+            {/* 1. BLOQUE IZQUIERDO (Marca editorial Mimos) */}
+            <div className="flex items-center min-w-0 shrink lg:shrink-0">
               <a
                 href="/"
                 onClick={(e) => handleLinkClick('/', e)}
-                className="flex items-center gap-1.5 sm:gap-3 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-xl pr-1 min-w-0"
+                className="flex items-center gap-2 sm:gap-3 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] rounded-xl pr-1 min-w-0"
                 aria-label="Tintorería Mimos Navia - Volver a la portada principal"
               >
                 <img
@@ -325,50 +710,34 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-full p-1 shrink-0 group-hover:scale-105 transition-transform bg-[#F4F9FE] border border-[#002147]/10"
                 />
                 <div className="flex flex-col min-w-0 leading-none">
-                  {/* Móvil (< sm): 3 líneas compactas TINTORERÍA / MIMOS NAVIA / VIGO */}
-                  <span className="sm:hidden text-[9px] font-semibold tracking-[0.12em] uppercase text-[#002147]/85">
-                    Tintorería
+                  <span className="font-editorial-display font-medium text-[15px] min-[380px]:text-[16px] sm:text-[19px] tracking-[-0.015em] leading-tight text-[#002147] whitespace-nowrap">
+                    Tintorería <span className="text-[#0C65A1]">Mimos</span>
                   </span>
-                  <span className="sm:hidden font-semibold text-[13px] min-[360px]:text-[14px] tracking-tight leading-[1.08] text-[#0F76BB] mt-0.5 whitespace-nowrap">
-                    MIMOS NAVIA
-                  </span>
-
-                  {/* Tablet y escritorio (>= sm): wordmark editorial en Fraunces */}
-                  <span className="hidden sm:inline font-editorial-display font-medium text-[19px] tracking-[-0.015em] leading-tight text-[#002147] whitespace-nowrap">
-                    Tintorería{' '}
-                    <span className="text-[#0F76BB]">
-                      Mimos
-                    </span>
-                  </span>
-
-                  <span className="text-[8.5px] sm:text-[11px] font-normal text-slate-600 truncate mt-0.5">
-                    <span className="sm:hidden">Vigo</span>
+                  <span className="text-[10.5px] sm:text-[11px] font-medium text-slate-600 truncate mt-0.5">
+                    <span className="sm:hidden">Navia · Vigo</span>
                     <span className="hidden sm:inline">Navia · Vigo · Cuidado Textil</span>
                   </span>
                 </div>
               </a>
             </div>
 
-            {/* =========================================================================
-                2. BLOQUE CENTRAL (Matriz simétrica de navegación 4 x 2)
-                4 Columnas milimétricamente alineadas en escritorio
-                ========================================================================= */}
+            {/* 2. BLOQUE CENTRAL (Matriz simétrica 4 x 2 en escritorio) */}
             <nav
               className="hidden lg:block flex-1 max-w-3xl mx-1"
               aria-label="Navegación principal estructurada"
             >
               <div className="grid grid-cols-4 gap-x-2 gap-y-1">
-                {/* ----------------- FILA SUPERIOR: Servicios gancho directos y teléfono ----------------- */}
                 {/* Columna 1 Superior: Costura y arreglos */}
                 <div className="flex items-center justify-center">
                   <a
                     href="/arreglos-de-ropa-vigo"
                     onClick={(e) => handleLinkClick('/arreglos-de-ropa-vigo', e)}
                     onMouseEnter={() => setActiveMenu(null)}
-                    className={`w-full text-center py-1 px-1.5 rounded-md transition-colors text-xs font-semibold whitespace-nowrap ${
-                      currentPath === '/arreglos-de-ropa-vigo'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] font-semibold'
-                        : 'text-slate-700 hover:text-[#0F76BB] hover:bg-[#EDF5FD]'
+                    onFocus={() => setActiveMenu(null)}
+                    className={`w-full min-h-[34px] inline-flex items-center justify-center py-1 px-2 rounded-xl transition-colors text-xs font-semibold whitespace-nowrap ${
+                      activePath === '/arreglos-de-ropa-vigo'
+                        ? 'bg-[#EDF5FD] text-[#0C65A1]'
+                        : 'text-slate-700 hover:text-[#0C65A1] hover:bg-[#EDF5FD]'
                     }`}
                     title="Taller propio de costura y arreglos de ropa en Vigo"
                   >
@@ -382,10 +751,11 @@ export const Header: React.FC<HeaderProps> = ({
                     href="/limpieza-sofas-vigo"
                     onClick={(e) => handleLinkClick('/limpieza-sofas-vigo', e)}
                     onMouseEnter={() => setActiveMenu(null)}
-                    className={`w-full text-center py-1 px-1.5 rounded-md transition-colors text-xs font-semibold whitespace-nowrap ${
-                      currentPath === '/limpieza-sofas-vigo'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] font-semibold'
-                        : 'text-slate-700 hover:text-[#0F76BB] hover:bg-[#EDF5FD]'
+                    onFocus={() => setActiveMenu(null)}
+                    className={`w-full min-h-[34px] inline-flex items-center justify-center py-1 px-2 rounded-xl transition-colors text-xs font-semibold whitespace-nowrap ${
+                      activePath === '/limpieza-sofas-vigo'
+                        ? 'bg-[#EDF5FD] text-[#0C65A1]'
+                        : 'text-slate-700 hover:text-[#0C65A1] hover:bg-[#EDF5FD]'
                     }`}
                     title="Limpieza profesional de sofás, sillones y tapicerías a domicilio en Vigo"
                   >
@@ -393,69 +763,65 @@ export const Header: React.FC<HeaderProps> = ({
                   </a>
                 </div>
 
-                {/* Columna 3 Superior: Desplegable Alfombras (limpieza y arreglos) */}
+                {/* Columna 3 Superior: Desplegable Alfombras */}
                 <div className="flex items-center justify-center">
                   <a
                     href="/limpieza-alfombras-vigo"
                     onClick={(e) => handleLinkClick('/limpieza-alfombras-vigo', e)}
                     onMouseEnter={() => handleMouseEnterMenu('alfombras')}
+                    onFocus={() => handleDesktopTriggerFocus('alfombras')}
+                    onKeyDown={(e) => handleDesktopTriggerKeyDown('alfombras', e)}
+                    aria-haspopup="true"
                     aria-expanded={activeMenu === 'alfombras'}
-                    className={`w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer border whitespace-nowrap ${
-                      activeMenu === 'alfombras' ||
-                      currentPath === '/limpieza-alfombras-vigo' ||
-                      currentPath === '/reparacion-alfombras-vigo'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0F76BB]/25 shadow-xs'
-                        : 'text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD] border-transparent'
-                    }`}
+                    aria-controls={activeMenu === 'alfombras' ? 'mega-menu-alfombras' : undefined}
+                    className={desktopDropdownTriggerClass(isAlfombrasActive)}
                   >
                     <span className="truncate">Alfombras</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                        activeMenu === 'alfombras'
-                          ? 'rotate-180 text-[#0C65A1]'
-                          : 'text-slate-600'
+                        activeMenu === 'alfombras' ? 'rotate-180 text-[#0C65A1]' : 'text-slate-600'
                       }`}
+                      aria-hidden="true"
                     />
                   </a>
                 </div>
 
-                {/* Columna 4 Superior: Teléfono de contacto directo */}
+                {/* Columna 4 Superior: Teléfono directo */}
                 <div className="flex items-center justify-center">
                   <a
                     href={CONTACT_INFO.phoneHref}
                     onClick={() => trackPhoneClick(currentPath, 'header')}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-1 px-1.5 rounded-md transition-colors text-xs font-semibold truncate text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD]"
+                    onMouseEnter={() => setActiveMenu(null)}
+                    onFocus={() => setActiveMenu(null)}
+                    className="w-full min-h-[34px] inline-flex items-center justify-center gap-1.5 py-1 px-2 rounded-xl transition-colors text-xs font-semibold whitespace-nowrap text-[#002147] hover:text-[#0C65A1] hover:bg-[#EDF5FD]"
                     title="Llamar directamente a Tintorería Mimos Navia"
                   >
-                    <Phone
-                      className="w-3 h-3 shrink-0 text-[#0C65A1]"
-                      aria-hidden="true"
-                    />
-                    <span className="font-mono tracking-tight">{CONTACT_INFO.phoneDisplay}</span>
+                    <Phone className="w-3.5 h-3.5 shrink-0 text-[#0C65A1]" aria-hidden="true" />
+                    <span className="font-mono tabular-nums tracking-tight">
+                      {CONTACT_INFO.phoneDisplay}
+                    </span>
                   </a>
                 </div>
 
-                {/* ----------------- FILA INFERIOR: Los 4 Desplegables Temáticos ----------------- */}
                 {/* Columna 1 Inferior: Desplegable Tintorería y lavandería */}
                 <div className="flex items-center justify-center">
                   <a
                     href="/#servicios"
                     onClick={(e) => handleLinkClick('/#servicios', e)}
                     onMouseEnter={() => handleMouseEnterMenu('tintoreria')}
+                    onFocus={() => handleDesktopTriggerFocus('tintoreria')}
+                    onKeyDown={(e) => handleDesktopTriggerKeyDown('tintoreria', e)}
+                    aria-haspopup="true"
                     aria-expanded={activeMenu === 'tintoreria'}
-                    className={`w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer border ${
-                      activeMenu === 'tintoreria'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0F76BB]/25 shadow-xs'
-                        : 'text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD] border-transparent'
-                    }`}
+                    aria-controls={activeMenu === 'tintoreria' ? 'mega-menu-tintoreria' : undefined}
+                    className={desktopDropdownTriggerClass(isTintoreriaActive)}
                   >
                     <span className="truncate">Tintorería y lavandería</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                        activeMenu === 'tintoreria'
-                          ? 'rotate-180 text-[#0C65A1]'
-                          : 'text-slate-600'
+                        activeMenu === 'tintoreria' ? 'rotate-180 text-[#0C65A1]' : 'text-slate-600'
                       }`}
+                      aria-hidden="true"
                     />
                   </a>
                 </div>
@@ -466,20 +832,19 @@ export const Header: React.FC<HeaderProps> = ({
                     href="/limpieza-profesional-vigo"
                     onClick={(e) => handleLinkClick('/limpieza-profesional-vigo', e)}
                     onMouseEnter={() => handleMouseEnterMenu('limpieza')}
+                    onFocus={() => handleDesktopTriggerFocus('limpieza')}
+                    onKeyDown={(e) => handleDesktopTriggerKeyDown('limpieza', e)}
+                    aria-haspopup="true"
                     aria-expanded={activeMenu === 'limpieza'}
-                    className={`w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer border ${
-                      activeMenu === 'limpieza' || currentPath === '/limpieza-profesional-vigo'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0F76BB]/25 shadow-xs'
-                        : 'text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD] border-transparent'
-                    }`}
+                    aria-controls={activeMenu === 'limpieza' ? 'mega-menu-limpieza' : undefined}
+                    className={desktopDropdownTriggerClass(isLimpiezaActive)}
                   >
                     <span className="truncate">Limpieza profesional</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                        activeMenu === 'limpieza'
-                          ? 'rotate-180 text-[#0C65A1]'
-                          : 'text-slate-600'
+                        activeMenu === 'limpieza' ? 'rotate-180 text-[#0C65A1]' : 'text-slate-600'
                       }`}
+                      aria-hidden="true"
                     />
                   </a>
                 </div>
@@ -490,20 +855,19 @@ export const Header: React.FC<HeaderProps> = ({
                     href="/limpieza-apartamentos-turisticos-vigo"
                     onClick={(e) => handleLinkClick('/limpieza-apartamentos-turisticos-vigo', e)}
                     onMouseEnter={() => handleMouseEnterMenu('apartamentos')}
+                    onFocus={() => handleDesktopTriggerFocus('apartamentos')}
+                    onKeyDown={(e) => handleDesktopTriggerKeyDown('apartamentos', e)}
+                    aria-haspopup="true"
                     aria-expanded={activeMenu === 'apartamentos'}
-                    className={`w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer border ${
-                      activeMenu === 'apartamentos' || currentPath === '/limpieza-apartamentos-turisticos-vigo'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0F76BB]/25 shadow-xs'
-                        : 'text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD] border-transparent'
-                    }`}
+                    aria-controls={activeMenu === 'apartamentos' ? 'mega-menu-apartamentos' : undefined}
+                    className={desktopDropdownTriggerClass(isApartamentosActive)}
                   >
                     <span className="truncate">Alojamientos turísticos</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                        activeMenu === 'apartamentos'
-                          ? 'rotate-180 text-[#0C65A1]'
-                          : 'text-slate-600'
+                        activeMenu === 'apartamentos' ? 'rotate-180 text-[#0C65A1]' : 'text-slate-600'
                       }`}
+                      aria-hidden="true"
                     />
                   </a>
                 </div>
@@ -514,60 +878,53 @@ export const Header: React.FC<HeaderProps> = ({
                     href="/puntos-mimos"
                     onClick={(e) => handleLinkClick('/puntos-mimos', e)}
                     onMouseEnter={() => handleMouseEnterMenu('puntos')}
+                    onFocus={() => handleDesktopTriggerFocus('puntos')}
+                    onKeyDown={(e) => handleDesktopTriggerKeyDown('puntos', e)}
+                    aria-haspopup="true"
                     aria-expanded={activeMenu === 'puntos'}
-                    className={`w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer border ${
-                      activeMenu === 'puntos' || currentPath === '/puntos-mimos'
-                        ? 'bg-[#EDF5FD] text-[#0C65A1] border-[#0F76BB]/25 shadow-xs'
-                        : 'text-[#002147] hover:text-[#0F76BB] hover:bg-[#EDF5FD] border-transparent'
-                    }`}
+                    aria-controls={activeMenu === 'puntos' ? 'mega-menu-puntos' : undefined}
+                    className={desktopDropdownTriggerClass(isPuntosActive)}
                   >
                     <span className="truncate">Puntos Mimos</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                        activeMenu === 'puntos'
-                          ? 'rotate-180 text-[#0C65A1]'
-                          : 'text-slate-600'
+                        activeMenu === 'puntos' ? 'rotate-180 text-[#0C65A1]' : 'text-slate-600'
                       }`}
+                      aria-hidden="true"
                     />
                   </a>
                 </div>
               </div>
             </nav>
 
-            {/* =========================================================================
-                3. BLOQUE DERECHO (Botones de acción gemelos apilados en columna vertical)
-                ========================================================================= */}
+            {/* 3. BLOQUE DERECHO (Acciones directas en escritorio) */}
             <div className="hidden lg:flex flex-col gap-1.5 shrink-0 w-44">
-              {/* Botón superior: Hablar con Mimo */}
               <a
                 href={CONTACT_INFO.whatsappGeneralHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackWhatsAppClick(currentPath, 'header_whatsapp_mimo')}
-                className="w-full h-[32px] inline-flex items-center justify-center gap-1.5 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs px-3 rounded-full transition-colors cursor-pointer active:scale-95"
+                onFocus={() => setActiveMenu(null)}
+                className="w-full h-[34px] inline-flex items-center justify-center gap-1.5 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs px-3 rounded-full transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Hablar con Mimo</span>
               </a>
 
-              {/* Botón inferior: Consultar pedido (Abre modal de seguimiento) */}
               <button
                 type="button"
                 onClick={() => setIsTrackingModalOpen(true)}
-                className="w-full h-[32px] inline-flex items-center justify-center gap-1.5 border font-medium text-xs px-3 rounded-full transition-colors cursor-pointer bg-white hover:bg-[#F4F9FE] border-slate-300 hover:border-[#002147] text-[#002147]"
+                onFocus={() => setActiveMenu(null)}
+                className="w-full h-[34px] inline-flex items-center justify-center gap-1.5 border font-semibold text-xs px-3 rounded-full transition-colors cursor-pointer bg-white hover:bg-[#F4F9FE] border-slate-300 hover:border-[#002147] text-[#002147] whitespace-nowrap"
                 title="Consultar el estado de tu encargo o ticket oficial"
               >
-                <Package
-                  className="w-3.5 h-3.5 shrink-0 text-[#0C65A1]"
-                  aria-hidden="true"
-                />
+                <Package className="w-3.5 h-3.5 shrink-0 text-[#0C65A1]" aria-hidden="true" />
                 <span>Consultar pedido</span>
               </button>
             </div>
 
             {/* Botonera para pantallas móviles / tablets (< lg) */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 lg:hidden">
-              {/* WhatsApp en tablet (768–1023 px), oculto en móvil (< 768 px) porque ya está en la barra inferior fija */}
               <a
                 href={CONTACT_INFO.whatsappGeneralHref}
                 target="_blank"
@@ -578,20 +935,24 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <MessageCircle className="w-5 h-5" aria-hidden="true" />
               </a>
+
               <button
+                ref={mobileTrackingBtnRef}
                 type="button"
                 onClick={() => setIsTrackingModalOpen(true)}
                 className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F4F9FE] border border-slate-300 hover:border-[#002147] text-[#002147] text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer active:scale-95"
                 aria-label="Consultar estado de tu pedido"
               >
                 <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                <span>Consulta pedido</span>
+                <span className="sm:hidden">Consulta pedido</span>
+                <span className="hidden sm:inline">Consultar pedido</span>
               </button>
+
               <button
                 ref={mobileMenuBtnRef}
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-1.5 sm:p-2 rounded-xl transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] text-[#002147] hover:bg-[#EDF5FD] cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-1.5 sm:p-2 rounded-xl transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] text-[#002147] hover:bg-[#EDF5FD] cursor-pointer"
                 aria-expanded={mobileMenuOpen}
                 aria-label="Abrir menú de navegación"
               >
@@ -602,288 +963,115 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* =========================================================================
-            DESPLEGABLE 1: TINTORERÍA Y LAVANDERÍA (PANEL FLOTANTE 3 COLUMNAS)
+            DESPLEGABLE 1: TINTORERÍA Y LAVANDERÍA
             ========================================================================= */}
         {activeMenu === 'tintoreria' && (
           <div
+            ref={activeMegaMenuRef}
+            id="mega-menu-tintoreria"
             className="hidden lg:block absolute inset-x-0 top-full pt-2 px-6 z-50"
             onMouseEnter={() => handleMouseEnterMenu('tintoreria')}
             onMouseLeave={handleMouseLeaveMenu}
           >
-            <div className="max-w-6xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.22)] p-7 animate-curtain-drop">
-              {/* Barra superior */}
+            <div className="max-w-6xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.18)] p-7 animate-curtain-drop">
               <div className="flex items-center justify-between pb-3 mb-5 border-b border-slate-200">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#0F76BB]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#0C65A1]">
                   Tintorería, lavandería y cuidado textil en Vigo
                 </span>
                 <a
                   href="/#servicios"
                   onClick={(e) => handleLinkClick('/#servicios', e)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#002147] hover:text-[#0F76BB] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#002147] hover:text-[#0C65A1] transition-colors"
                 >
                   <span>Ver catálogo completo en portada</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              {/* Grid de 3 columnas iguales */}
               <div className="grid grid-cols-3 gap-7 items-start">
-                {/* Columna 1: Prendas de vestir y sastrería */}
-                <div className="pr-5 border-r border-slate-200/80">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] mb-2.5 px-2.5">
-                    Prendas de vestir y sastrería
-                  </p>
-                  <ul className="space-y-1">
-                    {[
-                      {
-                        title: 'Tintorería profesional',
-                        desc: 'Trajes, abrigos, sedas y desmanchado técnico',
-                        href: '/tintoreria-vigo',
-                      },
-                      {
-                        title: 'Vestidos de novia y ceremonia',
-                        desc: 'Novia, fiesta, comunión, bautizo y chaqués',
-                        href: '/limpieza-vestidos-novia-ceremonia-vigo',
-                      },
-                      {
-                        title: 'Planchado artesanal',
-                        desc: 'Camisas en percha o dobladas sin brillos',
-                        href: '/planchado-vigo',
-                      },
-                      {
-                        title: 'Pieles, cuero y ante',
-                        desc: 'Ante, nobuk, doble faz y peletería',
-                        href: '/limpieza-pieles-cuero-vigo',
-                      },
-                    ].map((item) => {
-                      const isActive = currentPath === item.href;
-                      return (
-                        <li key={item.href}>
-                          <a
-                            href={item.href}
-                            onClick={(e) => handleLinkClick(item.href, e)}
-                            className={`group block px-2.5 py-2 rounded-xl transition-colors ${
-                              isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span
-                                className={`text-sm font-semibold transition-colors ${
-                                  isActive
-                                    ? 'text-[#0F76BB]'
-                                    : 'text-[#002147] group-hover:text-[#0F76BB]'
-                                }`}
-                              >
-                                {item.title}
-                              </span>
-                              <ArrowRight
-                                className={`w-3.5 h-3.5 text-[#0F76BB] shrink-0 transition-all ${
-                                  isActive
-                                    ? 'opacity-100'
-                                    : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
-                                }`}
-                              />
-                            </div>
-                            <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                {/* Columna 2: Hogar, lavandería y costura */}
-                <div className="pr-5 border-r border-slate-200/80">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] mb-2.5 px-2.5">
-                    Hogar, lavandería y costura
-                  </p>
-                  <ul className="space-y-1">
-                    {[
-                      {
-                        title: 'Lavandería profesional atendida',
-                        desc: 'Plumíferos, anoraks y ropa técnica sin monedas',
-                        href: '/lavanderia-vigo',
-                      },
-                      {
-                        title: 'Colada familiar y ropa diaria',
-                        desc: 'Lavar y doblar o lavado con planchado combinado',
-                        href: '/colada-familiar-vigo',
-                      },
-                      {
-                        title: 'Edredones, mantas y cortinas',
-                        desc: 'Plumas, colchas, estores y secado gran formato',
-                        href: '/textiles-hogar-vigo',
-                      },
-                      {
-                        title: 'Costura y arreglos de ropa',
-                        desc: 'Taller in situ en Gregorio Espino y Venezuela',
-                        href: '/arreglos-de-ropa-vigo',
-                      },
-                    ].map((item) => {
-                      const isActive = currentPath === item.href;
-                      return (
-                        <li key={item.href}>
-                          <a
-                            href={item.href}
-                            onClick={(e) => handleLinkClick(item.href, e)}
-                            className={`group block px-2.5 py-2 rounded-xl transition-colors ${
-                              isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span
-                                className={`text-sm font-semibold transition-colors ${
-                                  isActive
-                                    ? 'text-[#0F76BB]'
-                                    : 'text-[#002147] group-hover:text-[#0F76BB]'
-                                }`}
-                              >
-                                {item.title}
-                              </span>
-                              <ArrowRight
-                                className={`w-3.5 h-3.5 text-[#0F76BB] shrink-0 transition-all ${
-                                  isActive
-                                    ? 'opacity-100'
-                                    : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
-                                }`}
-                              />
-                            </div>
-                            <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                {/* Columna 3: Especialidades y recogida */}
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] mb-2.5 px-2.5">
-                    Especialidades y recogida
-                  </p>
-                  <ul className="space-y-1">
-                    {[
-                      {
-                        title: 'Limpieza de alfombras',
-                        desc: 'Lavado por fibra con secado anti-humedad',
-                        href: '/limpieza-alfombras-vigo',
-                      },
-                      {
-                        title: 'Reparación de alfombras',
-                        desc: 'Flecos, ribetes, festón y bordes por especialista',
-                        href: '/reparacion-alfombras-vigo',
-                      },
-                      {
-                        title: 'Siniestros, humo e incendios',
-                        desc: 'Prueba previa de viabilidad y factura con CIF',
-                        href: '/limpieza-incendios-siniestros-vigo',
-                      },
-                      {
-                        title: 'Recogida y entrega a domicilio',
-                        desc: 'Vigo, comarca y polígonos según ruta y mínimo',
-                        href: '/recogida-a-domicilio',
-                      },
-                    ].map((item) => {
-                      const isActive = currentPath === item.href;
-                      return (
-                        <li key={item.href}>
-                          <a
-                            href={item.href}
-                            onClick={(e) => handleLinkClick(item.href, e)}
-                            className={`group block px-2.5 py-2 rounded-xl transition-colors ${
-                              isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span
-                                className={`text-sm font-semibold transition-colors ${
-                                  isActive
-                                    ? 'text-[#0F76BB]'
-                                    : 'text-[#002147] group-hover:text-[#0F76BB]'
-                                }`}
-                              >
-                                {item.title}
-                              </span>
-                              <ArrowRight
-                                className={`w-3.5 h-3.5 text-[#0F76BB] shrink-0 transition-all ${
-                                  isActive
-                                    ? 'opacity-100'
-                                    : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
-                                }`}
-                              />
-                            </div>
-                            <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+                {TINTORERIA_GROUPS.map((group, idx) => (
+                  <div
+                    key={group.heading}
+                    className={idx < TINTORERIA_GROUPS.length - 1 ? 'pr-5 border-r border-slate-200/80' : ''}
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] mb-2.5 px-2.5">
+                      {group.heading}
+                    </p>
+                    <ul className="space-y-1">
+                      {group.items.map((item) => {
+                        const isActive = matchesNavHref(activePath, item.href);
+                        return (
+                          <li key={item.href}>
+                            <a
+                              href={item.href}
+                              onClick={(e) => handleLinkClick(item.href, e)}
+                              className={`group block px-2.5 py-2 rounded-xl transition-colors ${
+                                isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`text-sm font-semibold transition-colors ${
+                                    isActive
+                                      ? 'text-[#0C65A1]'
+                                      : 'text-[#002147] group-hover:text-[#0C65A1]'
+                                  }`}
+                                >
+                                  {item.title}
+                                </span>
+                                <ArrowRight
+                                  className={`w-3.5 h-3.5 text-[#0C65A1] shrink-0 transition-all ${
+                                    isActive
+                                      ? 'opacity-100'
+                                      : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </div>
+                              <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         )}
 
         {/* =========================================================================
-            DESPLEGABLE 2: LIMPIEZA PROFESIONAL (PANEL FLOTANTE 12 COLUMNAS)
+            DESPLEGABLE 2: LIMPIEZA PROFESIONAL
             ========================================================================= */}
         {activeMenu === 'limpieza' && (
           <div
+            ref={activeMegaMenuRef}
+            id="mega-menu-limpieza"
             className="hidden lg:block absolute inset-x-0 top-full pt-2 px-6 z-50"
             onMouseEnter={() => handleMouseEnterMenu('limpieza')}
             onMouseLeave={handleMouseLeaveMenu}
           >
-            <div className="max-w-5xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.22)] p-7 animate-curtain-drop">
+            <div className="max-w-5xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.18)] p-7 animate-curtain-drop">
               <div className="grid grid-cols-12 gap-8 items-start">
                 {/* Bloque 1: Instalaciones y Sedes */}
                 <div className="col-span-7 pr-6 border-r border-slate-200/80">
                   <div className="pb-3 mb-3 border-b border-slate-200">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] block">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] block">
                       01 · Instalaciones y Sedes
                     </span>
-                    <p className="text-base font-semibold text-[#002147] mt-0.5">
+                    <p className="font-editorial-display text-base font-medium text-[#002147] mt-0.5">
                       Limpieza técnica de inmuebles en Vigo
                     </p>
                   </div>
                   <ul className="grid grid-cols-2 gap-x-5 gap-y-1.5">
-                    {[
-                      {
-                        title: 'Limpieza de casas y pisos particulares',
-                        desc: 'Mantenimiento periódico o puesta a punto en Vigo con personal en Régimen General y RC.',
-                        url: '/limpieza-casas-vigo',
-                      },
-                      {
-                        title: 'Limpieza de oficinas y despachos',
-                        desc: 'Mantenimiento periódico adaptado a tu horario comercial.',
-                        url: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
-                      },
-                      {
-                        title: 'Limpieza de comunidades de propietarios',
-                        desc: 'Portales, escaleras y zonas comunes con personal de confianza.',
-                        url: '/blog/limpieza-comunidades-propietarios-vigo',
-                      },
-                      {
-                        title: 'Limpieza de locales comerciales',
-                        desc: 'Aperturas, cristales, escaparates y mantenimiento continuo.',
-                        url: '/limpieza-profesional-vigo',
-                      },
-                      {
-                        title: 'Limpieza de clínicas y consultas',
-                        desc: 'Protocolos de higiene y desinfección sanitaria estricta.',
-                        url: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
-                      },
-                      {
-                        title: 'Espacios profesionales y empresariales',
-                        desc: 'Contratos flexibles con facturación transparente para autónomos y pymes.',
-                        url: '/limpieza-profesional-vigo',
-                      },
-                    ].map((item, idx) => {
-                      const isActive = currentPath === item.url;
+                    {LIMPIEZA_INMUEBLES_ITEMS.map((item) => {
+                      const isActive = isUniqueMenuItemActive(activePath, item.href);
                       return (
-                        <li key={idx}>
+                        <li key={item.title}>
                           <a
-                            href={item.url}
-                            onClick={(e) => handleLinkClick(item.url, e)}
+                            href={item.href}
+                            onClick={(e) => handleLinkClick(item.href, e)}
                             className={`group block p-2 rounded-xl transition-colors ${
                               isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
                             }`}
@@ -892,18 +1080,19 @@ export const Header: React.FC<HeaderProps> = ({
                               <span
                                 className={`text-xs font-semibold transition-colors ${
                                   isActive
-                                    ? 'text-[#0F76BB]'
-                                    : 'text-[#002147] group-hover:text-[#0F76BB]'
+                                    ? 'text-[#0C65A1]'
+                                    : 'text-[#002147] group-hover:text-[#0C65A1]'
                                 }`}
                               >
                                 {item.title}
                               </span>
                               <ArrowRight
-                                className={`w-3.5 h-3.5 text-[#0F76BB] shrink-0 transition-all ${
+                                className={`w-3.5 h-3.5 text-[#0C65A1] shrink-0 transition-all ${
                                   isActive
                                     ? 'opacity-100'
                                     : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
                                 }`}
+                                aria-hidden="true"
                               />
                             </div>
                             <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
@@ -919,94 +1108,50 @@ export const Header: React.FC<HeaderProps> = ({
                 {/* Bloque 2: Cuidado Textil y Tapicerías */}
                 <div className="col-span-5">
                   <div className="pb-3 mb-3 border-b border-slate-200">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] block">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] block">
                       02 · Cuidado Textil y Tapicerías
                     </span>
-                    <p className="text-base font-semibold text-[#002147] mt-0.5">
+                    <p className="font-editorial-display text-base font-medium text-[#002147] mt-0.5">
                       Tratamiento profesional in situ y en planta
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    <a
-                      href="/limpieza-sofas-vigo"
-                      onClick={(e) => handleLinkClick('/limpieza-sofas-vigo', e)}
-                      className={`group block p-2.5 rounded-xl transition-colors ${
-                        currentPath === '/limpieza-sofas-vigo'
-                          ? 'bg-[#EDF5FD]'
-                          : 'hover:bg-[#EDF5FD]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${
-                            currentPath === '/limpieza-sofas-vigo'
-                              ? 'text-[#0F76BB]'
-                              : 'text-[#002147] group-hover:text-[#0F76BB]'
+                    {LIMPIEZA_TEXTIL_ITEMS.map((item) => {
+                      const isActive = isUniqueMenuItemActive(activePath, item.href);
+                      return (
+                        <a
+                          key={item.title}
+                          href={item.href}
+                          onClick={(e) => handleLinkClick(item.href, e)}
+                          className={`group block p-2.5 rounded-xl transition-colors ${
+                            isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
                           }`}
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-[#0F76BB] shrink-0" />
-                          <span>Limpieza de sofás (Servicio destacado)</span>
-                        </span>
-                        <span className="text-[10px] font-semibold uppercase text-[#13733B] bg-[#13733B]/10 px-2 py-0.5 rounded-sm shrink-0">
-                          A domicilio
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Inyección-extracción e higienización profunda en tu propia vivienda sin desmontar el sofá.
-                      </p>
-                    </a>
-
-                    <a
-                      href="/limpieza-sofas-vigo"
-                      onClick={(e) => handleLinkClick('/limpieza-sofas-vigo', e)}
-                      className={`group block p-2.5 rounded-xl transition-colors ${
-                        currentPath === '/limpieza-sofas-vigo'
-                          ? 'bg-[#EDF5FD]'
-                          : 'hover:bg-[#EDF5FD]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className={`text-xs font-semibold transition-colors ${
-                            currentPath === '/limpieza-sofas-vigo'
-                              ? 'text-[#0F76BB]'
-                              : 'text-[#002147] group-hover:text-[#0F76BB]'
-                          }`}
-                        >
-                          Higienización in situ de tapicerías y colchones
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#0F76BB] shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Sillones, sillas tapizadas, cabeceros de cama, colchones y fundas desenfundables.
-                      </p>
-                    </a>
-
-                    <a
-                      href="/servicios-empresas"
-                      onClick={(e) => handleLinkClick('/servicios-empresas', e)}
-                      className={`group block p-2.5 rounded-xl transition-colors ${
-                        currentPath === '/servicios-empresas'
-                          ? 'bg-[#EDF5FD]'
-                          : 'hover:bg-[#EDF5FD]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className={`text-xs font-semibold transition-colors ${
-                            currentPath === '/servicios-empresas'
-                              ? 'text-[#0F76BB]'
-                              : 'text-[#002147] group-hover:text-[#0F76BB]'
-                          }`}
-                        >
-                          Lavandería para empresas y negocios
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#0F76BB] shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Toallas de peluquerías y clínicas, vestuario laboral (suciedad normal) y factura mensual con CIF.
-                      </p>
-                    </a>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span
+                              className={`text-xs font-semibold transition-colors ${
+                                isActive
+                                  ? 'text-[#0C65A1]'
+                                  : 'text-[#002147] group-hover:text-[#0C65A1]'
+                              }`}
+                            >
+                              {item.title}
+                            </span>
+                            {item.note ? (
+                              <span className="text-[11px] font-semibold text-[#13733B] shrink-0">
+                                {item.note}
+                              </span>
+                            ) : (
+                              <ArrowRight
+                                className="w-3.5 h-3.5 text-[#0C65A1] shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1015,163 +1160,118 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         {/* =========================================================================
-            DESPLEGABLE 3: ALOJAMIENTOS TURÍSTICOS (PANEL FLOTANTE 2 COLUMNAS)
+            DESPLEGABLE 3: ALOJAMIENTOS TURÍSTICOS
             ========================================================================= */}
         {activeMenu === 'apartamentos' && (
           <div
+            ref={activeMegaMenuRef}
+            id="mega-menu-apartamentos"
             className="hidden lg:block absolute inset-x-0 top-full pt-2 px-6 z-50"
             onMouseEnter={() => handleMouseEnterMenu('apartamentos')}
             onMouseLeave={handleMouseLeaveMenu}
           >
-            <div className="max-w-4xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.22)] p-7 animate-curtain-drop">
+            <div className="max-w-4xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.18)] p-7 animate-curtain-drop">
               <div className="pb-3 mb-5 border-b border-slate-200">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] block">
                   Viviendas turísticas y Airbnb en Vigo
                 </span>
-                <p className="text-lg font-semibold text-[#002147] mt-0.5">
+                <p className="font-editorial-display text-lg font-medium text-[#002147] mt-0.5">
                   Soluciones de lavandería y limpieza a medida para anfitriones
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-6 items-start">
-                <a
-                  href="/limpieza-apartamentos-turisticos-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-apartamentos-turisticos-vigo', e)}
-                  className={`group block p-4 rounded-xl transition-colors ${
-                    currentPath === '/limpieza-apartamentos-turisticos-vigo'
-                      ? 'bg-[#EDF5FD]'
-                      : 'hover:bg-[#EDF5FD]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-[#EDF5FD] text-[#0F76BB] flex items-center justify-center font-semibold text-xs shrink-0">
-                      01
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0F76BB] transition-colors">
-                      Servicio de Limpieza y Lavandería
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Servicio completo de limpieza del apartamento en cada rotación y suministro de ropa de cama y toallas higienizadas con planchado profesional entre huéspedes.
-                  </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F76BB] group-hover:text-[#002147]">
-                    <span>Ver modalidad y presupuesto a medida</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </a>
-
-                <a
-                  href="/limpieza-apartamentos-turisticos-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-apartamentos-turisticos-vigo', e)}
-                  className={`group block p-4 rounded-xl transition-colors ${
-                    currentPath === '/limpieza-apartamentos-turisticos-vigo'
-                      ? 'bg-[#EDF5FD]'
-                      : 'hover:bg-[#EDF5FD]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-[#EDF5FD] text-[#0F76BB] flex items-center justify-center font-semibold text-xs shrink-0">
-                      02
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0F76BB] transition-colors">
-                      Coordinación Integral de Limpieza y Lavandería
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Tú gestionas tus reservas y calendario. Mimos asume la parte operativa crítica: limpieza exhaustiva en cada checkout, supervisión básica y entrega puntual de lencería hotelera impecable.
-                  </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F76BB] group-hover:text-[#002147]">
-                    <span>Consultar propuesta a medida</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </a>
+                {APARTAMENTOS_ITEMS.map((item) => (
+                  <a
+                    key={item.num}
+                    href={item.href}
+                    onClick={(e) => handleLinkClick(item.href, e)}
+                    className="group block p-4 rounded-2xl transition-colors bg-[#FAF9F6] hover:bg-[#EDF5FD]"
+                  >
+                    <div className="flex items-center gap-2.5 mb-2.5">
+                      <span className="w-7 h-7 rounded-full bg-white border border-slate-200 text-[#0C65A1] flex items-center justify-center font-semibold text-xs tabular-nums shrink-0">
+                        {item.num}
+                      </span>
+                      <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
+                        {item.title}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                    <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C65A1] group-hover:text-[#002147]">
+                      <span>{item.ctaLabel}</span>
+                      <ArrowRight
+                        className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </a>
+                ))}
               </div>
             </div>
           </div>
         )}
 
         {/* =========================================================================
-            DESPLEGABLE 4: PUNTOS MIMOS (PANEL FLOTANTE 3 COLUMNAS)
+            DESPLEGABLE 4: PUNTOS MIMOS
             ========================================================================= */}
         {activeMenu === 'puntos' && (
           <div
+            ref={activeMegaMenuRef}
+            id="mega-menu-puntos"
             className="hidden lg:block absolute inset-x-0 top-full pt-2 px-6 z-50"
             onMouseEnter={() => handleMouseEnterMenu('puntos')}
             onMouseLeave={handleMouseLeaveMenu}
           >
-            <div className="max-w-6xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.22)] p-7 animate-curtain-drop">
+            <div className="max-w-6xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.18)] p-7 animate-curtain-drop">
               <div className="grid grid-cols-12 gap-7 items-start">
                 {/* Columna 1: 3 Tiendas Propias en Vigo */}
                 <div className="col-span-4">
                   <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#002147]">
-                      <Store className="w-3.5 h-3.5 text-[#0F76BB]" />
+                      <Store className="w-3.5 h-3.5 text-[#0C65A1]" aria-hidden="true" />
                       <span>3 Tiendas Propias en Vigo</span>
                     </span>
                     <a
                       href="/puntos-mimos"
                       onClick={(e) => handleLinkClick('/puntos-mimos', e)}
-                      className="text-xs font-semibold text-[#0F76BB] hover:text-[#002147] inline-flex items-center gap-1 transition-colors"
+                      className="text-xs font-semibold text-[#0C65A1] hover:text-[#002147] inline-flex items-center gap-1 transition-colors"
                     >
                       <span>Ver mapa</span>
-                      <ArrowRight className="w-3 h-3" />
+                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
                     </a>
                   </div>
 
-                  <div className="rounded-xl bg-[#F4F9FE] border border-[#002147]/12 p-2.5 space-y-1.5">
-                    {[
-                      {
-                        name: 'Sede Central Navia',
-                        badge: 'Central',
-                        badgeClass: 'bg-[#002147] text-white',
-                        meta: 'C/ Teixugueiras, 11, bajo 9 · 986 12 51 41',
-                        desc: 'Planta de tintorería, planchado y recepción de costura.',
-                        href: '/tienda-mimos-navia-vigo',
-                      },
-                      {
-                        name: 'Mimos Gregorio Espino',
-                        badge: 'Taller in situ',
-                        badgeClass: 'bg-[#0F76BB] text-white',
-                        meta: 'Alcalde Gregorio Espino, 42 · 986 19 27 87',
-                        desc: 'Taller propio de costura y tintorería directa.',
-                        href: '/tienda-mimos-gregorio-espino-vigo',
-                      },
-                      {
-                        name: 'Mimos Venezuela',
-                        badge: 'Taller in situ',
-                        badgeClass: 'bg-[#0F76BB] text-white',
-                        meta: 'Rúa de Venezuela, 29, Entrep. · 646 94 67 64',
-                        desc: 'Taller propio de costura y atención en Vigo Centro.',
-                        href: '/tienda-mimos-venezuela-vigo',
-                      },
-                    ].map((tienda) => {
-                      const isActive = currentPath === tienda.href;
+                  <div className="rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 p-2.5 space-y-1.5">
+                    {TIENDAS_PROPIAS_MENU.map((tienda) => {
+                      const isActive = matchesNavHref(activePath, tienda.href);
                       return (
                         <a
                           key={tienda.href}
                           href={tienda.href}
                           onClick={(e) => handleLinkClick(tienda.href, e)}
-                          className={`group block p-2.5 rounded-lg transition-colors ${
-                            isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
+                          className={`group block p-2.5 rounded-xl transition-colors ${
+                            isActive ? 'bg-white border border-[#0C65A1]/25' : 'hover:bg-white'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span
                               className={`text-xs font-semibold transition-colors ${
                                 isActive
-                                  ? 'text-[#0F76BB]'
-                                  : 'text-[#002147] group-hover:text-[#0F76BB]'
+                                  ? 'text-[#0C65A1]'
+                                  : 'text-[#002147] group-hover:text-[#0C65A1]'
                               }`}
                             >
                               {tienda.name}
                             </span>
                             <span
-                              className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm shrink-0 ${tienda.badgeClass}`}
+                              className={`text-[10.5px] font-semibold shrink-0 ${
+                                tienda.isCentral ? 'text-[#002147]' : 'text-[#0C65A1]'
+                              }`}
                             >
-                              {tienda.badge}
+                              {tienda.role}
                             </span>
                           </div>
-                          <p className="text-[11px] font-medium text-slate-700 mt-1">
+                          <p className="text-[11px] font-medium tabular-nums text-slate-700 mt-1">
                             {tienda.meta}
                           </p>
                           <p className="text-[11px] text-slate-600 mt-0.5">{tienda.desc}</p>
@@ -1185,7 +1285,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="col-span-4">
                   <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#002147]">
-                      <MapPin className="w-3.5 h-3.5 text-[#0F76BB]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#0C65A1]" aria-hidden="true" />
                       <span>5 Comercios Colaboradores</span>
                     </span>
                   </div>
@@ -1195,40 +1295,14 @@ export const Header: React.FC<HeaderProps> = ({
                   </p>
 
                   <div className="space-y-1">
-                    {[
-                      {
-                        localidad: 'Vigo · As Travesas',
-                        detalle: "D'Passo (Camiño Espedrigada, 9)",
-                        href: '/punto-mimos-dpasso-vigo',
-                      },
-                      {
-                        localidad: 'Redondela',
-                        detalle: 'Mimos Redondela (C/ José Regojo, 29)',
-                        href: '/zonas/redondela',
-                      },
-                      {
-                        localidad: 'Gondomar',
-                        detalle: 'Puntadas No Aire (costura y recepción)',
-                        href: '/zonas/gondomar',
-                      },
-                      {
-                        localidad: 'Ponteareas',
-                        detalle: 'Arregla2 (C/ Argentina, 4)',
-                        href: '/zonas/ponteareas',
-                      },
-                      {
-                        localidad: 'O Porriño',
-                        detalle: 'Telas y Más (C/ Manuel Rodríguez, 30)',
-                        href: '/zonas/o-porrino',
-                      },
-                    ].map((punto) => {
-                      const isActive = currentPath === punto.href;
+                    {PUNTOS_COLABORADORES_MENU.map((punto) => {
+                      const isActive = matchesNavHref(activePath, punto.href);
                       return (
                         <a
                           key={punto.href}
                           href={punto.href}
                           onClick={(e) => handleLinkClick(punto.href, e)}
-                          className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors ${
+                          className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl transition-colors ${
                             isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
                           }`}
                         >
@@ -1236,8 +1310,8 @@ export const Header: React.FC<HeaderProps> = ({
                             <span
                               className={`text-xs font-semibold block transition-colors ${
                                 isActive
-                                  ? 'text-[#0F76BB]'
-                                  : 'text-[#002147] group-hover:text-[#0F76BB]'
+                                  ? 'text-[#0C65A1]'
+                                  : 'text-[#002147] group-hover:text-[#0C65A1]'
                               }`}
                             >
                               {punto.localidad}
@@ -1246,7 +1320,10 @@ export const Header: React.FC<HeaderProps> = ({
                               {punto.detalle}
                             </span>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#0F76BB] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                          <ArrowRight
+                            className="w-3.5 h-3.5 text-[#0C65A1] shrink-0 group-hover:translate-x-0.5 transition-transform"
+                            aria-hidden="true"
+                          />
                         </a>
                       );
                     })}
@@ -1256,31 +1333,31 @@ export const Header: React.FC<HeaderProps> = ({
                     <a
                       href="/contacto"
                       onClick={(e) => handleLinkClick('/contacto', e)}
-                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147] hover:text-[#0F76BB] transition-colors"
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147] hover:text-[#0C65A1] transition-colors"
                     >
                       <span>Contacto y horarios</span>
-                      <ArrowRight className="w-3 h-3 text-[#0F76BB] shrink-0" />
+                      <ArrowRight className="w-3 h-3 text-[#0C65A1] shrink-0" aria-hidden="true" />
                     </a>
                     <a
                       href="/blog"
                       onClick={(e) => handleLinkClick('/blog', e)}
-                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147] hover:text-[#0F76BB] transition-colors"
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147] hover:text-[#0C65A1] transition-colors"
                     >
                       <span>Blog y guías textiles</span>
-                      <ArrowRight className="w-3 h-3 text-[#0F76BB] shrink-0" />
+                      <ArrowRight className="w-3 h-3 text-[#0C65A1] shrink-0" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
 
                 {/* Columna 3: Captación de comercios */}
                 <div className="col-span-4">
-                  <div className="pb-2 mb-3 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB]">
+                  <div className="pb-2 mb-3 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1]">
                     ¿Quieres ser un punto de recogida Mimos?
                   </div>
 
-                  <div className="rounded-2xl bg-[#FAF9F6] border border-[#0F76BB] text-slate-800 p-5 flex flex-col justify-between space-y-4">
+                  <div className="rounded-2xl bg-[#FAF9F6] border border-[#0C65A1]/35 text-slate-800 p-5 flex flex-col justify-between space-y-4">
                     <div>
-                      <p className="text-[15px] font-semibold leading-snug text-[#002147]">
+                      <p className="font-editorial-display text-base font-medium leading-snug text-[#002147]">
                         ¿Tienes un negocio y quieres más ingresos y tránsito de clientes?
                       </p>
                       <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
@@ -1289,33 +1366,26 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
 
                     <ul className="space-y-2 text-xs text-slate-700 leading-relaxed">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#0F76BB] shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-[#002147]">Servicio complementario:</strong> entrega y recogida de prendas directamente en tu mostrador.
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#0F76BB] shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-[#002147]">Más clientes y ventas:</strong> atrae visitas nuevas dos veces sin cuotas ni inversión inicial.
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#0F76BB] shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-[#002147]">Destaca en tu zona:</strong> nosotros nos encargamos de todo (furgoneta, resguardos y limpieza en Vigo).
-                        </span>
-                      </li>
+                      {COLABORADOR_PITCH_BULLETS.map((bullet) => (
+                        <li key={bullet.bold} className="flex items-start gap-2">
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            <strong className="text-[#002147]">{bullet.bold}</strong> {bullet.text}
+                          </span>
+                        </li>
+                      ))}
                     </ul>
 
                     <a
                       href="/se-punto-colaborador"
                       onClick={(e) => handleLinkClick('/se-punto-colaborador', e)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0F76BB] hover:bg-[#002147] text-white text-xs font-semibold px-4 py-2.5 transition-colors shadow-xs"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0C65A1] hover:bg-[#002147] text-white text-xs font-semibold px-4 py-2.5 transition-colors"
                     >
                       <span>Quiero ser punto colaborador</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -1325,85 +1395,65 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         {/* =========================================================================
-            DESPLEGABLE 5: ALFOMBRAS (PANEL FLOTANTE 2 COLUMNAS)
+            DESPLEGABLE 5: ALFOMBRAS
             ========================================================================= */}
         {activeMenu === 'alfombras' && (
           <div
+            ref={activeMegaMenuRef}
+            id="mega-menu-alfombras"
             className="hidden lg:block absolute inset-x-0 top-full pt-2 px-6 z-50"
             onMouseEnter={() => handleMouseEnterMenu('alfombras')}
             onMouseLeave={handleMouseLeaveMenu}
           >
-            <div className="max-w-4xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.22)] p-7 animate-curtain-drop">
+            <div className="max-w-4xl mx-auto bg-white text-slate-800 rounded-2xl border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(0,33,71,0.18)] p-7 animate-curtain-drop">
               <div className="pb-3 mb-5 border-b border-slate-200">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F76BB] block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] block">
                   Alfombras en Vigo · Recogida o entrega en nuestras 3 tiendas
                 </span>
-                <p className="text-lg font-semibold text-[#002147] mt-0.5">
+                <p className="font-editorial-display text-lg font-medium text-[#002147] mt-0.5">
                   Limpieza profunda y arreglos de alfombras
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-6 items-start">
-                <a
-                  href="/limpieza-alfombras-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-alfombras-vigo', e)}
-                  className={`group block p-4 rounded-xl transition-colors ${
-                    currentPath === '/limpieza-alfombras-vigo'
-                      ? 'bg-[#EDF5FD]'
-                      : 'hover:bg-[#EDF5FD]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-[#EDF5FD] text-[#0F76BB] flex items-center justify-center font-semibold text-xs shrink-0">
-                      01
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0F76BB] transition-colors">
-                      Limpieza de alfombras
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Lavado adaptado según fibra y reverso (lana, seda, yute, algodón o fibras modernas) con secado completo anti-humedad. Entrega en tienda o recogida a domicilio.
-                  </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F76BB] group-hover:text-[#002147]">
-                    <span>Ver limpieza de alfombras</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </a>
-
-                <a
-                  href="/reparacion-alfombras-vigo"
-                  onClick={(e) => handleLinkClick('/reparacion-alfombras-vigo', e)}
-                  className={`group block p-4 rounded-xl transition-colors ${
-                    currentPath === '/reparacion-alfombras-vigo'
-                      ? 'bg-[#EDF5FD]'
-                      : 'hover:bg-[#EDF5FD]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-[#EDF5FD] text-[#0F76BB] flex items-center justify-center font-semibold text-xs shrink-0">
-                      02
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0F76BB] transition-colors">
-                      Arreglo y reparación de alfombras
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Restauración artesanal de flecos, festón, ribetes, descosidos y bordes mediante especialista. Puedes contratar solo el arreglo o junto con la limpieza.
-                  </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F76BB] group-hover:text-[#002147]">
-                    <span>Ver arreglos de alfombras</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </a>
+                {ALFOMBRAS_ITEMS.map((item) => {
+                  const isActive = matchesNavHref(activePath, item.href);
+                  return (
+                    <a
+                      key={item.num}
+                      href={item.href}
+                      onClick={(e) => handleLinkClick(item.href, e)}
+                      className={`group block p-4 rounded-2xl transition-colors ${
+                        isActive ? 'bg-[#EDF5FD]' : 'bg-[#FAF9F6] hover:bg-[#EDF5FD]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 mb-2.5">
+                        <span className="w-7 h-7 rounded-full bg-white border border-slate-200 text-[#0C65A1] flex items-center justify-center font-semibold text-xs tabular-nums shrink-0">
+                          {item.num}
+                        </span>
+                        <span className="text-sm font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
+                          {item.title}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                      <div className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C65A1] group-hover:text-[#002147]">
+                        <span>{item.ctaLabel}</span>
+                        <ArrowRight
+                          className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>
         )}
-
       </header>
 
       {/* =========================================================================
-          BANDA HORIZONTAL DE ACCESOS RÁPIDOS CON OSITOS (ESTILO IKEA, SOLO < lg, NO STICKY)
+          BANDA HORIZONTAL DE ACCESOS RÁPIDOS CON OSITOS (SOLO < lg, NO STICKY)
           ========================================================================= */}
       <nav
         aria-label="Accesos rápidos de servicios"
@@ -1425,56 +1475,19 @@ export const Header: React.FC<HeaderProps> = ({
           onScroll={updateChapterNavArrows}
           className="flex items-center overflow-x-auto no-scrollbar snap-x snap-mandatory px-3 py-2.5 gap-2"
         >
-          {[
-            {
-              label: 'Tintorería y lavandería',
-              href: '/tintoreria-vigo',
-              imgSrc: '/images/ositos/osito-tintoreria.webp',
-              imgAlt: 'Osito Mimos con traje para tintorería y lavandería',
-            },
-            {
-              label: 'Costura y arreglos',
-              href: '/arreglos-de-ropa-vigo',
-              imgSrc: '/images/ositos/osito-costura.webp',
-              imgAlt: 'Osito Mimos con tijeras y cinta métrica para costura y arreglos',
-            },
-            {
-              label: 'Sofás a domicilio',
-              href: '/limpieza-sofas-vigo',
-              imgSrc: '/images/ositos/osito-sofas.webp',
-              imgAlt: 'Osito Mimos limpiando un sofá a domicilio',
-            },
-            {
-              label: 'Alfombras y arreglos',
-              href: '/limpieza-alfombras-vigo',
-              imgSrc: '/images/ositos/osito-alfombras.webp',
-              imgAlt: 'Osito Mimos enrollando una alfombra con flecos',
-            },
-            {
-              label: 'Limpieza profesional',
-              href: '/limpieza-profesional-vigo',
-              imgSrc: '/images/ositos/osito-limpieza.webp',
-              imgAlt: 'Osito Mimos con mopa y cubo para limpieza profesional',
-            },
-            {
-              label: 'Alojamientos turísticos',
-              href: '/limpieza-apartamentos-turisticos-vigo',
-              imgSrc: '/images/ositos/osito-apartamentos.webp',
-              imgAlt: 'Osito Mimos con llaves para alojamientos turísticos',
-            },
-          ].map((item) => {
+          {MOBILE_QUICK_SERVICES.map((item) => {
             const isActive =
-              currentPath === item.href ||
-              (item.href === '/limpieza-alfombras-vigo' && currentPath === '/reparacion-alfombras-vigo');
+              activePath === item.href ||
+              (item.href === '/limpieza-alfombras-vigo' && activePath === '/reparacion-alfombras-vigo');
             return (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleLinkClick(item.href, e)}
-                className={`snap-start shrink-0 h-[44px] pl-1.5 pr-4 rounded-full inline-flex items-center gap-2 border transition-colors group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] ${
+                className={`snap-start shrink-0 h-[44px] pl-1.5 pr-4 rounded-full inline-flex items-center gap-2 border transition-colors group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] ${
                   isActive
-                    ? 'bg-[#EDF5FD] border-[#0F76BB] text-[#0C65A1]'
-                    : 'bg-[#F3F4F6] hover:bg-[#EDF5FD] border-transparent text-[#002147]'
+                    ? 'bg-[#EDF5FD] border-[#0C65A1] text-[#0C65A1]'
+                    : 'bg-[#FAF9F6] hover:bg-[#EDF5FD] border-slate-200/80 text-[#002147]'
                 }`}
               >
                 <img
@@ -1484,7 +1497,7 @@ export const Header: React.FC<HeaderProps> = ({
                   height={34}
                   loading="eager"
                   decoding="async"
-                  className="w-[34px] h-[34px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                  className="w-[34px] h-[34px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 mix-blend-multiply"
                 />
                 <span
                   className={`text-[12px] font-semibold whitespace-nowrap leading-none ${
@@ -1511,7 +1524,7 @@ export const Header: React.FC<HeaderProps> = ({
       </nav>
 
       {/* =========================================================================
-          MODAL DE SEGUIMIENTO: CONSULTAR ESTADO DE PEDIDO (Dialog accesible)
+          MODAL DE SEGUIMIENTO: CONSULTAR ESTADO DE ENCARGO (Dialog accesible)
           ========================================================================= */}
       <Dialog
         isOpen={isTrackingModalOpen}
@@ -1523,7 +1536,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => setIsTrackingModalOpen(false)}
-          className="absolute top-4 right-4 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-[#002147] hover:bg-[#EDF5FD] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-[#002147] hover:bg-[#EDF5FD] transition-colors cursor-pointer"
           aria-label="Cerrar modal de consulta"
         >
           <X className="w-5 h-5" />
@@ -1531,20 +1544,24 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="flex items-center gap-3 mb-4 pr-10">
           <div className="w-10 h-10 rounded-xl bg-[#EDF5FD] border border-slate-200 text-[#0C65A1] flex items-center justify-center shrink-0">
-            <Package className="w-5 h-5" />
+            <Package className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 id="modal-tracking-title" className="text-lg font-semibold text-[#002147]">
+            <h2
+              id="modal-tracking-title"
+              className="font-editorial-display text-lg font-medium text-[#002147]"
+            >
               Consultar estado de encargo
             </h2>
             <p className="text-xs text-slate-600">
-              Seguimiento de ticket o resguardo en Tintorería Mimos
+              Seguimiento por ticket o resguardo en Tintorería Mimos
             </p>
           </div>
         </div>
 
         <p className="text-xs text-slate-600 leading-relaxed mb-4">
-          Cada encargo depositado en nuestras 3 tiendas propias o en los 5 puntos colaboradores cuenta con un <strong>resguardo oficial numerado</strong>. Escribe tu número de resguardo para consultar en directo con Mimo por WhatsApp:
+          Cada encargo depositado en nuestras 3 tiendas propias o en los 5 puntos colaboradores cuenta con un{' '}
+          <strong>resguardo oficial numerado</strong>. Indica tu número de ticket o tu nombre para consultarlo directamente con nuestro equipo por WhatsApp:
         </p>
 
         <form
@@ -1556,18 +1573,22 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <div>
             <label htmlFor="order-ticket-input" className="block text-xs font-semibold text-[#002147] mb-1">
-              N.º de ticket o resguardo:
+              N.º de ticket o resguardo (opcional):
             </label>
             <div className="relative">
-              <Receipt className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Receipt
+                className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
+                aria-hidden="true"
+              />
               <input
                 ref={orderInputRef}
                 id="order-ticket-input"
                 type="text"
+                autoComplete="off"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="Ej. 14258 o tu nombre"
-                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-base lg:text-sm rounded-xl border border-slate-300 bg-[#F4F9FE] text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#FAF9F6] text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
               />
             </div>
           </div>
@@ -1583,7 +1604,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-98"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
             <span>Consultar por WhatsApp con Mimo</span>
           </a>
         </form>
@@ -1593,16 +1614,16 @@ export const Header: React.FC<HeaderProps> = ({
           <a
             href={CONTACT_INFO.phoneHref}
             onClick={() => trackPhoneClick(currentPath, 'modal_order_phone')}
-            className="font-semibold text-[#0C65A1] hover:underline inline-flex items-center gap-1"
+            className="font-semibold text-[#0C65A1] hover:underline inline-flex items-center gap-1 min-h-[44px] tabular-nums"
           >
-            <Phone className="w-3.5 h-3.5" />
+            <Phone className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{CONTACT_INFO.phoneDisplay}</span>
           </a>
         </div>
       </Dialog>
 
       {/* =========================================================================
-          MENÚ MÓVIL PANTALLA COMPLETA EN 2 NIVELES (Estilo Apple / IKEA < lg)
+          MENÚ MÓVIL PANTALLA COMPLETA EN 2 NIVELES (< lg)
           ========================================================================= */}
       {mobileMenuOpen && (
         <div
@@ -1610,9 +1631,9 @@ export const Header: React.FC<HeaderProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación móvil"
-          className="fixed inset-0 z-50 lg:hidden bg-white text-[#002147] flex flex-col animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 lg:hidden bg-white text-[#002147] flex flex-col animate-fadeIn"
         >
-          {/* Cabecera fija del menú móvil (cambia entre Nivel 1 y Nivel 2 con botón Volver) */}
+          {/* Cabecera fija del menú móvil */}
           <div className="shrink-0 px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
             {mobileExpandedSection === null ? (
               <div className="flex items-center gap-2.5">
@@ -1621,15 +1642,14 @@ export const Header: React.FC<HeaderProps> = ({
                   alt=""
                   width={36}
                   height={36}
-                  className="w-9 h-9 rounded-full p-0.5 bg-[#EDF5FD]"
+                  className="w-9 h-9 rounded-full p-0.5 bg-[#F4F9FE] border border-[#002147]/10"
                 />
                 <div className="flex flex-col leading-tight">
-                  <span className="font-semibold text-sm tracking-tight text-[#002147]">
-                    TINTORERÍA{' '}
-                    <span className="text-[#0F76BB]">MIMOS NAVIA</span>
+                  <span className="font-editorial-display font-medium text-base tracking-[-0.015em] text-[#002147]">
+                    Tintorería <span className="text-[#0C65A1]">Mimos</span>
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
-                    Vigo
+                  <span className="text-[11px] font-medium text-slate-600">
+                    Navia · Vigo
                   </span>
                 </div>
               </div>
@@ -1658,16 +1678,16 @@ export const Header: React.FC<HeaderProps> = ({
               ref={mobileCloseBtnRef}
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-[#002147] hover:bg-[#EDF5FD] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] transition-colors cursor-pointer"
+              className="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-[#002147] hover:bg-[#EDF5FD] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] transition-colors cursor-pointer"
               aria-label="Cerrar menú"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Área de contenido con scroll independiente y transición lateral */}
+          {/* Área de contenido con scroll independiente */}
           <div ref={mobileScrollRef} className="flex-1 overflow-y-auto px-4 py-2">
-            {/* NIVEL 1: Secciones reales de la web + Blog al final */}
+            {/* NIVEL 1 */}
             {mobileExpandedSection === null && (
               <div
                 key="mobile-root"
@@ -1735,32 +1755,35 @@ export const Header: React.FC<HeaderProps> = ({
                       desc: 'Consejos de cuidado textil y limpieza en casa',
                       href: '/blog',
                     },
-                  ].map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={(e) => handleLinkClick(link.href, e)}
-                      className={`w-full min-h-[52px] py-2.5 px-2 flex items-center justify-between gap-3 text-left rounded-xl transition-colors ${
-                        currentPath === link.href
-                          ? 'bg-[#EDF5FD] text-[#0C65A1]'
-                          : 'hover:bg-[#EDF5FD]/60 active:bg-[#EDF5FD]'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <span
-                          className={`block text-[15px] font-semibold leading-snug ${
-                            currentPath === link.href ? 'text-[#0C65A1]' : 'text-[#002147]'
-                          }`}
-                        >
-                          {link.title}
-                        </span>
-                        <span className="block text-xs text-slate-600 mt-0.5 truncate">
-                          {link.desc}
-                        </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                    </a>
-                  ))}
+                  ].map((link) => {
+                    const isActive = activePath === link.href;
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        onClick={(e) => handleLinkClick(link.href, e)}
+                        className={`w-full min-h-[52px] py-2.5 px-2 flex items-center justify-between gap-3 text-left rounded-xl transition-colors ${
+                          isActive
+                            ? 'bg-[#EDF5FD] text-[#0C65A1]'
+                            : 'hover:bg-[#EDF5FD]/60 active:bg-[#EDF5FD]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span
+                            className={`block text-[15px] font-semibold leading-snug ${
+                              isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                            }`}
+                          >
+                            {link.title}
+                          </span>
+                          <span className="block text-xs text-slate-600 mt-0.5 truncate">
+                            {link.desc}
+                          </span>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
+                      </a>
+                    );
+                  })}
                 </nav>
               </div>
             )}
@@ -1777,35 +1800,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <ArrowRight className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
                 </a>
 
-                {[
-                  {
-                    heading: 'Prendas de vestir y sastrería',
-                    items: [
-                      { title: 'Tintorería profesional', desc: 'Trajes, abrigos, sedas y desmanchado técnico', href: '/tintoreria-vigo' },
-                      { title: 'Vestidos de novia y ceremonia', desc: 'Novia, fiesta, comunión, bautizo y chaqués', href: '/limpieza-vestidos-novia-ceremonia-vigo' },
-                      { title: 'Planchado artesanal', desc: 'Camisas en percha o dobladas sin brillos', href: '/planchado-vigo' },
-                      { title: 'Pieles, cuero y ante', desc: 'Ante, nobuk, doble faz y peletería', href: '/limpieza-pieles-cuero-vigo' },
-                    ],
-                  },
-                  {
-                    heading: 'Hogar, lavandería y costura',
-                    items: [
-                      { title: 'Lavandería profesional atendida', desc: 'Plumíferos, anoraks y ropa técnica sin monedas', href: '/lavanderia-vigo' },
-                      { title: 'Colada familiar y ropa diaria', desc: 'Lavar y doblar o lavado con planchado combinado', href: '/colada-familiar-vigo' },
-                      { title: 'Edredones, mantas y cortinas', desc: 'Plumas, colchas, estores y secado gran formato', href: '/textiles-hogar-vigo' },
-                      { title: 'Costura y arreglos de ropa', desc: 'Taller in situ en Gregorio Espino y Venezuela', href: '/arreglos-de-ropa-vigo' },
-                    ],
-                  },
-                  {
-                    heading: 'Especialidades y recogida',
-                    items: [
-                      { title: 'Limpieza de alfombras', desc: 'Lavado por fibra con secado anti-humedad', href: '/limpieza-alfombras-vigo' },
-                      { title: 'Reparación de alfombras', desc: 'Flecos, ribetes, festón y bordes por especialista', href: '/reparacion-alfombras-vigo' },
-                      { title: 'Siniestros, humo e incendios', desc: 'Prueba previa de viabilidad y factura con CIF', href: '/limpieza-incendios-siniestros-vigo' },
-                      { title: 'Recogida y entrega a domicilio', desc: 'Vigo, comarca y polígonos según ruta y mínimo', href: '/recogida-a-domicilio' },
-                    ],
-                  },
-                ].map((group) => (
+                {TINTORERIA_GROUPS.map((group) => (
                   <div key={group.heading}>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1] pb-1.5 mb-2 border-b border-slate-200">
                       {group.heading}
@@ -1817,7 +1812,7 @@ export const Header: React.FC<HeaderProps> = ({
                           href={item.href}
                           onClick={(e) => handleLinkClick(item.href, e)}
                           className={`min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-colors ${
-                            currentPath === item.href ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
+                            matchesNavHref(activePath, item.href) ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
                           }`}
                         >
                           <div className="min-w-0">
@@ -1845,60 +1840,38 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1]">
                       01 · Instalaciones y Sedes
                     </span>
-                    <h3 className="text-sm font-semibold text-[#002147] mt-0.5">
+                    <h3 className="font-editorial-display text-sm font-medium text-[#002147] mt-0.5">
                       Limpieza técnica de inmuebles en Vigo
                     </h3>
                   </div>
                   <div className="space-y-1">
-                    {[
-                      {
-                        title: 'Limpieza de casas y pisos particulares',
-                        desc: 'Mantenimiento periódico o puesta a punto en Vigo con personal en Régimen General y RC.',
-                        url: '/limpieza-casas-vigo',
-                      },
-                      {
-                        title: 'Limpieza de oficinas y despachos',
-                        desc: 'Mantenimiento periódico adaptado a tu horario comercial.',
-                        url: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
-                      },
-                      {
-                        title: 'Limpieza de comunidades de propietarios',
-                        desc: 'Portales, escaleras y zonas comunes con personal de confianza.',
-                        url: '/blog/limpieza-comunidades-propietarios-vigo',
-                      },
-                      {
-                        title: 'Limpieza de locales comerciales',
-                        desc: 'Aperturas, cristales, escaparates y mantenimiento continuo.',
-                        url: '/limpieza-profesional-vigo',
-                      },
-                      {
-                        title: 'Limpieza de clínicas y consultas',
-                        desc: 'Protocolos de higiene y desinfección sanitaria estricta.',
-                        url: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
-                      },
-                      {
-                        title: 'Espacios profesionales y empresariales',
-                        desc: 'Contratos flexibles con facturación transparente para autónomos y pymes.',
-                        url: '/limpieza-profesional-vigo',
-                      },
-                    ].map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.url}
-                        onClick={(e) => handleLinkClick(item.url, e)}
-                        className="min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-[#EDF5FD] transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <span className="block text-sm font-semibold text-[#002147] leading-snug">
-                            {item.title}
-                          </span>
-                          <span className="block text-xs text-slate-600 mt-0.5 leading-snug">
-                            {item.desc}
-                          </span>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                      </a>
-                    ))}
+                    {LIMPIEZA_INMUEBLES_ITEMS.map((item) => {
+                      const isActive = isUniqueMenuItemActive(activePath, item.href);
+                      return (
+                        <a
+                          key={item.title}
+                          href={item.href}
+                          onClick={(e) => handleLinkClick(item.href, e)}
+                          className={`min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                            isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <span
+                              className={`block text-sm font-semibold leading-snug ${
+                                isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                              }`}
+                            >
+                              {item.title}
+                            </span>
+                            <span className="block text-xs text-slate-600 mt-0.5 leading-snug">
+                              {item.desc}
+                            </span>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1907,61 +1880,45 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1]">
                       02 · Cuidado Textil y Tapicerías
                     </span>
-                    <h3 className="text-sm font-semibold text-[#002147] mt-0.5">
+                    <h3 className="font-editorial-display text-sm font-medium text-[#002147] mt-0.5">
                       Tratamiento profesional in situ y en planta
                     </h3>
                   </div>
                   <div className="space-y-1.5">
-                    <a
-                      href="/limpieza-sofas-vigo"
-                      onClick={(e) => handleLinkClick('/limpieza-sofas-vigo', e)}
-                      className="block px-3.5 py-3 rounded-xl bg-[#F4F9FE] hover:bg-[#EDF5FD] transition-colors"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#002147]">
-                          <Sparkles className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                          <span>Limpieza de sofás (Destacado)</span>
-                        </span>
-                        <span className="text-[10px] font-semibold uppercase text-[#13733B] bg-[#13733B]/10 px-2 py-0.5 rounded-sm shrink-0">
-                          A domicilio
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-1 leading-snug">
-                        Inyección-extracción e higienización profunda en tu propia vivienda sin desmontar el sofá.
-                      </p>
-                    </a>
-
-                    <a
-                      href="/limpieza-sofas-vigo"
-                      onClick={(e) => handleLinkClick('/limpieza-sofas-vigo', e)}
-                      className="min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-[#EDF5FD] transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <span className="block text-sm font-semibold text-[#002147]">
-                          Higienización in situ de tapicerías y colchones
-                        </span>
-                        <span className="block text-xs text-slate-600 mt-0.5 leading-snug">
-                          Sillones, sillas tapizadas, cabeceros de cama, colchones y fundas desenfundables.
-                        </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                    </a>
-
-                    <a
-                      href="/servicios-empresas"
-                      onClick={(e) => handleLinkClick('/servicios-empresas', e)}
-                      className="min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-[#EDF5FD] transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <span className="block text-sm font-semibold text-[#002147]">
-                          Lavandería para empresas y negocios
-                        </span>
-                        <span className="block text-xs text-slate-600 mt-0.5 leading-snug">
-                          Toallas de peluquerías y clínicas, vestuario laboral (suciedad normal) y factura mensual con CIF.
-                        </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                    </a>
+                    {LIMPIEZA_TEXTIL_ITEMS.map((item) => {
+                      const isActive = isUniqueMenuItemActive(activePath, item.href);
+                      return (
+                        <a
+                          key={item.title}
+                          href={item.href}
+                          onClick={(e) => handleLinkClick(item.href, e)}
+                          className={`min-h-[52px] flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                            isActive ? 'bg-[#EDF5FD]' : 'bg-[#FAF9F6] hover:bg-[#EDF5FD]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span
+                                className={`text-sm font-semibold ${
+                                  isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                                }`}
+                              >
+                                {item.title}
+                              </span>
+                              {item.note && (
+                                <span className="text-[11px] font-semibold text-[#13733B]">
+                                  · {item.note}
+                                </span>
+                              )}
+                            </div>
+                            <span className="block text-xs text-slate-600 mt-0.5 leading-snug">
+                              {item.desc}
+                            </span>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1974,54 +1931,31 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1]">
                     Viviendas turísticas y Airbnb en Vigo
                   </span>
-                  <h3 className="text-sm font-semibold text-[#002147] mt-0.5">
+                  <h3 className="font-editorial-display text-sm font-medium text-[#002147] mt-0.5">
                     Soluciones de lavandería y limpieza a medida para anfitriones
                   </h3>
                 </div>
 
-                <a
-                  href="/limpieza-apartamentos-turisticos-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-apartamentos-turisticos-vigo', e)}
-                  className="block p-4 rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 space-y-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-white text-[#0C65A1] inline-flex items-center justify-center font-semibold text-xs">
-                      01
+                {APARTAMENTOS_ITEMS.map((item) => (
+                  <a
+                    key={item.num}
+                    href={item.href}
+                    onClick={(e) => handleLinkClick(item.href, e)}
+                    className="block p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200/90 space-y-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-full bg-white border border-slate-200 text-[#0C65A1] inline-flex items-center justify-center font-semibold text-xs tabular-nums">
+                        {item.num}
+                      </span>
+                      <span className="text-sm font-semibold text-[#002147]">{item.title}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
+                      <span>{item.ctaLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
-                    <span className="text-sm font-semibold text-[#002147]">
-                      Servicio de Limpieza y Lavandería
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Servicio completo de limpieza del apartamento en cada rotación y suministro de ropa de cama y toallas higienizadas con planchado profesional entre huéspedes.
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
-                    <span>Ver modalidad y presupuesto a medida</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </a>
-
-                <a
-                  href="/limpieza-apartamentos-turisticos-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-apartamentos-turisticos-vigo', e)}
-                  className="block p-4 rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 space-y-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-white text-[#002147] inline-flex items-center justify-center font-semibold text-xs">
-                      02
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147]">
-                      Coordinación Integral de Limpieza y Lavandería
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Tú gestionas tus reservas y calendario. Mimos asume la parte operativa crítica: limpieza exhaustiva en cada checkout, supervisión básica y entrega puntual de lencería hotelera impecable.
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
-                    <span>Consultar propuesta a medida</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </a>
+                  </a>
+                ))}
               </div>
             )}
 
@@ -2032,53 +1966,43 @@ export const Header: React.FC<HeaderProps> = ({
                   Recogida a domicilio o entrega en nuestras 3 tiendas de Vigo:
                 </p>
 
-                <a
-                  href="/limpieza-alfombras-vigo"
-                  onClick={(e) => handleLinkClick('/limpieza-alfombras-vigo', e)}
-                  className="block p-4 rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 space-y-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-white text-[#0C65A1] inline-flex items-center justify-center font-semibold text-xs">
-                      01
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147]">
-                      Limpieza de alfombras
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Lavado adaptado según fibra y reverso (lana, seda, yute, algodón o fibras modernas) con secado completo anti-humedad.
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
-                    <span>Ver limpieza de alfombras</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </a>
-
-                <a
-                  href="/reparacion-alfombras-vigo"
-                  onClick={(e) => handleLinkClick('/reparacion-alfombras-vigo', e)}
-                  className="block p-4 rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 space-y-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-lg bg-white text-[#002147] inline-flex items-center justify-center font-semibold text-xs">
-                      02
-                    </span>
-                    <span className="text-sm font-semibold text-[#002147]">
-                      Arreglo y reparación de alfombras
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Restauración artesanal de flecos, festón, ribetes, descosidos y bordes mediante especialista.
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
-                    <span>Ver arreglos de alfombras</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </a>
+                {ALFOMBRAS_ITEMS.map((item) => {
+                  const isActive = matchesNavHref(activePath, item.href);
+                  return (
+                    <a
+                      key={item.num}
+                      href={item.href}
+                      onClick={(e) => handleLinkClick(item.href, e)}
+                      className={`block p-4 rounded-2xl border space-y-2 transition-colors ${
+                        isActive
+                          ? 'bg-[#EDF5FD] border-[#0C65A1]/35'
+                          : 'bg-[#FAF9F6] border-slate-200/90'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-white border border-slate-200 text-[#0C65A1] inline-flex items-center justify-center font-semibold text-xs tabular-nums">
+                          {item.num}
+                        </span>
+                        <span
+                          className={`text-sm font-semibold ${
+                            isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                          }`}
+                        >
+                          {item.title}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C65A1]">
+                        <span>{item.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </a>
+                  );
+                })}
               </div>
             )}
 
-            {/* NIVEL 2E: PUNTOS MIMOS (PROPIOS VS COLABORADORES + TARJETA CREMA CON RIBETE AZUL) */}
+            {/* NIVEL 2E: PUNTOS MIMOS */}
             {mobileExpandedSection === 'puntos' && (
               <div key="mobile-puntos" className="animate-slide-in-right space-y-5 py-2">
                 {/* 3 Tiendas Propias en Vigo */}
@@ -2098,49 +2022,42 @@ export const Header: React.FC<HeaderProps> = ({
                     </a>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F4F9FE] border border-[#002147]/12 p-2.5 space-y-1.5">
-                    {[
-                      {
-                        nombre: 'Sede Central Navia',
-                        badge: 'Central',
-                        badgeClass: 'bg-[#002147] text-white',
-                        direccion: 'C/ Teixugueiras, 11, bajo 9 · 986 12 51 41',
-                        url: '/tienda-mimos-navia-vigo',
-                      },
-                      {
-                        nombre: 'Mimos Gregorio Espino',
-                        badge: 'Taller in situ',
-                        badgeClass: 'bg-[#0C65A1] text-white',
-                        direccion: 'Alcalde Gregorio Espino, 42 · 986 19 27 87',
-                        url: '/tienda-mimos-gregorio-espino-vigo',
-                      },
-                      {
-                        nombre: 'Mimos Venezuela',
-                        badge: 'Taller in situ',
-                        badgeClass: 'bg-[#0C65A1] text-white',
-                        direccion: 'Rúa de Venezuela, 29, Entrep. · 646 94 67 64',
-                        url: '/tienda-mimos-venezuela-vigo',
-                      },
-                    ].map((tienda) => (
-                      <a
-                        key={tienda.url}
-                        href={tienda.url}
-                        onClick={(e) => handleLinkClick(tienda.url, e)}
-                        className="block px-3 py-2.5 rounded-xl bg-white/90 hover:bg-white transition-colors"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-[#002147]">
-                            {tienda.nombre}
-                          </span>
-                          <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm shrink-0 ${tienda.badgeClass}`}>
-                            {tienda.badge}
-                          </span>
-                        </div>
-                        <p className="text-xs font-medium text-slate-600 mt-0.5">
-                          {tienda.direccion}
-                        </p>
-                      </a>
-                    ))}
+                  <div className="rounded-2xl bg-[#F4F9FE] border border-[#002147]/10 p-2.5 space-y-1.5">
+                    {TIENDAS_PROPIAS_MENU.map((tienda) => {
+                      const isActive = matchesNavHref(activePath, tienda.href);
+                      return (
+                        <a
+                          key={tienda.href}
+                          href={tienda.href}
+                          onClick={(e) => handleLinkClick(tienda.href, e)}
+                          className={`block px-3 py-2.5 rounded-xl transition-colors ${
+                            isActive
+                              ? 'bg-white border border-[#0C65A1]/30'
+                              : 'bg-white/95 hover:bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`text-sm font-semibold ${
+                                isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                              }`}
+                            >
+                              {tienda.name}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold shrink-0 ${
+                                tienda.isCentral ? 'text-[#002147]' : 'text-[#0C65A1]'
+                              }`}
+                            >
+                              {tienda.role}
+                            </span>
+                          </div>
+                          <p className="text-xs font-medium tabular-nums text-slate-600 mt-0.5">
+                            {tienda.meta}
+                          </p>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -2154,37 +2071,44 @@ export const Header: React.FC<HeaderProps> = ({
                     Tiendas independientes asociadas donde entregas y recoges con las mismas tarifas oficiales de Mimos:
                   </p>
                   <div className="space-y-1">
-                    {[
-                      { localidad: 'Vigo · As Travesas', comercio: "D'Passo (Camiño Espedrigada, 9)", url: '/punto-mimos-dpasso-vigo' },
-                      { localidad: 'Redondela', comercio: 'Mimos Redondela (C/ José Regojo, 29)', url: '/zonas/redondela' },
-                      { localidad: 'Gondomar', comercio: 'Puntadas No Aire (costura y recepción)', url: '/zonas/gondomar' },
-                      { localidad: 'Ponteareas', comercio: 'Arregla2 (C/ Argentina, 4)', url: '/zonas/ponteareas' },
-                      { localidad: 'O Porriño', comercio: 'Telas y Más (C/ Manuel Rodríguez, 30)', url: '/zonas/o-porrino' },
-                    ].map((punto) => (
-                      <a
-                        key={punto.url}
-                        href={punto.url}
-                        onClick={(e) => handleLinkClick(punto.url, e)}
-                        className="min-h-[48px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-[#EDF5FD] transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <span className="block text-sm font-semibold text-[#002147]">
-                            {punto.localidad}
-                          </span>
-                          <span className="block text-xs text-slate-600 truncate">
-                            {punto.comercio}
-                          </span>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                      </a>
-                    ))}
+                    {PUNTOS_COLABORADORES_MENU.map((punto) => {
+                      const isActive = matchesNavHref(activePath, punto.href);
+                      return (
+                        <a
+                          key={punto.href}
+                          href={punto.href}
+                          onClick={(e) => handleLinkClick(punto.href, e)}
+                          className={`min-h-[48px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors ${
+                            isActive ? 'bg-[#EDF5FD]' : 'hover:bg-[#EDF5FD]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <span
+                              className={`block text-sm font-semibold ${
+                                isActive ? 'text-[#0C65A1]' : 'text-[#002147]'
+                              }`}
+                            >
+                              {punto.localidad}
+                            </span>
+                            <span className="block text-xs text-slate-600 truncate">
+                              {punto.detalle}
+                            </span>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-slate-200">
                     <a
                       href="/contacto"
                       onClick={(e) => handleLinkClick('/contacto', e)}
-                      className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147]"
+                      className={`min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold ${
+                        activePath === '/contacto'
+                          ? 'bg-[#EDF5FD] text-[#0C65A1]'
+                          : 'bg-[#F4F9FE] hover:bg-[#EDF5FD] text-[#002147]'
+                      }`}
                     >
                       <span>Contacto y horarios</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#0C65A1] shrink-0" aria-hidden="true" />
@@ -2192,7 +2116,11 @@ export const Header: React.FC<HeaderProps> = ({
                     <a
                       href="/blog"
                       onClick={(e) => handleLinkClick('/blog', e)}
-                      className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F4F9FE] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147]"
+                      className={`min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold ${
+                        activePath === '/blog'
+                          ? 'bg-[#EDF5FD] text-[#0C65A1]'
+                          : 'bg-[#F4F9FE] hover:bg-[#EDF5FD] text-[#002147]'
+                      }`}
                     >
                       <span>Blog y guías textiles</span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#0C65A1] shrink-0" aria-hidden="true" />
@@ -2200,32 +2128,31 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 </div>
 
-                {/* Captación comercios: crema con ribete azul Mimos */}
-                <div className="rounded-2xl bg-[#FAF9F6] border border-[#0F76BB] p-4 space-y-3">
+                {/* Captación comercios */}
+                <div className="rounded-2xl bg-[#FAF9F6] border border-[#0C65A1]/35 p-4 space-y-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0C65A1]">
                     ¿Quieres ser un punto de recogida Mimos?
                   </p>
-                  <h4 className="text-sm font-semibold text-[#002147] leading-snug">
+                  <h4 className="font-editorial-display text-base font-medium text-[#002147] leading-snug">
                     ¿Tienes un negocio y quieres más ingresos y tránsito de clientes?
                   </h4>
                   <ul className="space-y-2 text-xs text-slate-700 leading-snug">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>Servicio complementario de entrega y recogida en tu mostrador.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>Más clientes y ventas sin cuotas ni inversión inicial.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>Nosotros nos encargamos de todo (furgoneta, resguardos y limpieza en Vigo).</span>
-                    </li>
+                    {COLABORADOR_PITCH_BULLETS.map((bullet) => (
+                      <li key={bullet.bold} className="flex items-start gap-2">
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          <strong className="text-[#002147]">{bullet.bold}</strong> {bullet.text}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                   <a
                     href="/se-punto-colaborador"
                     onClick={(e) => handleLinkClick('/se-punto-colaborador', e)}
-                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#0F76BB] hover:bg-[#002147] text-white text-xs font-semibold px-4 py-2.5 transition-colors"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#0C65A1] hover:bg-[#002147] text-white text-xs font-semibold px-4 py-2.5 transition-colors"
                   >
                     <span>Quiero ser punto colaborador</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -2240,11 +2167,12 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => {
+                openedTrackingFromDrawerRef.current = true;
                 skipMobileRestoreFocusRef.current = true;
                 setMobileMenuOpen(false);
                 setIsTrackingModalOpen(true);
               }}
-              className="w-full min-h-[44px] flex items-center justify-center gap-2 border font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors cursor-pointer bg-white hover:bg-[#EDF5FD] border-[#002147]/15 text-[#002147]"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 border font-semibold text-xs py-2.5 px-4 rounded-full transition-colors cursor-pointer bg-white hover:bg-[#EDF5FD] border-slate-300 text-[#002147]"
             >
               <Package className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
               <span>Consultar estado de mi pedido</span>
@@ -2265,10 +2193,12 @@ export const Header: React.FC<HeaderProps> = ({
               <a
                 href={CONTACT_INFO.phoneHref}
                 onClick={() => trackPhoneClick(currentPath, 'drawer_phone')}
-                className="min-h-[44px] flex items-center justify-center gap-1.5 bg-[#002147] hover:bg-[#0F76BB] text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition-colors"
+                className="min-h-[44px] flex items-center justify-center gap-1.5 bg-[#002147] hover:bg-[#0C65A1] text-white font-semibold text-xs py-2.5 px-3 rounded-full transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="font-mono tracking-tight">{CONTACT_INFO.phoneDisplay}</span>
+                <span className="font-mono tabular-nums tracking-tight">
+                  {CONTACT_INFO.phoneDisplay}
+                </span>
               </a>
             </div>
           </div>

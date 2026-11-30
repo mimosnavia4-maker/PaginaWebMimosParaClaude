@@ -761,9 +761,9 @@ export interface ServicioNoviaCeremoniaData {
 export const SERVICIO_NOVIA_CEREMONIA_DATA: ServicioNoviaCeremoniaData = {
   url: '/limpieza-vestidos-novia-ceremonia-vigo',
   canonical: 'https://www.tintoreriamimos.es/limpieza-vestidos-novia-ceremonia-vigo',
-  seoTitle: 'Limpieza de Vestidos de Novia, Fiesta, Comunión y Bautizo en Vigo | Mimos',
+  seoTitle: 'Limpieza Vestidos de Novia y Ceremonia Vigo | Mimos',
   metaDescription:
-    'Puesta a punto antes del evento y limpieza artesanal de vestidos de novia, madrina, fiesta, comunión, faldones de bautizo y chaqués en Vigo. Taller propio de costura y entrega protegida.',
+    'Puesta a punto y limpieza artesanal de vestidos de novia, fiesta, comunión, bautizo y chaqués en Vigo. Taller propio de costura y entrega en funda.',
   h1: 'Limpieza, costura y cuidado artesanal de vestidos de novia, fiesta, comunión y bautizo en Vigo',
   subtituloCabecera:
     'Dejamos tu prenda impecable antes del evento o recuperamos bajos, encajes y tejidos delicados tras la celebración. Todo el proceso se realiza en nuestras instalaciones en Vigo, sin envíos externos.',
@@ -838,7 +838,7 @@ export const SERVICIO_NOVIA_CEREMONIA_DATA: ServicioNoviaCeremoniaData = {
       titulo: 'Coser primero, limpiar después',
       cuando: 'Enganches en tul, encajes abiertos o botones sueltos tras el baile',
       detalle:
-        'Si una rotura abierta puede ceder o soltar cuentas durante el baño de limpieza, nuestro taller propio en Gregorio Espino 42 o Venezuela 29 (Entreplanta) refuerza primero la estructura.',
+        'Si una rotura abierta puede ceder o soltar cuentas durante el baño de limpieza, nuestro taller propio en Alcalde Gregorio Espino, 42 o Rúa de Venezuela, 29, Entreplanta refuerza primero la estructura.',
     },
     {
       titulo: 'Limpiar primero, coser después',
@@ -987,7 +987,7 @@ export const SERVICIO_NOVIA_CEREMONIA_DATA: ServicioNoviaCeremoniaData = {
     {
       pregunta: '8. ¿Qué pasa si el vestido tiene el bajo descosido, un enganche en el tul o la presilla de la cola rota?',
       respuesta:
-        'Al contar con taller propio de costura y modistería in situ en Avda. Gregorio Espino 42 y Rúa de Venezuela 29, Entreplanta (con recepción también en Navia), integramos el arreglo y la limpieza en el mismo circuito, decidiendo en mostrador si conviene asegurar la costura antes del lavado o rematar el ajuste después.',
+        'Al contar con taller propio de costura y modistería in situ en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta (con recepción también en Navia), integramos el arreglo y la limpieza en el mismo circuito, decidiendo en mostrador si conviene asegurar la costura antes del lavado o rematar el ajuste después.',
     },
     {
       pregunta: '9. ¿Hace falta limpiar un vestido tras la boda o comunión si parece que no tiene manchas?',
@@ -1002,7 +1002,7 @@ export const SERVICIO_NOVIA_CEREMONIA_DATA: ServicioNoviaCeremoniaData = {
     {
       pregunta: '11. ¿Dónde puedo entregar mi vestido en Vigo y en localidades cercanas?',
       respuesta:
-        'Puedes traerlo a cualquiera de nuestras 3 tiendas propias en Vigo: Sede Central Navia (C/ Teixugueiras 11), Rúa de Venezuela 29 (Entreplanta) y Avda. Gregorio Espino 42. También tenemos puntos colaboradores de recepción en Vigo (As Travesas), Redondela, Gondomar, Ponteareas y O Porriño, además de recogida y entrega a domicilio bajo consulta e importe mínimo.',
+        'Puedes traerlo a cualquiera de nuestras 3 tiendas propias en Vigo: Sede Central Navia (C/ Teixugueiras, 11, bajo 9), Rúa de Venezuela, 29, Entreplanta y Alcalde Gregorio Espino, 42. También tenemos puntos colaboradores de recepción en Vigo (As Travesas), Redondela, Gondomar, Ponteareas y O Porriño, además de recogida y entrega a domicilio bajo consulta e importe mínimo.',
     },
     {
       pregunta: '12. ¿Qué debo hacer si se mancha el vestido durante la boda antes de traéroslo?',
@@ -1015,7 +1015,7 @@ export const SERVICIO_NOVIA_CEREMONIA_DATA: ServicioNoviaCeremoniaData = {
       titulo: 'Taller propio de costura y arreglos',
       href: '/arreglos-de-ropa-vigo',
       descripcion:
-        'Modistería en Gregorio Espino 42 y Venezuela 29, Entreplanta (recepción en Navia) para bajos descosidos, enganches de tul y presillas de cola.',
+        'Modistería en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta (recepción en Navia) para bajos descosidos, enganches de tul y presillas de cola.',
     },
     {
       titulo: 'Tintorería profesional en Vigo',
@@ -1173,7 +1173,7 @@ export const SERVICIO_TEXTILES_HOGAR_DATA: ServicioTextilesHogarData = {
         'Protectores acolchados, almohadas (según etiqueta) y mantelerías familiares de gran tamaño',
       ],
       avisoHonesto:
-        '¿Tu sofá es fijo y no se desenfunda? Entonces corresponde nuestra limpieza de tapicerías a domicilio en /limpieza-sofas-vigo.',
+        '¿Tu sofá es fijo y no se desenfunda? En ese caso corresponde el servicio de limpieza de tapicerías a domicilio mediante inyección-extracción.',
     },
   ],
   problemaCasaVsMimos: {
@@ -1234,7 +1234,8 @@ export const SERVICIO_TEXTILES_HOGAR_DATA: ServicioTextilesHogarData = {
     },
     costuraHogar: {
       titulo: 'Limpieza y taller propio de costura y confección para el hogar',
-      subtitulo: 'Gregorio Espino 42 y Rúa de Venezuela 29, Entreplanta (recepción en Navia)',
+      subtitulo:
+        'Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta (recepción en Navia)',
       descripcion:
         'Al contar con talleres propios de modistería y máquina industrial en Vigo, si al desmontar o lavar detectamos un bajo descosido, una cinta fruncidora gastada o una cremallera rota en una funda de sofá, lo arreglamos en el mismo circuito.',
       detalles: [
@@ -1297,12 +1298,12 @@ export const SERVICIO_TEXTILES_HOGAR_DATA: ServicioTextilesHogarData = {
     {
       pregunta: '6. ¿Qué diferencia hay entre traer aquí las fundas del sofá o contratar la limpieza de sofás?',
       respuesta:
-        'Si las fundas de tus cojines, respaldos o estructura llevan cremallera y se pueden desmontar siguiendo su etiqueta (código W o P), puedes traerlas dentro de este servicio para lavarlas e higienizarlas en taller. Si tu tapicería es fija y no se desenfunda, lo realizamos directamente en tu vivienda mediante inyección-extracción en /limpieza-sofas-vigo.',
+        'Si las fundas de tus cojines, respaldos o estructura llevan cremallera y se pueden desmontar siguiendo su etiqueta (código W o P), puedes traerlas dentro de este servicio para lavarlas e higienizarlas en taller. Si tu tapicería es fija y no se desenfunda, lo realizamos directamente en tu vivienda dentro de nuestro servicio de limpieza de sofás y tapicerías a domicilio.',
     },
     {
       pregunta: '7. ¿Puedo aprovechar el lavado para arreglar el bajo de una cortina o cambiar la cremallera de una funda?',
       respuesta:
-        'Sí. Contamos con taller propio de costura en Avda. Gregorio Espino 42 y Rúa de Venezuela 29, Entreplanta (con recepción también en Navia), donde confeccionamos y ajustamos cortinas, estores textiles, cojines y cremalleras de fundas sin que tengas que llevar el encargo a otro establecimiento.',
+        'Sí. Contamos con taller propio de costura en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta (con recepción también en Navia), donde confeccionamos y ajustamos cortinas, estores textiles, cojines y cremalleras de fundas sin que tengas que llevar el encargo a otro establecimiento.',
     },
     {
       pregunta: '8. ¿Usáis suavizante al lavar edredones de pluma y plumón?',
@@ -1317,7 +1318,7 @@ export const SERVICIO_TEXTILES_HOGAR_DATA: ServicioTextilesHogarData = {
     {
       pregunta: '10. ¿Dónde puedo entregar edredones, mantas o cortinas, o pedir recogida a domicilio?',
       respuesta:
-        'Puedes entregarlos sin importe mínimo en nuestras 3 tiendas propias en Vigo (Navia Teixugueiras 11, Rúa de Venezuela 29 Entreplanta y Avda. Gregorio Espino 42) o en los 5 puntos colaboradores de As Travesas, Redondela, Gondomar, Ponteareas y O Porriño. También coordinamos recogida y entrega a domicilio consultando previamente con Mimo el importe mínimo y zona.',
+        'Puedes entregarlos sin importe mínimo en nuestras 3 tiendas propias en Vigo (Navia, C/ Teixugueiras, 11, bajo 9; Rúa de Venezuela, 29, Entreplanta; y Alcalde Gregorio Espino, 42) o en los 5 puntos colaboradores de As Travesas, Redondela, Gondomar, Ponteareas y O Porriño. También coordinamos recogida y entrega a domicilio consultando previamente con Mimo el importe mínimo y zona.',
     },
   ],
   enlacesRelacionados: [
@@ -1337,7 +1338,7 @@ export const SERVICIO_TEXTILES_HOGAR_DATA: ServicioTextilesHogarData = {
       titulo: 'Taller propio de costura (cortinas y fundas)',
       href: '/arreglos-de-ropa-vigo',
       descripcion:
-        'Confección y ajuste de cortinas, estores textiles, cojines y cambio de cremalleras en Gregorio Espino 42 y Venezuela 29 (Entreplanta).',
+        'Confección y ajuste de cortinas, estores textiles, cojines y cambio de cremalleras en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta.',
     },
     {
       titulo: 'Guía práctica: cómo cuidar un edredón de plumas',
@@ -2914,7 +2915,7 @@ export const LIMPIEZA_PROFESIONAL_DATA = {
         'Desinfección de puestos de trabajo, mesas de juntas, teléfonos y zonas de apoyo',
         'Higienización reforzada de aseos corporativos, salas de espera y office',
         'Turnos a primera hora de la mañana o al cierre según la actividad del centro',
-        'Opción de combinar en pack con lavandería de batas, toallas o uniformes (/servicios-empresas)',
+        'Opción de combinar en pack con lavandería de batas, toallas o uniformes en nuestra planta de Navia',
       ],
       enlaceTexto: 'Leer guía de oficinas y clínicas en Vigo',
       enlaceHref: '/blog/limpieza-oficinas-despachos-clinicas-vigo',
@@ -2944,7 +2945,7 @@ export const LIMPIEZA_PROFESIONAL_DATA = {
       etiqueta: 'Tapicerías a domicilio · Siniestros · Pack Lavandería',
       titulo: 'Limpieza de sofás/colchones in situ y soporte textil en planta',
       descripcion:
-        'Complementamos la limpieza de tu edificio o empresa con higienización de sofás, sillas tapizadas y colchones a domicilio (/limpieza-sofas-vigo), lavandería empresarial y rescate textil tras incendios.',
+        'Complementamos la limpieza de tu edificio o empresa con higienización de sofás, sillas tapizadas y colchones a domicilio, lavandería empresarial y rescate textil tras incendios.',
       incluye: [
         'Inyección-extracción a domicilio para sofás, sillones, sillas de oficina y colchones',
         'Pack combinado Limpieza de oficina/clínica + Lavandería de toallas y batas en Navia',

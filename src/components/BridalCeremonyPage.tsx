@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
   ArrowLeft,
@@ -33,7 +33,11 @@ import {
   CONTACT_INFO,
   buildMimoWhatsAppUrl,
 } from '../data/mimosData';
-import { trackWhatsAppClick, trackPhoneClick } from '../utils/analytics';
+import {
+  trackFormPrepared,
+  trackPhoneClick,
+  trackWhatsAppClick,
+} from '../utils/analytics';
 import { PageHeroLight } from './PageHeroLight';
 
 interface BridalCeremonyPageProps {
@@ -73,16 +77,19 @@ const SOLUTION_OPTIONS = [
 ];
 
 const DELIVERY_POINTS = [
-  'Navia — Sede Central (C/ Teixugueiras, 11)',
-  'Vigo Centro — Rúa de Venezuela, 29, Entreplanta (taller de costura in situ)',
-  'Vigo — Avda. Gregorio Espino, 42 (taller de costura in situ)',
-  "Vigo As Travesas — Punto colaborador D'Passo",
-  'Redondela — Punto colaborador (C/ José Regojo, 29)',
-  'Gondomar — Punto colaborador (Puntadas No Aire)',
-  'Ponteareas — Punto colaborador (Arregla2)',
-  'O Porriño — Punto colaborador (Telas y Más)',
+  ...TIENDAS_PROPIAS.map((t) => `${t.nombre_mostrado} (${t.direccion})`),
+  ...PUNTOS_COLABORADORES.map(
+    (p) =>
+      `${p.localidad} — Punto colaborador ${p.nombre_comercio} (${p.direccion})`
+  ),
   'Consultar recogida y entrega a domicilio con Mimo (sujeta a mínimo)',
 ];
+
+const STORE_ROUTE_BY_ID: Record<string, string> = {
+  'as-teixugueiras': '/tienda-mimos-navia-vigo',
+  'gregorio-espino': '/tienda-mimos-gregorio-espino-vigo',
+  'rua-venezuela': '/tienda-mimos-venezuela-vigo',
+};
 
 interface CategoryVisualMeta {
   image: string;
@@ -144,13 +151,41 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
   const [tipoPrenda, setTipoPrenda] = useState(GARMENT_TYPES[0]);
   const [momentoNecesidad, setMomentoNecesidad] = useState(MOMENT_OPTIONS[0]);
   const [tejidoDetalle, setTejidoDetalle] = useState(FABRIC_DETAILS[6]);
-  const [solucionPrincipal, setSolucionPrincipal] = useState(SOLUTION_OPTIONS[0]);
+  const [solucionPrincipal, setSolucionPrincipal] = useState(
+    SOLUTION_OPTIONS[0]
+  );
   const [puntoEntrega, setPuntoEntrega] = useState(DELIVERY_POINTS[0]);
   const [observaciones, setObservaciones] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
+    'idle'
+  );
+  const [consultNotice, setConsultNotice] = useState('');
 
   const [detailImgError, setDetailImgError] = useState(false);
-  const [showcaseImgError, setShowcaseImgError] = useState<Record<string, boolean>>({});
+  const [showcaseImgError, setShowcaseImgError] = useState<
+    Record<string, boolean>
+  >({});
+
+  const garmentSelectRef = useRef<HTMLSelectElement | null>(null);
+  const momentTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleMomentTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    const total = SERVICIO_NOVIA_CEREMONIA_DATA.momentosUso.length;
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % total;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + total) % total;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = total - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setActiveMomentIdx(nextIdx);
+      momentTabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const activeCategory =
     SERVICIO_NOVIA_CEREMONIA_DATA.prendasTratadas.find(
@@ -186,36 +221,50 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
 
   const handleCopy = async () => {
     try {
+      if (
+        !navigator.clipboard ||
+        typeof navigator.clipboard.writeText !== 'function'
+      ) {
+        throw new Error('Clipboard API unavailable');
+      }
       await navigator.clipboard.writeText(buildBridalWhatsAppMessage());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      setCopyStatus('copied');
+      setTimeout(() => setCopyStatus('idle'), 3000);
     } catch {
-      // ignore clipboard errors
+      setCopyStatus('error');
+      setTimeout(() => setCopyStatus('idle'), 4500);
     }
   };
 
-  const scrollToElement = (id: string) => {
-    const el = document.getElementById(id);
+  const focusBuilderAndScroll = (notice: string) => {
+    setConsultNotice(notice);
+    const el = document.getElementById('consulta-vestido');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
+    garmentSelectRef.current?.focus({ preventScroll: true });
   };
 
   const selectMomentAndScroll = (momentIdx: number) => {
     setMomentoNecesidad(MOMENT_OPTIONS[momentIdx === 0 ? 1 : 0]);
     setSolucionPrincipal(SOLUTION_OPTIONS[momentIdx === 0 ? 1 : 0]);
-    scrollToElement('consulta-vestido');
+    focusBuilderAndScroll(
+      momentIdx === 0
+        ? 'Consulta preparada para puesta a punto previa al evento.'
+        : 'Consulta preparada para limpieza y bajos tras el evento.'
+    );
   };
 
   const selectCategoryAndConsult = (categoryId: string) => {
-    const meta = CATEGORY_VISUAL_META[categoryId] ?? CATEGORY_VISUAL_META.novia;
+    const meta =
+      CATEGORY_VISUAL_META[categoryId] ?? CATEGORY_VISUAL_META.novia;
     setTipoPrenda(meta.garmentOption);
     setTejidoDetalle(meta.fabricOption);
     setMomentoNecesidad(MOMENT_OPTIONS[meta.defaultMomentIdx]);
     setSolucionPrincipal(
       meta.defaultMomentIdx === 1 ? SOLUTION_OPTIONS[1] : SOLUTION_OPTIONS[0]
     );
-    scrollToElement('consulta-vestido');
+    focusBuilderAndScroll(`Consulta preparada para: ${meta.shortLabel}.`);
   };
 
   return (
@@ -223,10 +272,12 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className="focus:outline-hidden bg-white text-slate-900 border-b border-slate-200"
+        className="font-editorial-body focus:outline-hidden bg-white text-slate-900"
       >
-        {/* 1. CABECERA LUMINOSA */}
+        {/* 1. CABECERA EDITORIAL */}
         <PageHeroLight
+          editorial={true}
+          compactMobile={true}
           breadcrumbs={[
             { label: 'Inicio', href: '/' },
             { label: 'Tintorería profesional', href: '/tintoreria-vigo' },
@@ -236,13 +287,18 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           kicker="Desde 2011 · Sin envíos fuera de Vigo · Valoración previa sin compromiso"
           title={SERVICIO_NOVIA_CEREMONIA_DATA.h1}
           description={SERVICIO_NOVIA_CEREMONIA_DATA.subtituloCabecera}
+          mobileDescription="Puesta a punto al vapor antes de la celebración o recuperación de bajos, encajes y faldones tras el evento en nuestras instalaciones en Vigo."
           note={SERVICIO_NOVIA_CEREMONIA_DATA.aclaracionServicio}
+          mobileNoteLabel="Nota sobre valoración y resguardo"
+          mobileNoteHideLabel="Ocultar aclaración del servicio"
           whatsappHref={whatsappUrl}
           whatsappLabel="Preparar consulta con 3 fotos"
           onWhatsAppClick={() =>
-            trackWhatsAppClick(SERVICIO_NOVIA_CEREMONIA_DATA.url, 'service_detail', {
-              service_id: 'novia-ceremonia',
-            })
+            trackWhatsAppClick(
+              SERVICIO_NOVIA_CEREMONIA_DATA.url,
+              'service_detail',
+              { service_id: 'novia-ceremonia' }
+            )
           }
           secondaryAction={{
             label: 'Tiendas en Vigo y comarca',
@@ -256,24 +312,29 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
             caption:
               '3 tiendas propias en Vigo con talleres propios de costura in situ: revisión previa compartida y resguardo detallado antes de intervenir.',
             fallbackTitle: 'Limpieza y cuidado de vestidos de novia y ceremonia',
-            fallbackSubtitle: 'Tratamiento individualizado en nuestras instalaciones en Vigo',
+            fallbackSubtitle:
+              'Tratamiento individualizado en nuestras instalaciones en Vigo',
           }}
         />
 
-        {/* 2. MOMENTO DE COMPRA + VITRINA INTERACTIVA POR TIPO DE PRENDA (Blanco) */}
+        {/* 2. MOMENTO DE USO + VITRINA POR CATEGORÍA */}
         <section
           id="planchado-antes-evento"
-          className="py-14 lg:py-20 bg-white border-b border-slate-200"
+          aria-labelledby="momento-ceremonia-heading"
+          className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-white border-b border-slate-200/70"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-16">
             {/* Sub-bloque A: Selector de momento (Antes vs Después) */}
-            <div className="rounded-sm bg-[#F7F6F2] p-6 sm:p-8 lg:p-10 border border-slate-200">
+            <div className="rounded-2xl bg-[#FAF9F6] p-6 sm:p-8 lg:p-10 border border-slate-200/80">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
                 <div className="max-w-2xl space-y-2">
-                  <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+                  <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
                     Según el momento en el que estés
                   </p>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+                  <h2
+                    id="momento-ceremonia-heading"
+                    className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+                  >
                     ¿Preparas una celebración o quieres limpiar una prenda tras el evento?
                   </h2>
                 </div>
@@ -281,54 +342,66 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                 <div
                   role="tablist"
                   aria-label="Momento del evento"
-                  className="inline-flex rounded-lg bg-white p-1.5 border border-slate-200 self-start shrink-0"
+                  className="inline-flex rounded-full bg-white p-1 border border-slate-200/80 self-start shrink-0"
                 >
-                  {SERVICIO_NOVIA_CEREMONIA_DATA.momentosUso.map((momento, idx) => {
-                    const selected = activeMomentIdx === idx;
-                    return (
-                      <button
-                        key={momento.id}
-                        role="tab"
-                        aria-selected={selected}
-                        type="button"
-                        onClick={() => setActiveMomentIdx(idx)}
-                        className={`min-h-[44px] px-4 py-2 rounded-md text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          selected
-                            ? 'bg-[#002147] text-white'
-                            : 'text-slate-600 hover:text-[#002147]'
-                        }`}
-                      >
-                        {idx === 0 ? 'Antes del evento' : 'Después del evento'}
-                      </button>
-                    );
-                  })}
+                  {SERVICIO_NOVIA_CEREMONIA_DATA.momentosUso.map(
+                    (momento, idx) => {
+                      const selected = activeMomentIdx === idx;
+                      return (
+                        <button
+                          key={momento.id}
+                          ref={(el) => {
+                            momentTabRefs.current[idx] = el;
+                          }}
+                          id={`moment-tab-${momento.id}`}
+                          role="tab"
+                          aria-selected={selected}
+                          aria-controls="bridal-moment-panel"
+                          tabIndex={selected ? 0 : -1}
+                          type="button"
+                          onClick={() => setActiveMomentIdx(idx)}
+                          onKeyDown={(e) => handleMomentTabKeyDown(e, idx)}
+                          className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            selected
+                              ? 'bg-[#002147] text-white'
+                              : 'text-slate-600 hover:text-[#002147]'
+                          }`}
+                        >
+                          {idx === 0 ? 'Antes del evento' : 'Después del evento'}
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
               </div>
 
               <AnimatePresence mode="wait">
                 <motion.div
+                  id="bridal-moment-panel"
+                  role="tabpanel"
+                  aria-labelledby={`moment-tab-${activeMoment.id}`}
                   key={activeMoment.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
                 >
                   <div className="lg:col-span-8 space-y-4">
                     <div>
-                      <h3 className="text-lg sm:text-xl font-extrabold text-[#002147]">
+                      <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] tracking-[-0.015em]">
                         {activeMoment.titulo}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#0C65A1] font-semibold mt-0.5">
+                      <p className="text-xs sm:text-sm text-[#0C65A1] font-medium mt-1">
                         {activeMoment.subtitulo}
                       </p>
                     </div>
 
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <ul className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
                       {activeMoment.casos.map((caso) => (
                         <li
                           key={caso}
-                          className="flex items-start gap-2.5 rounded-sm bg-white border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                          className="py-3.5 flex items-start gap-3 text-xs sm:text-sm text-slate-700 leading-relaxed"
                         >
                           <CheckCircle2
                             className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
@@ -340,76 +413,83 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                     </ul>
                   </div>
 
-                  <div className="lg:col-span-4 rounded-sm border border-[#0F76BB]/25 border-l-4 border-l-[#0F76BB] bg-[#EDF5FD] p-6 space-y-4 flex flex-col justify-between">
+                  <div className="lg:col-span-4 rounded-2xl bg-[#F4F9FE] p-6 space-y-4 flex flex-col justify-between">
                     <div className="space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#0C65A1]">
+                      <p className="text-xs font-semibold text-[#0C65A1]">
                         Cómo actuamos en este caso
                       </p>
-                      <p className="text-sm text-slate-700 leading-relaxed">
+                      <p className="text-sm text-slate-700 leading-[1.65]">
                         {activeMoment.enfoque}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => selectMomentAndScroll(activeMomentIdx)}
-                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-xs sm:text-sm px-4 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-colors cursor-pointer sm:whitespace-nowrap shrink-0"
                     >
                       <span>
                         {activeMomentIdx === 0
                           ? 'Consultar puesta a punto'
                           : 'Consultar limpieza y bajos'}
                       </span>
-                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      />
                     </button>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Sub-bloque B: Vitrina interactiva con fotografía real por categoría */}
+            {/* Sub-bloque B: Vitrina interactiva por categoría */}
             <div>
-              <div className="max-w-3xl mb-8 space-y-2">
-                <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+              <div className="max-w-3xl mb-8 sm:mb-10 space-y-2">
+                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
                   Cada tejido exige un criterio propio
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+                <h2 className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance">
                   Especialistas en novia, madrina, comunión, bautizo y chaqué
                 </h2>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
                   Selecciona una categoría para ver los tejidos que tratamos y cómo cuidamos cada pieza sin mezclar procesos.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Izquierda (5 cols): Selector */}
-                <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                   {SERVICIO_NOVIA_CEREMONIA_DATA.prendasTratadas.map((item) => {
                     const meta =
-                      CATEGORY_VISUAL_META[item.id] ?? CATEGORY_VISUAL_META.novia;
+                      CATEGORY_VISUAL_META[item.id] ??
+                      CATEGORY_VISUAL_META.novia;
                     const Icon = meta.icon;
                     const isSelected = activeCategory.id === item.id;
                     return (
                       <button
                         key={item.id}
+                        id={`bridal-tab-${item.id}`}
                         type="button"
+                        aria-pressed={isSelected}
+                        aria-controls="bridal-specialty-panel"
                         onClick={() => setActiveCategoryId(item.id)}
-                        className={`w-full min-h-[68px] text-left p-4 rounded-sm border transition-colors cursor-pointer flex items-center gap-3.5 ${
+                        className={`w-full min-h-[68px] text-left p-4 rounded-2xl border transition-colors cursor-pointer flex items-center gap-3.5 ${
                           isSelected
-                            ? 'border-[#0F76BB] border-l-4 border-l-[#0F76BB] bg-[#EDF5FD]'
-                            : 'bg-white border-slate-200 hover:border-[#0F76BB]'
+                            ? 'border-[#0C65A1] bg-[#F4F9FE]'
+                            : 'bg-white border-slate-200/80 hover:border-[#0C65A1]/60'
                         }`}
                       >
                         <span
-                          className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
-                              ? 'bg-[#002147] text-white'
-                              : 'bg-[#F7F6F2] text-[#0C65A1]'
+                              ? 'bg-[#0C65A1] text-white'
+                              : 'bg-[#FAF9F6] text-[#0C65A1]'
                           }`}
                         >
                           <Icon className="w-5 h-5" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm sm:text-base font-extrabold text-[#002147] leading-tight">
+                          <p className="text-sm sm:text-base font-semibold text-[#002147] leading-tight">
                             {meta.shortLabel}
                           </p>
                           <p className="text-xs mt-0.5 truncate text-slate-600">
@@ -421,8 +501,13 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   })}
                 </div>
 
-                {/* Derecha (7 cols): Vitrina viva con imagen real por tipo de prenda */}
-                <div className="lg:col-span-7">
+                {/* Derecha (7 cols): Vitrina viva */}
+                <div
+                  id="bridal-specialty-panel"
+                  role="region"
+                  aria-labelledby={`bridal-tab-${activeCategory.id}`}
+                  className="lg:col-span-7"
+                >
                   <AnimatePresence mode="wait">
                     <motion.article
                       key={activeCategory.id}
@@ -430,9 +515,9 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                      className="rounded-sm bg-[#F7F6F2] border border-slate-200 overflow-hidden"
+                      className="rounded-2xl bg-[#FAF9F6] border border-slate-200/80 overflow-hidden"
                     >
-                      <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                      <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-[#F4F9FE]">
                         {!showcaseImgError[activeCategory.id] ? (
                           <img
                             src={activeCategoryMeta.image}
@@ -450,7 +535,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#002147] font-bold p-6 text-center bg-[#EDF5FD]">
+                          <div className="w-full h-full flex items-center justify-center text-[#002147] font-semibold p-6 text-center bg-[#F4F9FE]">
                             {activeCategory.titulo}
                           </div>
                         )}
@@ -458,23 +543,23 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
 
                       <div className="p-6 sm:p-8 space-y-5">
                         <div className="space-y-2">
-                          <p className="text-xs font-mono font-bold text-[#0C65A1]">
+                          <p className="text-xs font-mono font-medium text-[#0C65A1]">
                             {activeCategory.tejidos}
                           </p>
-                          <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147] tracking-tight">
+                          <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] tracking-[-0.015em]">
                             {activeCategory.titulo}
                           </h3>
-                          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                          <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
                             {activeCategory.descripcion}
                           </p>
                         </div>
 
-                        <div className="rounded-sm bg-white border border-slate-200 p-4 flex items-start gap-3">
+                        <div className="pt-4 border-t border-slate-200/80 flex items-start gap-3">
                           <CheckCircle2
                             className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
-                          <p className="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed">
+                          <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
                             {activeCategory.atencionEspecial}
                           </p>
                         </div>
@@ -482,20 +567,30 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                           <button
                             type="button"
-                            onClick={() => selectCategoryAndConsult(activeCategory.id)}
-                            className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+                            onClick={() =>
+                              selectCategoryAndConsult(activeCategory.id)
+                            }
+                            className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           >
-                            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <MessageCircle
+                              className="w-4 h-4 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Consultar esta prenda</span>
                           </button>
 
                           <a
                             href="/arreglos-de-ropa-vigo"
-                            onClick={(e) => onNavigate('/arreglos-de-ropa-vigo', e)}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+                            onClick={(e) =>
+                              onNavigate('/arreglos-de-ropa-vigo', e)
+                            }
+                            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline sm:whitespace-nowrap shrink-0 transition-colors"
                           >
                             <span>¿Necesita también arreglo de costura?</span>
-                            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <ArrowUpRight
+                              className="w-4 h-4 shrink-0"
+                              aria-hidden="true"
+                            />
                           </a>
                         </div>
                       </div>
@@ -507,23 +602,29 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           </div>
         </section>
 
-        {/* 3. PROTOCOLO ARTESANAL EN 5 FASES + TALLER PROPIO DE COSTURA (#F7F6F2) */}
-        <section className="py-14 lg:py-20 bg-[#F7F6F2] border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 3. PROTOCOLO ARTESANAL EN 5 FASES + TALLER PROPIO DE COSTURA */}
+        <section
+          aria-labelledby="protocolo-ceremonia-heading"
+          className="py-12 sm:py-16 lg:py-22 bg-[#FAF9F6] border-b border-slate-200/70"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Columna izquierda */}
               <div className="lg:col-span-5 space-y-6">
                 <div className="space-y-2">
-                  <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+                  <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
                     Cómo trabajamos una pieza irrepetible
                   </p>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+                  <h2
+                    id="protocolo-ceremonia-heading"
+                    className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+                  >
                     Protocolo en 5 pasos y taller propio de costura en Vigo
                   </h2>
                 </div>
 
-                <div className="rounded-sm overflow-hidden border border-slate-200 bg-white">
-                  <div className="relative aspect-[4/3] w-full bg-slate-100">
+                <figure className="rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
+                  <div className="relative aspect-[4/3] w-full bg-[#F4F9FE]">
                     {!detailImgError ? (
                       <img
                         src={tejidosCeremoniaImg}
@@ -536,71 +637,85 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm text-[#002147] font-semibold bg-[#EDF5FD]">
+                      <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm text-[#002147] font-semibold bg-[#F4F9FE]">
                         Protección de encajes, tul y pedrería en taller
                       </div>
                     )}
                   </div>
-                  <div className="p-5 sm:p-6 space-y-2">
-                    <h3 className="text-sm sm:text-base font-extrabold text-[#002147]">
+                  <figcaption className="p-5 sm:p-6 space-y-1.5 border-t border-slate-200/80">
+                    <h3 className="text-sm sm:text-base font-semibold text-[#002147]">
                       Limpieza en seco suave o Wet Cleaning según fibra
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       En seco para grasas, maquillaje y asfalto manteniendo sedas y entretelas; Wet Cleaning controlado para sudor, sales y azúcares respetando linos y algodones.
                     </p>
-                  </div>
-                </div>
+                  </figcaption>
+                </figure>
 
-                {/* Bloque compacto de Costura Propia */}
-                <div className="rounded-sm border border-[#0F76BB]/25 border-l-4 border-l-[#0F76BB] bg-[#EDF5FD] p-6 space-y-4">
-                  <div className="flex items-center gap-2 text-[#0C65A1]">
-                    <Scissors className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <p className="text-xs sm:text-sm font-bold">
-                      Modistería propia en Gregorio Espino 42 y Rúa de Venezuela 29 (Entreplanta)
+                {/* Bloque de Costura Propia sin borde lateral grueso */}
+                <article className="rounded-2xl border border-[#0C65A1]/25 bg-[#F4F9FE] p-6 space-y-4">
+                  <div className="flex items-start gap-2.5 text-[#0C65A1]">
+                    <Scissors
+                      className="w-4 h-4 shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                    <p className="text-xs sm:text-sm font-semibold text-[#002147]">
+                      Modistería propia en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta
                     </p>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     Recepción también en Navia. Si el vestido requiere ajustar largo, asegurar un enganche en el tul o reponer una presilla de cola, no sale de nuestras manos:
                   </p>
-                  <div className="space-y-3 pt-2 border-t border-[#0F76BB]/20">
-                    {SERVICIO_NOVIA_CEREMONIA_DATA.flujosCostura.map((flujo, idx) => (
-                      <div key={flujo.titulo} className="space-y-0.5">
-                        <p className="text-xs font-extrabold text-[#002147]">
-                          0{idx + 1} · {flujo.titulo}
-                        </p>
-                        <p className="text-xs text-slate-600 leading-relaxed">
-                          {flujo.detalle}
-                        </p>
-                      </div>
-                    ))}
+                  <div className="divide-y divide-slate-200/80 border-t border-slate-200/80 pt-3 space-y-3">
+                    {SERVICIO_NOVIA_CEREMONIA_DATA.flujosCostura.map(
+                      (flujo, idx) => (
+                        <div
+                          key={flujo.titulo}
+                          className="pt-3 first:pt-0 space-y-0.5"
+                        >
+                          <p className="text-xs font-semibold text-[#002147]">
+                            <span className="font-mono text-[#0C65A1]">
+                              0{idx + 1}
+                            </span>{' '}
+                            · {flujo.titulo}
+                          </p>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {flujo.detalle}
+                          </p>
+                        </div>
+                      )
+                    )}
                   </div>
                   <a
                     href="/arreglos-de-ropa-vigo"
                     onClick={(e) => onNavigate('/arreglos-de-ropa-vigo', e)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-bold text-[#0C65A1] hover:underline pt-1"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline"
                   >
                     <span>Ver catálogo de costura y arreglos</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
                   </a>
-                </div>
+                </article>
               </div>
 
               {/* Columna derecha: Lista editorial */}
-              <div className="lg:col-span-7 rounded-sm bg-white border border-slate-200 p-6 sm:p-8">
-                <ol className="divide-y divide-slate-200">
+              <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/80 p-6 sm:p-8">
+                <ol className="divide-y divide-slate-200/80">
                   {SERVICIO_NOVIA_CEREMONIA_DATA.fasesProtocolo.map((fase) => (
                     <li
                       key={fase.num}
                       className="py-5 first:pt-0 last:pb-0 flex items-start gap-4 sm:gap-5"
                     >
-                      <span className="font-mono tabular-nums text-lg sm:text-xl font-extrabold text-[#0C65A1] shrink-0 leading-none pt-1">
+                      <span className="font-mono tabular-nums text-lg sm:text-xl font-medium text-[#0C65A1] shrink-0 leading-none pt-1">
                         {fase.num}
                       </span>
                       <div className="space-y-1.5">
-                        <h3 className="text-base sm:text-lg font-extrabold text-[#002147]">
+                        <h3 className="font-editorial-display text-lg font-medium text-[#002147]">
                           {fase.titulo}
                         </h3>
-                        <p className="text-sm text-slate-600 leading-relaxed">
+                        <p className="text-sm text-slate-600 leading-[1.65]">
                           {fase.descripcion}
                         </p>
                       </div>
@@ -612,40 +727,49 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           </div>
         </section>
 
-        {/* 4. CONSULTA POR WHATSAPP CON 3 FOTOS + CRITERIOS DE PRESUPUESTO (#EDF5FD) */}
+        {/* 4. CONSULTA POR WHATSAPP CON 3 FOTOS + CRITERIOS DE PRESUPUESTO */}
         <section
           id="consulta-vestido"
-          className="py-14 lg:py-20 bg-[#EDF5FD] border-b border-slate-200"
+          aria-labelledby="consultor-ceremonia-heading"
+          className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-[#F4F9FE] border-b border-slate-200/70"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-10 space-y-2">
-              <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
                 Orientación previa sin desplazarte cargando con el vestido
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+              <h2
+                id="consultor-ceremonia-heading"
+                className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+              >
                 Envíanos 3 fotos por WhatsApp y te orientamos antes de traer tu prenda
               </h2>
-              <p className="text-sm sm:text-base text-slate-700">
+              <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
                 Prepara tu mensaje en 20 segundos. Las fotos nos permiten darte orientación realista sobre el tratamiento y acordar el presupuesto exacto al ver el tejido en tienda.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Formulario guiado */}
-              <div className="lg:col-span-7 rounded-sm border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 space-y-5">
+                <p role="status" aria-live="polite" className="sr-only">
+                  {consultNotice}
+                </p>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="bridal-garment-type"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       1. Tipo de prenda
                     </label>
                     <select
+                      ref={garmentSelectRef}
                       id="bridal-garment-type"
                       value={tipoPrenda}
                       onChange={(e) => setTipoPrenda(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                     >
                       {GARMENT_TYPES.map((g) => (
                         <option key={g} value={g}>
@@ -658,7 +782,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   <div>
                     <label
                       htmlFor="bridal-moment"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       2. Momento y necesidad
                     </label>
@@ -666,7 +790,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                       id="bridal-moment"
                       value={momentoNecesidad}
                       onChange={(e) => setMomentoNecesidad(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                     >
                       {MOMENT_OPTIONS.map((m) => (
                         <option key={m} value={m}>
@@ -679,7 +803,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   <div>
                     <label
                       htmlFor="bridal-fabric"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       3. Características del tejido
                     </label>
@@ -687,7 +811,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                       id="bridal-fabric"
                       value={tejidoDetalle}
                       onChange={(e) => setTejidoDetalle(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                     >
                       {FABRIC_DETAILS.map((f) => (
                         <option key={f} value={f}>
@@ -700,7 +824,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   <div>
                     <label
                       htmlFor="bridal-solution"
-                      className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       4. Qué quieres solucionar
                     </label>
@@ -708,7 +832,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                       id="bridal-solution"
                       value={solucionPrincipal}
                       onChange={(e) => setSolucionPrincipal(e.target.value)}
-                      className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                     >
                       {SOLUTION_OPTIONS.map((s) => (
                         <option key={s} value={s}>
@@ -722,7 +846,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                 <div>
                   <label
                     htmlFor="bridal-delivery"
-                    className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                    className="block text-sm font-medium text-[#002147] mb-1.5"
                   >
                     5. Punto de entrega preferido en Vigo y comarca
                   </label>
@@ -730,7 +854,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                     id="bridal-delivery"
                     value={puntoEntrega}
                     onChange={(e) => setPuntoEntrega(e.target.value)}
-                    className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                   >
                     {DELIVERY_POINTS.map((p) => (
                       <option key={p} value={p}>
@@ -743,7 +867,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                 <div>
                   <label
                     htmlFor="bridal-notes"
-                    className="block text-xs sm:text-sm font-bold text-[#002147] mb-1.5"
+                    className="block text-sm font-medium text-[#002147] mb-1.5"
                   >
                     Detalles opcionales (fecha del evento, manchas concretas, cola, velo...)
                   </label>
@@ -753,14 +877,20 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
                     placeholder="Ej.: Comunión dentro de 3 semanas y faldón de lino heredado con ligero tono amarillo en el pecho..."
-                    className="w-full min-h-[44px] rounded-sm border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base lg:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-[#FAF9F6] px-3.5 py-2.5 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                   />
                 </div>
 
-                <div className="rounded-sm bg-[#F7F6F2] border border-slate-200 p-4 flex items-start gap-3">
-                  <Camera className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="pt-3 border-t border-slate-200/80 flex items-start gap-3">
+                  <Camera
+                    className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <strong className="text-[#002147]">3 fotos útiles al abrir el chat:</strong> (1) vista completa de frente, (2) etiqueta interior o zona con pedrería y (3) detalle con buena luz del bajo o mancha principal.
+                    <strong className="font-semibold text-[#002147]">
+                      3 fotos útiles al abrir el chat:
+                    </strong>{' '}
+                    (1) vista completa de frente, (2) etiqueta interior o zona con pedrería y (3) detalle con buena luz del bajo o mancha principal.
                   </p>
                 </div>
 
@@ -769,27 +899,37 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() =>
+                    onClick={() => {
+                      trackFormPrepared(
+                        SERVICIO_NOVIA_CEREMONIA_DATA.url,
+                        'quote_ceremonia'
+                      );
                       trackWhatsAppClick(
                         SERVICIO_NOVIA_CEREMONIA_DATA.url,
-                        'service_detail',
+                        'service_detail_builder',
                         { service_id: 'novia-ceremonia-builder' }
-                      )
-                    }
-                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm sm:text-base py-3 px-5 rounded-lg transition-colors sm:whitespace-nowrap shadow-xs"
+                      );
+                    }}
+                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm sm:text-base py-3 px-6 rounded-full transition-colors sm:whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <MessageCircle
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>Abrir WhatsApp con esta consulta</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-[#002147] bg-white hover:bg-[#002147] hover:text-white px-4 py-3 rounded-lg text-xs font-bold text-[#002147] cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-slate-300 bg-white hover:border-[#002147] px-5 py-3 rounded-full text-xs sm:text-sm font-medium text-[#002147] cursor-pointer transition-colors whitespace-nowrap shrink-0"
                   >
-                    {copied ? (
+                    {copyStatus === 'copied' ? (
                       <>
-                        <Check className="w-4 h-4 text-[#147A3E]" aria-hidden="true" />
+                        <Check
+                          className="w-4 h-4 text-[#13733B]"
+                          aria-hidden="true"
+                        />
                         <span>Copiado</span>
                       </>
                     ) : (
@@ -800,15 +940,43 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                     )}
                   </button>
                 </div>
+
+                <div role="status" aria-live="polite" className="min-h-0">
+                  {copyStatus === 'copied' && (
+                    <span className="sr-only">
+                      Texto de consulta copiado al portapapeles.
+                    </span>
+                  )}
+                  {copyStatus === 'error' && (
+                    <p className="text-xs text-[#9E440E] font-medium">
+                      No se pudo copiar automáticamente en este navegador; pulsa «Abrir WhatsApp con esta consulta» para enviar el mensaje directamente.
+                    </p>
+                  )}
+                </div>
+
+                <p className="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-200/80">
+                  <strong className="font-semibold text-[#002147]">
+                    Privacidad en la consulta:
+                  </strong>{' '}
+                  Responsable: {CONTACT_INFO.legalName} (NIF {CONTACT_INFO.cif}). Finalidad: orientarte sobre el cuidado de tu prenda mediante tus fotografías.{' '}
+                  <a
+                    href="/privacidad"
+                    onClick={(e) => onNavigate('/privacidad', e)}
+                    className="underline font-medium text-[#0C65A1] hover:text-[#002147]"
+                  >
+                    Política de privacidad
+                  </a>
+                  .
+                </p>
               </div>
 
               {/* Barra lateral: Transparencia de presupuesto */}
-              <aside className="lg:col-span-5 rounded-sm border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+              <aside className="lg:col-span-5 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 space-y-5">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold text-[#0C65A1]">
+                  <p className="text-xs font-semibold text-[#0C65A1]">
                     Sin tarifas estándar ni precios sorpresa
                   </p>
-                  <h3 className="text-xl font-extrabold text-[#002147] tracking-tight">
+                  <h3 className="font-editorial-display text-xl font-medium text-[#002147] tracking-[-0.015em]">
                     Cómo valoramos tu encargo con total franqueza
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -816,21 +984,28 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   </p>
                 </div>
 
-                <dl className="divide-y divide-slate-200">
-                  {SERVICIO_NOVIA_CEREMONIA_DATA.criteriosPresupuesto.map((criterio, idx) => (
-                    <div key={criterio.titulo} className="py-3.5 first:pt-0 last:pb-0">
-                      <dt className="text-sm font-extrabold text-[#002147] flex items-center gap-2">
-                        <span className="font-mono text-xs text-[#0C65A1]">0{idx + 1}</span>
-                        <span>{criterio.titulo}</span>
-                      </dt>
-                      <dd className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        {criterio.detalle}
-                      </dd>
-                    </div>
-                  ))}
+                <dl className="divide-y divide-slate-200/80">
+                  {SERVICIO_NOVIA_CEREMONIA_DATA.criteriosPresupuesto.map(
+                    (criterio, idx) => (
+                      <div
+                        key={criterio.titulo}
+                        className="py-3.5 first:pt-0 last:pb-0"
+                      >
+                        <dt className="text-sm font-semibold text-[#002147] flex items-center gap-2">
+                          <span className="font-mono text-xs text-[#0C65A1]">
+                            0{idx + 1}
+                          </span>
+                          <span>{criterio.titulo}</span>
+                        </dt>
+                        <dd className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                          {criterio.detalle}
+                        </dd>
+                      </div>
+                    )
+                  )}
                 </dl>
 
-                <p className="text-xs text-slate-500 leading-relaxed pt-3 border-t border-slate-200">
+                <p className="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-200/80">
                   Plazos realistas desde el primer día: te damos fecha segura tras ver la prenda para no arriesgar tejidos delicados con secados forzados.
                 </p>
               </aside>
@@ -838,22 +1013,28 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           </div>
         </section>
 
-        {/* 5. CLIMA DE VIGO (77 % HUMEDAD): QUÉ EVITAR VS CÓMO GUARDARLO (Blanco) */}
-        <section className="py-14 lg:py-20 bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        {/* 5. CLIMA DE VIGO (77 % HUMEDAD): QUÉ EVITAR VS CÓMO GUARDARLO */}
+        <section
+          aria-labelledby="conservacion-humedad-heading"
+          className="py-12 sm:py-16 lg:py-22 bg-white border-b border-slate-200/70"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
               <div className="lg:col-span-7 space-y-2.5">
                 <div className="flex items-center gap-2 text-[#0C65A1]">
                   <Droplets className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <p className="text-xs sm:text-sm font-bold">
+                  <p className="text-xs sm:text-sm font-semibold">
                     Humedad atlántica de Vigo (77 % media anual)
                   </p>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+                <h2
+                  id="conservacion-humedad-heading"
+                  className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+                >
                   Cómo evitar que un vestido blanco o un faldón antiguo amarillee en el armario
                 </h2>
               </div>
-              <p className="lg:col-span-5 text-sm text-slate-600 leading-relaxed">
+              <p className="lg:col-span-5 text-sm text-slate-600 leading-[1.65]">
                 En Vigo superamos el 80 % de humedad en otoño e invierno. Los restos invisibles de champán o sudor y la bolsa de plástico hermética son las principales causas de manchas ocres meses después de la boda.
               </p>
             </div>
@@ -862,31 +1043,33 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
               {SERVICIO_NOVIA_CEREMONIA_DATA.factoresClimaVigo.map((item) => (
                 <article
                   key={item.dato}
-                  className="rounded-sm bg-[#F7F6F2]/70 border border-slate-200 p-6 space-y-3 flex flex-col justify-between"
+                  className="rounded-2xl bg-[#FAF9F6] border border-slate-200/80 p-6 space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#002147]">
+                    <h3 className="font-editorial-display text-lg font-medium text-[#002147]">
                       {item.dato}
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{item.impacto}</p>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {item.impacto}
+                    </p>
                   </div>
-                  <p className="pt-3 border-t border-slate-200 text-xs sm:text-sm font-semibold text-[#0C65A1] leading-relaxed">
+                  <p className="pt-3 border-t border-slate-200/80 text-xs sm:text-sm font-medium text-[#0C65A1] leading-relaxed">
                     {item.recomendacion}
                   </p>
                 </article>
               ))}
             </div>
 
-            {/* Comparativa directa Qué evitar vs Cómo lo entregamos */}
+            {/* Comparativa Qué evitar vs Cómo lo entregamos */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 rounded-sm border border-slate-200 border-t-4 border-t-amber-500 bg-[#F7F6F2] p-6 sm:p-8 space-y-5">
+              <article className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-6 sm:p-8 space-y-5">
                 <div className="flex items-start gap-3">
                   <ShieldAlert
-                    className="w-5 h-5 text-amber-700 shrink-0 mt-1"
+                    className="w-5 h-5 text-[#9E440E] shrink-0 mt-1"
                     aria-hidden="true"
                   />
                   <div>
-                    <h3 className="text-lg sm:text-xl font-extrabold text-[#002147]">
+                    <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
                       Qué evitar en casa antes de traerlo
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -895,62 +1078,67 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   </div>
                 </div>
 
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ul className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
                   {SERVICIO_NOVIA_CEREMONIA_DATA.erroresEvitar.map((err) => (
-                    <li
-                      key={err.titulo}
-                      className="rounded-sm bg-white border border-slate-200 p-4 space-y-1.5"
-                    >
-                      <div className="flex items-start gap-2">
+                    <li key={err.titulo} className="py-4 space-y-1">
+                      <div className="flex items-start gap-2.5">
                         <XCircle
-                          className="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[#9E440E] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
-                        <p className="text-xs sm:text-sm font-extrabold text-[#002147] leading-snug">
+                        <p className="text-xs sm:text-sm font-semibold text-[#002147] leading-snug">
                           {err.titulo}
                         </p>
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed pl-6">
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-6">
                         {err.motivo}
                       </p>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </article>
 
-              <div className="lg:col-span-5 rounded-sm bg-[#EDF5FD] border border-[#0F76BB]/25 border-t-4 border-t-[#0F76BB] p-6 sm:p-8 flex flex-col justify-between space-y-5">
+              <article className="lg:col-span-5 rounded-2xl bg-[#F4F9FE] border border-[#0C65A1]/25 p-6 sm:p-8 flex flex-col justify-between space-y-5">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-[#0C65A1]">
-                    <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <h3 className="text-lg sm:text-xl font-extrabold text-[#002147]">
+                  <div className="flex items-start gap-2.5 text-[#0C65A1]">
+                    <Sparkles
+                      className="w-5 h-5 shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
                       Entrega en percha ancha con funda transpirable
                     </h3>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     Te entregamos la prenda planchada al vapor, colgada desde sus cintas interiores y protegida del polvo sin retener humedad.
                   </p>
-                  <ul className="space-y-2.5 pt-2 border-t border-[#0F76BB]/20">
-                    {SERVICIO_NOVIA_CEREMONIA_DATA.consejosConservacion.map((tip) => (
-                      <li
-                        key={tip}
-                        className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
-                      >
-                        <CheckCircle2
-                          className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <span>{tip}</span>
-                      </li>
-                    ))}
+                  <ul className="space-y-2.5 pt-3 border-t border-slate-200/80">
+                    {SERVICIO_NOVIA_CEREMONIA_DATA.consejosConservacion.map(
+                      (tip) => (
+                        <li
+                          key={tip}
+                          className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
+                        >
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{tip}</span>
+                        </li>
+                      )
+                    )}
                   </ul>
                   <p className="pt-2 text-xs text-slate-700 leading-relaxed">
                     ¿Mancha reciente de vino tinto en un vestido de invitada o seda?{' '}
                     <a
                       href="/blog/como-quitar-mancha-vino-tinto-ropa-delicada"
                       onClick={(e) =>
-                        onNavigate('/blog/como-quitar-mancha-vino-tinto-ropa-delicada', e)
+                        onNavigate(
+                          '/blog/como-quitar-mancha-vino-tinto-ropa-delicada',
+                          e
+                        )
                       }
-                      className="font-bold text-[#0C65A1] underline underline-offset-2 hover:text-[#002147]"
+                      className="font-semibold text-[#0C65A1] underline underline-offset-2 hover:text-[#002147]"
                     >
                       Lee nuestro protocolo de primeros minutos →
                     </a>
@@ -968,30 +1156,37 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                       { service_id: 'novia-ceremonia' }
                     )
                   }
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm py-3 px-4 rounded-lg transition-colors shadow-xs"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-5 rounded-full transition-colors sm:whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <MessageCircle
+                    className="w-4 h-4 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>Consultar conservación o limpieza</span>
                 </a>
-              </div>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* 6. RESEÑAS REALES + RED FÍSICA DE TIENDAS Y PUNTOS (#F7F6F2) */}
+        {/* 6. RESEÑAS REALES + RED FÍSICA DE TIENDAS Y PUNTOS */}
         <section
           id="puntos-entrega-ceremonia"
-          className="py-14 lg:py-20 bg-[#F7F6F2] border-b border-slate-200"
+          aria-labelledby="resenas-ceremonia-heading"
+          className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-[#FAF9F6] border-b border-slate-200/70"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             {/* Reseñas reales en Google */}
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-[#0C65A1] mb-1">
+                  <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] mb-1">
                     Opiniones reales de clientes en Google
                   </p>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+                  <h2
+                    id="resenas-ceremonia-heading"
+                    className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+                  >
                     Lo que dicen quienes ya confían sus prendas especiales a Mimos
                   </h2>
                 </div>
@@ -999,10 +1194,13 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                   href={CONTACT_INFO.googleReviewsHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#002147] hover:text-[#0F76BB] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#002147] hover:text-[#0C65A1] hover:underline whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>Ver todas las reseñas en Google</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="w-4 h-4 shrink-0"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
 
@@ -1010,12 +1208,12 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                 {RESENAS_REALES.map((resena) => (
                   <blockquote
                     key={resena.autor}
-                    className="rounded-sm bg-white border border-slate-200 p-6 flex flex-col justify-between space-y-4"
+                    className="rounded-2xl bg-white border border-slate-200/80 p-6 flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
                         <span
-                          className="text-amber-700 font-bold tracking-tight"
+                          className="text-[#9E440E] font-semibold"
                           aria-label="Valoración de 5 estrellas"
                         >
                           ★★★★★
@@ -1027,7 +1225,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                         «{resena.texto}»
                       </p>
                     </div>
-                    <footer className="text-xs sm:text-sm font-extrabold text-[#002147] pt-3 border-t border-slate-100">
+                    <footer className="text-xs sm:text-sm font-semibold text-[#002147] pt-3 border-t border-slate-200/80">
                       {resena.autor}
                     </footer>
                   </blockquote>
@@ -1036,20 +1234,20 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
             </div>
 
             {/* Tiendas propias + puntos colaboradores + domicilio */}
-            <div className="pt-10 border-t border-slate-300/70">
+            <div className="pt-10 border-t border-slate-200/80">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <h2 className="text-2xl font-extrabold text-[#002147]">
+                  <h2 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]">
                     3 tiendas propias en Vigo, {PUNTOS_COLABORADORES.length} puntos colaboradores y recogida a domicilio
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1">
+                  <p className="text-sm text-slate-600 mt-1.5">
                     Atención directa en mostrador, recepción en tu comarca o recogida concertada en casa.
                   </p>
                 </div>
                 <a
                   href="/puntos-mimos"
                   onClick={(e) => onNavigate('/puntos-mimos', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline sm:whitespace-nowrap shrink-0 transition-colors"
                 >
                   <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Ver mapa y horarios completos</span>
@@ -1057,40 +1255,75 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
-                {TIENDAS_PROPIAS.map((t) => (
-                  <div
-                    key={t.id}
-                    className="rounded-sm border border-slate-200 bg-white p-5 space-y-2"
-                  >
-                    <p className="text-xs font-bold text-[#0C65A1]">
-                      Tienda propia Mimos · {t.localidad}
-                    </p>
-                    <h3 className="text-base font-extrabold text-[#002147]">
-                      {t.nombre_mostrado}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      {t.direccion} · {t.codigo_postal} {t.localidad}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {t.horario.resumen} · Tel. {t.telefonos_mostrados}
-                    </p>
-                  </div>
-                ))}
+                {TIENDAS_PROPIAS.map((t) => {
+                  const storeHref = STORE_ROUTE_BY_ID[t.id] || '/puntos-mimos';
+                  return (
+                    <article
+                      key={t.id}
+                      className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-2 flex flex-col justify-between"
+                    >
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-semibold text-[#0C65A1]">
+                          Tienda propia Mimos · {t.localidad}
+                        </p>
+                        <h3 className="font-editorial-display text-lg font-medium text-[#002147]">
+                          {t.nombre_mostrado}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600">
+                          {t.direccion} · {t.codigo_postal} {t.localidad}
+                        </p>
+                        <p className="text-xs text-slate-600">
+                          {t.horario.resumen}
+                        </p>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <a
+                          href={`tel:+34${t.telefono}`}
+                          onClick={() =>
+                            trackPhoneClick(
+                              SERVICIO_NOVIA_CEREMONIA_DATA.url,
+                              'store_card',
+                              { store_id: t.id }
+                            )
+                          }
+                          className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold tabular-nums text-[#0C65A1] hover:text-[#002147] hover:underline"
+                        >
+                          Tel. {t.telefonos_mostrados}
+                        </a>
+                        <a
+                          href={storeHref}
+                          onClick={(e) => onNavigate(storeHref, e)}
+                          className="inline-flex items-center min-h-[44px] sm:min-h-0 font-medium text-[#002147] hover:text-[#0C65A1] hover:underline"
+                        >
+                          Ver ficha de tienda →
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
 
-              <div className="rounded-sm border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <Truck className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    <strong className="text-[#002147]">Puntos colaboradores y domicilio:</strong> recepción en{' '}
-                    {PUNTOS_COLABORADORES.map((p) => `${p.localidad} (${p.nombre_comercio})`).join(', ')}{' '}
+                  <Truck
+                    className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <strong className="font-semibold text-[#002147]">
+                      Puntos colaboradores y domicilio:
+                    </strong>{' '}
+                    recepción en{' '}
+                    {PUNTOS_COLABORADORES.map(
+                      (p) => `${p.localidad} (${p.nombre_comercio})`
+                    ).join(', ')}{' '}
                     y recogida a domicilio bajo consulta (sujeta a importe mínimo).
                   </p>
                 </div>
                 <a
                   href="/recogida-a-domicilio"
                   onClick={(e) => onNavigate('/recogida-a-domicilio', e)}
-                  className="inline-flex items-center min-h-[44px] text-xs sm:text-sm font-bold text-[#0C65A1] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline sm:whitespace-nowrap shrink-0 transition-colors"
                 >
                   Ver recogida a domicilio →
                 </a>
@@ -1099,109 +1332,131 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           </div>
         </section>
 
-        {/* 7. PREGUNTAS FRECUENTES (6 + DESPLEGABLE) Y ENLACES HERMANOS (Blanco) */}
-        <section className="py-14 lg:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-            <div>
-              <div className="max-w-3xl mb-8 space-y-1.5">
-                <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
-                  Dudas habituales antes de dejar tu prenda
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
-                  Preguntas frecuentes sobre limpieza de vestidos de novia, fiesta, comunión y bautizo en Vigo
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {SERVICIO_NOVIA_CEREMONIA_DATA.preguntasFrecuentes.map((faq) => (
-                  <details
-                    key={faq.pregunta}
-                    className="group rounded-sm border border-slate-200 bg-[#F7F6F2]/70 p-5"
-                  >
-                    <summary className="min-h-[44px] font-extrabold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base">
-                      <span>{faq.pregunta}</span>
-                      <span className="text-[#0C65A1] font-mono text-lg group-open:rotate-45 transition-transform shrink-0">
-                        +
-                      </span>
-                    </summary>
-                    <p className="mt-3 text-sm text-slate-600 leading-relaxed pt-3 border-t border-slate-200">
-                      {faq.respuesta}
-                    </p>
-                  </details>
-                ))}
-              </div>
+        {/* 7. PREGUNTAS FRECUENTES (Columna única editorial) */}
+        <section
+          aria-labelledby="faq-ceremonia-heading"
+          className="py-12 sm:py-16 lg:py-22 bg-white border-b border-slate-200/70"
+        >
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 sm:mb-10 space-y-1.5">
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                Dudas habituales antes de dejar tu prenda
+              </p>
+              <h2
+                id="faq-ceremonia-heading"
+                className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+              >
+                Preguntas frecuentes sobre limpieza de vestidos de novia, fiesta, comunión y bautizo en Vigo
+              </h2>
             </div>
 
-            {/* Enlaces hermanos y pie de consulta */}
-            <div className="pt-10 border-t border-slate-200">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#002147] mb-6">
+            <div className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+              {SERVICIO_NOVIA_CEREMONIA_DATA.preguntasFrecuentes.map((faq) => (
+                <details key={faq.pregunta} className="group py-4 sm:py-5">
+                  <summary className="min-h-[44px] font-semibold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-[15px] sm:text-base">
+                    <span>{faq.pregunta}</span>
+                    <span
+                      className="text-[#0C65A1] text-xl font-light group-open:rotate-45 transition-transform shrink-0"
+                      aria-hidden="true"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-sm sm:text-[15px] text-slate-600 leading-[1.7] pr-6">
+                    {faq.respuesta}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. ENLACES RELACIONADOS Y LLAMADA FINAL */}
+        <section className="py-12 sm:py-16 bg-[#FAF9F6]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-6 space-y-1">
+              <h2 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] tracking-[-0.015em]">
                 Servicios relacionados en Tintorería Mimos Vigo
               </h2>
+              <p className="text-sm text-slate-600">
+                Combina el cuidado de tus vestidos de ceremonia con costura in situ, planchado y recogida a domicilio:
+              </p>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-                {SERVICIO_NOVIA_CEREMONIA_DATA.enlacesRelacionados.map((rel) => (
-                  <a
-                    key={rel.href}
-                    href={rel.href}
-                    onClick={(e) => onNavigate(rel.href, e)}
-                    className="p-6 rounded-sm border border-slate-200 hover:border-[#0F76BB] bg-[#F7F6F2]/60 flex flex-col justify-between group transition-colors"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <h3 className="text-base font-extrabold text-[#002147] group-hover:text-[#0F76BB]">
-                          {rel.titulo}
-                        </h3>
-                        <ArrowUpRight className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
-                      </div>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {rel.descripcion}
-                      </p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-
-              <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+              {SERVICIO_NOVIA_CEREMONIA_DATA.enlacesRelacionados.map((rel) => (
                 <a
-                  href="/"
-                  onClick={(e) => onNavigate('/', e)}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#002147] hover:text-[#0F76BB]"
+                  key={rel.href}
+                  href={rel.href}
+                  onClick={(e) => onNavigate(rel.href, e)}
+                  className="p-6 rounded-2xl border border-slate-200/80 hover:border-[#0C65A1] bg-white flex flex-col justify-between group transition-colors"
                 >
-                  <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Volver a la portada de Tintorería Mimos Navia</span>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h3 className="text-base font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
+                        {rel.titulo}
+                      </h3>
+                      <ArrowUpRight
+                        className="w-4 h-4 text-[#0C65A1] shrink-0"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {rel.descripcion}
+                    </p>
+                  </div>
                 </a>
+              ))}
+            </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackWhatsAppClick(
-                        SERVICIO_NOVIA_CEREMONIA_DATA.url,
-                        'service_detail_footer',
-                        { service_id: 'novia-ceremonia' }
-                      )
-                    }
-                    className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-lg transition-colors whitespace-nowrap shadow-xs"
-                  >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Consultar prenda con Mimo</span>
-                  </a>
-                  <a
-                    href={CONTACT_INFO.phoneHref}
-                    onClick={() =>
-                      trackPhoneClick(SERVICIO_NOVIA_CEREMONIA_DATA.url, 'service_detail')
-                    }
-                    className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white border border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] font-bold text-sm px-4 py-3 rounded-lg transition-colors whitespace-nowrap group"
-                  >
-                    <Phone
-                      className="w-4 h-4 text-[#0C65A1] group-hover:text-white shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{CONTACT_INFO.phoneDisplay}</span>
-                  </a>
-                </div>
+            <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <a
+                href="/"
+                onClick={(e) => onNavigate('/', e)}
+                className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-slate-600 hover:text-[#002147] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Volver a la portada de Tintorería Mimos Navia</span>
+              </a>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackWhatsAppClick(
+                      SERVICIO_NOVIA_CEREMONIA_DATA.url,
+                      'service_detail_footer',
+                      { service_id: 'novia-ceremonia' }
+                    )
+                  }
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors sm:whitespace-nowrap"
+                >
+                  <MessageCircle
+                    className="w-4 h-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Consultar prenda con Mimo</span>
+                </a>
+                <a
+                  href={CONTACT_INFO.phoneHref}
+                  onClick={() =>
+                    trackPhoneClick(
+                      SERVICIO_NOVIA_CEREMONIA_DATA.url,
+                      'service_detail'
+                    )
+                  }
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-[#002147] text-[#002147] font-medium text-sm px-5 py-3 rounded-full transition-colors sm:whitespace-nowrap"
+                >
+                  <Phone
+                    className="w-4 h-4 text-[#0C65A1] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="tabular-nums">
+                    {CONTACT_INFO.phoneDisplay}
+                  </span>
+                </a>
               </div>
             </div>
           </div>

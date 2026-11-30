@@ -99,7 +99,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                       <a
                         href={crumb.href}
                         onClick={(e) => onNavigate(crumb.href!, e)}
-                        className="inline-flex items-center min-h-[44px] text-slate-600 hover:text-[#0F76BB] underline-offset-4 hover:underline transition-colors font-medium"
+                        className="inline-flex items-center min-h-[44px] text-slate-600 hover:text-[#0C65A1] underline-offset-4 hover:underline transition-colors font-medium"
                       >
                         {crumb.label}
                       </a>

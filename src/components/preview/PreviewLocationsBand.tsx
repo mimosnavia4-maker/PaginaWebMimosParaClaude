@@ -227,7 +227,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
             <a
               href="/puntos-mimos"
               onClick={(e) => onNavigate('/puntos-mimos', e)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
             >
               <span>Fichas completas ({REGISTROS_PUNTOS.length})</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -235,7 +235,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
             <a
               href="/se-punto-colaborador"
               onClick={(e) => onNavigate('/se-punto-colaborador', e)}
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#002147] hover:text-[#0F76BB] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#002147] hover:text-[#0C65A1] hover:underline whitespace-nowrap"
             >
               <span>¿Tienes comercio? Colabora</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -277,13 +277,13 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
               onChange={(e) => setZoneQuery(e.target.value)}
               aria-label="Filtrar por barrio, municipio o código postal"
               placeholder="Buscar zona o CP (Mos, Nigrán, 36212...)"
-              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-base text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-base text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
             />
           </div>
         </div>
 
         {zoneGuidance && (
-          <div className="border-l-2 border-[#0F76BB] pl-4 py-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+          <div className="rounded-2xl bg-[#F4F9FE] border border-slate-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
             <div>
               <strong className="font-semibold text-[#002147]">{zoneGuidance.title}: </strong>
               <span className="text-slate-600">{zoneGuidance.text}</span>
@@ -370,7 +370,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                       )}
                     </div>
 
-                    <h3 className="text-[15px] font-semibold text-[#002147] mt-0.5 leading-snug group-hover:text-[#0F76BB] transition-colors">
+                    <h3 className="text-[15px] font-semibold text-[#002147] mt-0.5 leading-snug group-hover:text-[#0C65A1] transition-colors">
                       {punto.nombre_mostrado}
                     </h3>
 
@@ -390,7 +390,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                           store_id: punto.id,
                         })
                       }
-                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[#002147] hover:text-[#0F76BB] tabular-nums"
+                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[#002147] hover:text-[#0C65A1] tabular-nums"
                     >
                       <Phone className="w-3 h-3 text-[#0C65A1]" aria-hidden="true" />
                       <span>{punto.telefonos_mostrados}</span>
@@ -433,7 +433,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                 <span>Toca un marcador para ver horarios, dirección y ficha</span>
                 <div className="flex items-center gap-4 font-medium">
                   <span className="inline-flex items-center gap-1.5 text-[#002147]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F76BB]" aria-hidden="true" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0C65A1]" aria-hidden="true" />
                     <span>Tienda propia ({TIENDAS_PROPIAS.length})</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[#002147]">
@@ -459,7 +459,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                         setManualMapLoad(true);
                         setMapShouldLoad(true);
                       }}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
                     >
                       <MapIcon className="w-4 h-4" aria-hidden="true" />
                       <span>Cargar mapa interactivo</span>
@@ -479,7 +479,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                         <button
                           type="button"
                           onClick={() => window.location.reload()}
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
                         >
                           <MapIcon className="w-4 h-4" aria-hidden="true" />
                           <span>Recargar mapa</span>
@@ -530,7 +530,7 @@ export const PreviewLocationsBand: React.FC<PreviewLocationsBandProps> = ({
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 font-normal">
                   {CONTACT_INFO.scheduleFullNavia} ·{' '}
-                  <a href={CONTACT_INFO.emailHref} className="underline hover:text-[#0F76BB]">
+                  <a href={CONTACT_INFO.emailHref} className="underline hover:text-[#0C65A1]">
                     {CONTACT_INFO.email}
                   </a>
                 </p>

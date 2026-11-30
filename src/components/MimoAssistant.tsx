@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, MessageCircle } from 'lucide-react';
+import { X, Send, MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   MIMO_FAQ_TOPICS,
   IMAGES,
@@ -11,7 +11,6 @@ import { trackWhatsAppClick } from '../utils/analytics';
 interface MimoAssistantProps {
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  mobileTriggerRef?: React.RefObject<HTMLButtonElement | null>;
   cookieBannerOpen: boolean;
   onAcceptCookies: () => void;
   onRejectCookies: () => void;
@@ -142,7 +141,6 @@ function getLocalFaqReply(query: string): {
 export const MimoAssistant: React.FC<MimoAssistantProps> = ({
   isOpen,
   onOpenChange,
-  mobileTriggerRef,
   cookieBannerOpen,
   onAcceptCookies,
   onRejectCookies,
@@ -169,6 +167,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
   ]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const faqStripRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const localMobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -178,21 +177,25 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else if (wasOpenRef.current && !open) {
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+      wasOpenRef.current = true;
+      return () => window.clearTimeout(timer);
+    } else if (wasOpenRef.current) {
       // Devolver foco al disparador visible (píldora en escritorio o bolita flotante en móvil)
-      setTimeout(() => {
+      const timer = window.setTimeout(() => {
         const desktopTrigger = triggerButtonRef.current;
-        const mobileTrigger = localMobileTriggerRef.current || mobileTriggerRef?.current;
+        const localMobile = localMobileTriggerRef.current;
         if (desktopTrigger && desktopTrigger.offsetParent !== null) {
           desktopTrigger.focus();
-        } else {
-          mobileTrigger?.focus();
+        } else if (localMobile && localMobile.offsetParent !== null) {
+          localMobile.focus();
         }
       }, 50);
+      wasOpenRef.current = false;
+      return () => window.clearTimeout(timer);
     }
-    wasOpenRef.current = open;
-  }, [open, mobileTriggerRef]);
+    wasOpenRef.current = false;
+  }, [open]);
 
   useEffect(() => {
     if (open && scrollRef.current) {
@@ -201,22 +204,19 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
   }, [messages, open]);
 
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (open) {
-          if (onOpenChange) {
-            onOpenChange(false);
-          } else {
-            setInternalOpen(false);
-          }
-        } else if (cookieBannerOpen) {
-          onRejectCookies();
+        if (onOpenChange) {
+          onOpenChange(false);
+        } else {
+          setInternalOpen(false);
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onOpenChange, cookieBannerOpen, onRejectCookies]);
+  }, [open, onOpenChange]);
 
   // Trampa de foco (Tab / Shift+Tab) confinada al asistente Mimo mientras permanezca abierto
   useEffect(() => {
@@ -312,7 +312,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
           tabIndex={-1}
           className="fixed left-4 right-4 md:left-auto md:right-4 bottom-24 md:bottom-5 z-50 max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl text-sm focus:outline-hidden"
         >
-          <p id="cookie-preferences-title" className="font-extrabold text-[#002147] mb-1">
+          <p id="cookie-preferences-title" className="font-editorial-display text-base font-medium text-[#002147] mb-1">
             Preferencias de cookies
           </p>
           <p className="text-xs text-slate-600 leading-relaxed mb-4">
@@ -324,7 +324,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
                   onNavigate('/cookies', e);
                 }
               }}
-              className="underline font-bold text-[#0C65A1] hover:text-[#002147] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-xs"
+              className="underline font-semibold text-[#0C65A1] hover:text-[#002147] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] rounded-xl"
             >
               Política de cookies
             </a>
@@ -334,14 +334,14 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
             <button
               type="button"
               onClick={onAcceptCookies}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-xs font-bold cursor-pointer text-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-[#0C65A1] hover:bg-[#002147] text-white text-xs font-semibold cursor-pointer text-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
             >
               Aceptar
             </button>
             <button
               type="button"
               onClick={onRejectCookies}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 hover:border-[#002147] bg-white text-[#002147] text-xs font-bold cursor-pointer text-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full border border-slate-300 hover:border-[#002147] bg-white text-[#002147] text-xs font-semibold cursor-pointer text-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
             >
               Rechazar
             </button>
@@ -355,13 +355,10 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
           <button
             ref={triggerButtonRef}
             type="button"
-            onClick={() => {
-              setOpen(true);
-              setTimeout(() => inputRef.current?.focus(), 50);
-            }}
+            onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="hidden md:inline-flex fixed right-4 bottom-5 z-40 items-center gap-2.5 font-semibold text-sm px-4 py-2.5 rounded-full shadow-lg border bg-white hover:bg-[#EDF5FD] text-[#002147] border-slate-200 transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+            className="hidden md:inline-flex fixed right-4 bottom-5 z-40 items-center gap-2.5 font-semibold text-sm px-4 py-2.5 rounded-full shadow-lg border bg-white hover:bg-[#EDF5FD] text-[#002147] border-slate-200 transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
           >
             <img
               src={IMAGES.logoMimos}
@@ -377,16 +374,13 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
           <button
             ref={localMobileTriggerRef}
             type="button"
-            onClick={() => {
-              setOpen(true);
-              setTimeout(() => inputRef.current?.focus(), 50);
-            }}
+            onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-label="Abrir asistente Mimo"
-            className="md:hidden fixed right-3 bottom-[74px] z-40 inline-flex flex-col items-center cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-full"
+            className="md:hidden fixed right-3 bottom-[74px] z-40 inline-flex flex-col items-center cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] rounded-full"
           >
-            <span className="w-12 h-12 rounded-full bg-[#0F76BB] p-1 border-2 border-white shadow-[0_6px_20px_-4px_rgba(0,33,71,0.32)] flex items-center justify-center">
+            <span className="w-12 h-12 rounded-full bg-[#0C65A1] p-1 border-2 border-white shadow-[0_6px_20px_-4px_rgba(0,33,71,0.32)] flex items-center justify-center">
               <img
                 src={IMAGES.logoMimos}
                 alt=""
@@ -423,7 +417,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
                 className="w-7 h-7 rounded-full bg-white border border-slate-200 p-0.5"
               />
               <div>
-                <p className="text-sm font-extrabold leading-tight">
+                <p className="font-editorial-display text-sm font-medium leading-tight text-[#002147]">
                   Mimo · Asistente de Tintorería Mimos
                 </p>
                 <p className="text-[11px] text-[#0C65A1] font-semibold">
@@ -435,7 +429,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Cerrar asistente"
-              className="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg cursor-pointer hover:bg-[#EDF5FD] text-[#002147] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+              className="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl cursor-pointer hover:bg-[#EDF5FD] text-[#002147] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -449,10 +443,10 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`max-w-[90%] rounded-xl px-3.5 py-2.5 whitespace-pre-wrap leading-relaxed ${
+                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 whitespace-pre-wrap leading-relaxed ${
                   m.sender === 'bot'
                     ? 'bg-[#F4F9FE] text-[#002147] border border-slate-200 self-start'
-                    : 'bg-[#0F76BB] text-white ml-auto'
+                    : 'bg-[#0C65A1] text-white ml-auto'
                 }`}
               >
                 <p>{m.text}</p>
@@ -465,7 +459,7 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
                         setOpen(false);
                       }
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-xs px-3 py-2 rounded-lg transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] mr-2"
+                    className="mt-2 inline-flex items-center gap-1.5 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-xs px-3.5 py-2 rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] mr-2"
                   >
                     <span>{m.routeLabel || 'Ver página del servicio →'}</span>
                   </a>
@@ -491,18 +485,45 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
             ))}
           </div>
 
-          {/* Quick FAQ Buttons */}
-          <div className="px-3 pb-2 pt-1.5 flex flex-wrap gap-1.5 border-t border-slate-100">
-            {MIMO_FAQ_TOPICS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => handleTopicClick(t)}
-                className="min-h-[44px] px-3 py-1.5 rounded-md border border-slate-300 hover:border-[#0F76BB] hover:bg-[#EDF5FD] text-xs font-bold text-[#002147] cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
-              >
-                {t.label}
-              </button>
-            ))}
+          {/* Quick FAQ Buttons (horizontal scroll strip + compact desktop scroll controls) */}
+          <div
+            role="region"
+            aria-label="Consultas rápidas"
+            className="flex items-center gap-1 px-2 py-2 border-t border-slate-100 bg-white"
+          >
+            <button
+              type="button"
+              onClick={() => faqStripRef.current?.scrollBy({ left: -170, behavior: 'smooth' })}
+              aria-label="Ver consultas rápidas anteriores"
+              className="hidden md:inline-flex items-center justify-center min-h-[44px] w-8 shrink-0 rounded-xl border border-slate-200 bg-[#FAF9F6] hover:border-[#0C65A1] hover:bg-[#EDF5FD] text-[#002147] cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+
+            <div
+              ref={faqStripRef}
+              className="flex-1 min-w-0 px-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x"
+            >
+              {MIMO_FAQ_TOPICS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => handleTopicClick(t)}
+                  className="snap-start shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-300 bg-[#FAF9F6] hover:border-[#0C65A1] hover:bg-[#EDF5FD] text-xs font-semibold text-[#002147] cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => faqStripRef.current?.scrollBy({ left: 170, behavior: 'smooth' })}
+              aria-label="Ver más consultas rápidas"
+              className="hidden md:inline-flex items-center justify-center min-h-[44px] w-8 shrink-0 rounded-xl border border-slate-200 bg-[#FAF9F6] hover:border-[#0C65A1] hover:bg-[#EDF5FD] text-[#002147] cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
+            >
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
 
           <form
@@ -516,12 +537,12 @@ export const MimoAssistant: React.FC<MimoAssistantProps> = ({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Pregunta por tu prenda, horario o punto..."
               aria-label="Escribe tu consulta"
-              className="flex-1 min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base lg:text-xs text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-xs text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1]"
             />
             <button
               type="submit"
               aria-label="Enviar pregunta"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2.5 rounded-lg bg-[#0F76BB] hover:bg-[#0B5C94] text-white cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2.5 rounded-xl bg-[#0C65A1] hover:bg-[#002147] text-white cursor-pointer transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
             </button>

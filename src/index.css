@@ -5,11 +5,11 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Paleta estricta: Azul marino (#002147), Azul vivo rótulo (#0F76BB), Blanco, Verde WhatsApp WCAG AA (#13733B). Sin turquesa. */
+  /* Paleta estricta: Azul marino (#002147), Azul Mimos WCAG AA (#0C65A1), Blanco, Verde WhatsApp WCAG AA (#13733B). Sin turquesa. */
   --color-mimos-navy: #002147;
   --color-mimos-navy-light: #0a3161;
-  --color-mimos-blue: #0F76BB;
-  --color-mimos-blue-dark: #0B5C94;
+  --color-mimos-blue: #0C65A1;
+  --color-mimos-blue-dark: #002147;
   --color-mimos-whatsapp: #13733B;
   --color-mimos-whatsapp-hover: #0F5C2F;
 }
@@ -60,9 +60,64 @@
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes curtainDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.animate-curtain-drop {
+  animation: curtainDrop 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Visible accessibility focus rings */
 :focus-visible {
-  outline: 2px solid #0F76BB;
+  outline: 2px solid #0C65A1;
   outline-offset: 2px;
 }
 

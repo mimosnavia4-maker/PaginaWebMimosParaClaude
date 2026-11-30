@@ -494,14 +494,49 @@ function buildRootPrerenderContent(routePath: string, meta: RouteMeta): string {
     ).join('');
     specificHtml =
       `<section>` +
-      `<p>Servicio 100 % a domicilio en Vigo y área de influencia para limpieza de sofás de 2, 3 o más plazas, chaiselongue, rinconeras, sillones, sillas tapizadas, cabeceros y colchones (no realizamos tapicerías de coches ni trasladamos muebles fuera de casa, salvo fundas desenfundables aptas en planta de Vigo). Método mediante lectura de etiqueta (W, S, WS, X), aspirado profundo en seco, pretratamiento e inyección-extracción controlada o baja humedad en código S, con secado natural al aire sin vapor seco, ozono, enzimáticos ni ventiladores.</p>` +
-      `<h2>Higienización de colchones y canapés a domicilio en Vigo (humedad 77–85 % y ácaros)</h2>` +
-      `<p>Aspirado profundo en seco, pretratamiento localizado y extracción controlada de baja humedad en caras accesibles sin saturar la espuma viscoelástica ni usar vaporeta, con secado natural al aire con ventilación cruzada continua.</p>` +
-      `<h2>Cómo solicitar presupuesto por foto de tu sofá o colchón con Mimo</h2>` +
+      `<p>Servicio 100 % a domicilio en Vigo y comarca (Vigo, Redondela, Gondomar, Ponteareas, O Porriño, Mos y Nigrán) para viviendas, alojamientos turísticos y empresas (no trabajamos tapicerías de vehículos ni trasladamos muebles fuera del domicilio, salvo fundas desenfundables aptas lavadas en nuestra planta de Vigo).</p>` +
+      `<h2>Piezas tapizadas que limpiamos in situ</h2>` +
       `<ul>` +
-      `<li>Foto frontal completa del sofá, colchón o piezas, fotos de cerca de manchas y foto del tejido junto con la etiqueta W, S, WS o X si la conserva.</li>` +
-      `<li>Número de plazas, medida del colchón (90, 135, 150, 180 cm) o piezas, origen aproximado de manchas (y si se aplicó lejía, amoníaco, bicarbonato/vinagre o vaporeta previo) y localidad o código postal.</li>` +
+      `<li><strong>Sofás de 2, 3 o más plazas, chaiselongue y rinconeras:</strong> asientos, respaldos, reposabrazos, cojines y uniones.</li>` +
+      `<li><strong>Sillones, butacas y descalzadoras:</strong> limpieza integral de frente, brazos, laterales y trasera tapizada.</li>` +
+      `<li><strong>Sillas tapizadas de comedor, oficina y salas:</strong> solo asiento o asiento y respaldo completo, también en lotes para empresas.</li>` +
+      `<li><strong>Cabeceros tapizados, canapés y pufs:</strong> limpieza controlada de baja humedad sin dañar pared ni bastidor.</li>` +
+      `<li><strong>Colchones (caras accesibles):</strong> aspirado profundo en seco, pretratamiento y extracción de baja humedad sin saturar viscoelástica ni usar vaporeta.</li>` +
+      `<li><strong>Fundas desenfundables en planta de Vigo:</strong> comprobación previa de etiqueta (código W o P) para evitar encogimientos.</li>` +
       `</ul>` +
+      `<h2>Higienización de colchones a domicilio en Vigo (humedad 77–85 % y ácaros)</h2>` +
+      `<p>Con la humedad atlántica de Vigo (77 % anual y 80–85 % de octubre a enero), colchones y canapés retienen sudoración, polvo y ácaros (Dermatophagoides). Trabajamos en medidas de 90, 135, 150 y 180 cm en una o ambas caras accesibles sin vapor seco ni ventiladores, con secado natural al aire y ventilación cruzada. Ver <a href="/blog/humedad-acaros-colchones-sofas-vigo">guía técnica de humedad y ácaros en Vigo</a>.</p>` +
+      `<h2>Proceso técnico en 6 pasos y códigos de tapicería (W, S, WS, X)</h2>` +
+      `<ol>` +
+      `<li>Lectura de etiqueta (W base agua, S solo en seco, WS mixto, X solo aspirado suave en seco) y prueba discreta de solidez de color.</li>` +
+      `<li>Retirada de cojines y aspirado profundo en seco de costuras, pliegues y rincones.</li>` +
+      `<li>Pretratamiento específico adaptado al tejido y tipo de mancha, sin lejías ni amoníaco.</li>` +
+      `<li>Inyección-extracción controlada o método de mínima humedad / en seco según código S.</li>` +
+      `<li>Aclarado y extracción inmediata evitando empapar la espuma interior.</li>` +
+      `<li>Peinado de fibras en una sola dirección y secado natural al aire (referencia de 8–12 horas con ventilación cruzada continua, según espuma y humedad ambiental).</li>` +
+      `</ol>` +
+      `<h2>Comportamiento según tejido</h2>` +
+      `<ul>` +
+      `<li>Telas antimanchas (Aquaclean sin PFC frente a recubrimientos tipo teflón): limpieza suave de base agua y pH neutro, sin lejía, amoníaco, alcohol ni calor.</li>` +
+      `<li>Poliéster y microfibras: comportamiento oleofílico; extracción controlada y peinado unidireccional.</li>` +
+      `<li>Lino, algodón y lana: riesgo de encogimiento y pardeamiento celulósico; mínima humedad o código S.</li>` +
+      `<li>Terciopelo, chenilla y bouclé: sin fricción circular ni calor; aspirado y peinado en el sentido del pelo.</li>` +
+      `<li>Viscosa y rayón: celulosa regenerada sensible al agua; valoración previa de mínima humedad o en seco.</li>` +
+      `<li>Piel natural y polipiel: no admiten inyección-extracción acuosa; valoración obligatoria por foto.</li>` +
+      `</ul>` +
+      `<h2>Por qué limpiar tu sofá frente a retapizar o usar remedios caseros</h2>` +
+      `<ul>` +
+      `<li><strong>Ahorro frente a retapizar o cambiar el sofá:</strong> higienizar la tapicería conserva estructura y espumas por una fracción del coste de retapizar.</li>` +
+      `<li><strong>Apto para hogares con niños y mascotas:</strong> formulaciones profesionales de pH equilibrado que se aclaran y extraen sin dejar residuos jabonosos pegajosos.</li>` +
+      `<li><strong>Evita cercos por remedios domésticos:</strong> espumas comerciales, lejía, amoníaco, exceso de agua o secador doméstico empapan el relleno y fijan pigmentos.</li>` +
+      `</ul>` +
+      `<h2>Qué tener en cuenta el día de la visita y franqueza sobre manchas</h2>` +
+      `<ul>` +
+      `<li><strong>Requisitos en casa:</strong> una toma de corriente doméstica, un punto de agua, pequeño margen libre alrededor de la pieza y persona responsable al inicio y al final (duración habitual de 1–2 horas y secado natural de referencia de 8–12 horas con ventilación cruzada continua).</li>` +
+      `<li><strong>Franqueza técnica sobre manchas difíciles:</strong> nunca prometemos eliminar el 100 % de cualquier mancha; manchas muy antiguas, tintas penetradas, transferencia vaquera, derrames que calaron la espuma o cercos alterados con lejía, amoníaco, bicarbonato con vinagre o vaporeta pueden dejar marca permanente.</li>` +
+      `</ul>` +
+      `<h2>Cómo solicitar presupuesto por foto con Mimo</h2>` +
+      `<p>Envíanos foto frontal completa, fotos de cerca de manchas/roces, foto del tejido y de la etiqueta (W, S, WS o X), nº de plazas o medida del colchón, productos caseros previos y localidad. Más servicios relacionados: <a href="/limpieza-alfombras-vigo">limpieza de alfombras en Vigo</a>, <a href="/limpieza-pieles-cuero-vigo">pieles y cuero</a>, <a href="/textiles-hogar-vigo">textiles del hogar</a>, <a href="/limpieza-casas-vigo">limpieza de casas particulares</a>, <a href="/limpieza-apartamentos-turisticos-vigo">alojamientos turísticos</a> y <a href="/limpieza-profesional-vigo">limpieza profesional</a>.</p>` +
       `<h2>Preguntas frecuentes sobre limpieza de sofás, tapicerías y colchones</h2>` +
       `<dl>${faqsHtml}</dl>` +
       `</section>`;

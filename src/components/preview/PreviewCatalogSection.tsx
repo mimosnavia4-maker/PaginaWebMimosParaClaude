@@ -141,14 +141,14 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                     </div>
                   )}
                 </div>
-                <figcaption className="mt-2.5 text-xs text-slate-500 leading-relaxed">
+                <figcaption className="mt-2.5 text-xs text-slate-600 leading-relaxed">
                   Mostrador central en Navia · Revisión directa de tejidos al recibir cada encargo.
                 </figcaption>
               </figure>
 
               {/* Secuencia real cronológica en 3 pasos */}
               <div className="pt-5 border-t border-slate-200/80 space-y-4">
-                <p className="text-xs font-medium uppercase tracking-[0.06em] text-slate-500">
+                <p className="text-xs font-medium uppercase tracking-[0.06em] text-slate-600">
                   Cómo trabajamos
                 </p>
                 <ol className="space-y-3.5 text-sm leading-[1.6]">
@@ -199,7 +199,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                       <a
                         href={srv.primaryHref}
                         onClick={(e) => onNavigate(srv.primaryHref, e)}
-                        className="hover:text-[#0F76BB] transition-colors"
+                        className="hover:text-[#0C65A1] transition-colors"
                       >
                         {srv.title}
                       </a>
@@ -217,7 +217,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                     <a
                       href={srv.primaryHref}
                       onClick={(e) => onNavigate(srv.primaryHref, e)}
-                      className="inline-flex items-center gap-1 min-h-[44px] text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                      className="inline-flex items-center gap-1 min-h-[44px] text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                     >
                       <span>{srv.primaryLabel}</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -308,7 +308,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                 <a
                   href="/limpieza-sofas-vigo"
                   onClick={(e) => onNavigate('/limpieza-sofas-vigo', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                 >
                   <span>Cómo limpiamos sofás y tapicerías</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -354,7 +354,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                   <a
                     href="/limpieza-alfombras-vigo"
                     onClick={(e) => onNavigate('/limpieza-alfombras-vigo', e)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                   >
                     <span>Limpieza de alfombras</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -377,7 +377,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
             aria-label="Índice completo de especialidades"
             className="pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm"
           >
-            <span className="font-medium text-slate-500">
+            <span className="font-medium text-slate-600">
               Todas las especialidades:
             </span>
             {SERVICIOS_MIMOS.map((srv) => (
@@ -385,7 +385,7 @@ export const PreviewCatalogSection: React.FC<PreviewCatalogSectionProps> = ({
                 key={srv.url}
                 href={srv.url}
                 onClick={(e) => onNavigate(srv.url, e)}
-                className="inline-flex items-center min-h-[44px] font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                className="inline-flex items-center min-h-[44px] font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
               >
                 {srv.titulo}
               </a>

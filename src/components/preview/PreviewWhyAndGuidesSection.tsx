@@ -33,7 +33,6 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
       <GoogleReviewsCarouselSection
         id="por-que-mimos"
         variant="fullwidth"
-        editorial={true}
         headingId="reviews-heading"
         title="Opiniones reales de clientes en Vigo sobre Tintorería Mimos"
         subtitle="Reseñas verificadas en Google de quienes confían su ropa, alfombras, sofás y apartamentos a nuestro equipo en Vigo y alrededores."
@@ -65,7 +64,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
             <a
               href="/blog"
               onClick={(e) => onNavigate('/blog', e)}
-              className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0F76BB] hover:underline whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1] hover:underline whitespace-nowrap shrink-0 transition-colors"
             >
               <BookOpen className="w-4 h-4" aria-hidden="true" />
               <span>Ver las {ARTICULOS_BLOG_RESUMEN.length} guías del blog</span>
@@ -119,7 +118,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
                       <a
                         href={articulo.url}
                         onClick={(e) => onNavigate(articulo.url, e)}
-                        className="hover:text-[#0F76BB] transition-colors"
+                        className="hover:text-[#0C65A1] transition-colors"
                       >
                         {articulo.titulo}
                       </a>
@@ -135,7 +134,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
                   <a
                     href={articulo.url}
                     onClick={(e) => onNavigate(articulo.url, e)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                   >
                     <span>Leer guía completa</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -147,7 +146,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
 
           {moreGuides.length > 0 && (
             <div className="pt-5 border-t border-slate-200/80 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm">
-              <span className="font-medium text-slate-500">
+              <span className="font-medium text-slate-600">
                 Más guías útiles:
               </span>
               {moreGuides.map((g) => (
@@ -155,7 +154,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
                   key={g.slug}
                   href={g.url}
                   onClick={(e) => onNavigate(g.url, e)}
-                  className="inline-flex items-center min-h-[44px] font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                  className="inline-flex items-center min-h-[44px] font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                 >
                   {g.titulo}
                 </a>

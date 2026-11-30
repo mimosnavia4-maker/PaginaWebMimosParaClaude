@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Briefcase, Home, User } from 'lucide-react';
 
 interface PreviewHelpNavigatorSectionProps {
@@ -190,6 +190,7 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
   onNavigate,
 }) => {
   const [activeTab, setActiveTab] = useState<ProfileTabId>('particular');
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const currentTab =
     PROFILE_TABS.find((tab) => tab.id === activeTab) || PROFILE_TABS[0];
@@ -200,15 +201,21 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
     e: React.KeyboardEvent<HTMLButtonElement>,
     index: number
   ) => {
-    if (e.key === 'ArrowRight') {
+    const total = PROFILE_TABS.length;
+    let targetIdx: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      targetIdx = (index + 1) % total;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      targetIdx = (index - 1 + total) % total;
+    } else if (e.key === 'Home') {
+      targetIdx = 0;
+    } else if (e.key === 'End') {
+      targetIdx = total - 1;
+    }
+    if (targetIdx !== null) {
       e.preventDefault();
-      const next = PROFILE_TABS[(index + 1) % PROFILE_TABS.length];
-      setActiveTab(next.id);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const prev =
-        PROFILE_TABS[(index - 1 + PROFILE_TABS.length) % PROFILE_TABS.length];
-      setActiveTab(prev.id);
+      setActiveTab(PROFILE_TABS[targetIdx].id);
+      tabRefs.current[targetIdx]?.focus();
     }
   };
 
@@ -244,6 +251,9 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
                 type="button"
                 role="tab"
                 id={`help-tab-${tab.id}`}
@@ -254,8 +264,8 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full border text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002147] focus-visible:ring-offset-2 ${
                   isSelected
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB]'
-                    : 'bg-white text-[#002147] border-slate-200/90 hover:border-[#0F76BB] hover:bg-[#EDF5FD]'
+                    ? 'bg-[#0C65A1] text-white border-[#0C65A1]'
+                    : 'bg-white text-[#002147] border-slate-200/90 hover:border-[#0C65A1] hover:bg-[#EDF5FD]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden={true} />
@@ -281,7 +291,7 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
               key={card.id}
               href={card.href}
               onClick={(e) => onNavigate(card.href, e)}
-              className="group min-w-0 flex flex-col rounded-2xl bg-white border border-slate-200/80 hover:border-[#0F76BB]/60 p-3 sm:p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F76BB] focus-visible:ring-offset-2"
+              className="group min-w-0 flex flex-col rounded-2xl bg-white border border-slate-200/80 hover:border-[#0C65A1]/60 p-3 sm:p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C65A1] focus-visible:ring-offset-2"
             >
               {/* Escenario superior con ilustración Osito Mimos */}
               <div className="rounded-xl bg-[#F4F9FE] group-hover:bg-[#EDF5FD] py-3 sm:py-4 px-2 flex items-center justify-center transition-colors">
@@ -303,7 +313,7 @@ export const PreviewHelpNavigatorSection: React.FC<PreviewHelpNavigatorSectionPr
 
               {/* Cápsula de título + subtítulo centrado (siempre en Plus Jakarta Sans) */}
               <div className="mt-3 flex-1 flex flex-col">
-                <div className="rounded-full bg-[#EDF5FD] group-hover:bg-[#0F76BB] px-3 py-2 min-h-[40px] sm:min-h-[44px] flex items-center justify-center text-center transition-colors">
+                <div className="rounded-full bg-[#EDF5FD] group-hover:bg-[#0C65A1] px-3 py-2 min-h-[40px] sm:min-h-[44px] flex items-center justify-center text-center transition-colors">
                   <h3 className="text-xs sm:text-[13px] font-semibold text-[#002147] group-hover:text-white leading-tight transition-colors">
                     {card.title}
                   </h3>

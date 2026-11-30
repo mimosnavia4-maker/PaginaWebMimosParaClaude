@@ -172,7 +172,7 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                 <a
                   href="/recogida-a-domicilio"
                   onClick={(e) => onNavigate('/recogida-a-domicilio', e)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors"
                 >
                   <span>Condiciones de recogida</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -183,6 +183,7 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
             <div className="lg:col-span-6">
               <form
                 onSubmit={handlePrepare}
+                noValidate
                 className="bg-[#FAF9F6] rounded-2xl p-6 sm:p-8 border border-slate-200/80 space-y-4"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -191,18 +192,25 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                       htmlFor="home-pickup-name"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      Nombre
+                      Nombre *
                     </label>
                     <input
                       id="home-pickup-name"
+                      name="nombre"
                       type="text"
+                      required
+                      autoComplete="name"
+                      aria-required="true"
+                      aria-invalid={Boolean(errorMsg && !nombre.trim())}
+                      aria-describedby={errorMsg ? 'home-pickup-error' : undefined}
                       value={nombre}
                       onChange={(e) => {
                         setNombre(e.target.value);
                         setReadyUrl(null);
+                        if (errorMsg) setErrorMsg('');
                       }}
                       placeholder="Tu nombre"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
                     />
                   </div>
                   <div>
@@ -210,20 +218,26 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                       htmlFor="home-pickup-phone"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      Teléfono
+                      Teléfono *
                     </label>
                     <input
                       id="home-pickup-phone"
+                      name="telefono"
                       type="tel"
                       inputMode="tel"
+                      required
                       autoComplete="tel"
+                      aria-required="true"
+                      aria-invalid={Boolean(errorMsg && !telefono.trim())}
+                      aria-describedby={errorMsg ? 'home-pickup-error' : undefined}
                       value={telefono}
                       onChange={(e) => {
                         setTelefono(e.target.value);
                         setReadyUrl(null);
+                        if (errorMsg) setErrorMsg('');
                       }}
                       placeholder="Ej.: 600 000 000"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
                     />
                   </div>
                 </div>
@@ -234,18 +248,25 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                       htmlFor="home-pickup-zone"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      Dirección o código postal
+                      Dirección o código postal *
                     </label>
                     <input
                       id="home-pickup-zone"
+                      name="zona"
                       type="text"
+                      required
+                      autoComplete="street-address"
+                      aria-required="true"
+                      aria-invalid={Boolean(errorMsg && !zona.trim())}
+                      aria-describedby={errorMsg ? 'home-pickup-error' : undefined}
                       value={zona}
                       onChange={(e) => {
                         setZona(e.target.value);
                         setReadyUrl(null);
+                        if (errorMsg) setErrorMsg('');
                       }}
                       placeholder="Calle y zona / CP"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
                     />
                   </div>
                   <div>
@@ -257,12 +278,13 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                     </label>
                     <select
                       id="home-pickup-service"
+                      name="servicio"
                       value={servicio}
                       onChange={(e) => {
                         setServicio(e.target.value);
                         setReadyUrl(null);
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB]"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1]"
                     >
                       <option value="Tintorería profesional">Tintorería profesional</option>
                       <option value="Limpieza de sofás o colchones a domicilio">
@@ -285,8 +307,14 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                   <input
                     type="checkbox"
                     checked={aceptoPrivacidad}
-                    onChange={(e) => setAceptoPrivacidad(e.target.checked)}
-                    className="w-5 h-5 rounded-xs border-slate-300 text-[#0C65A1] focus:ring-[#0F76BB] shrink-0"
+                    aria-invalid={Boolean(errorMsg && !aceptoPrivacidad)}
+                    aria-describedby={errorMsg ? 'home-pickup-error' : undefined}
+                    onChange={(e) => {
+                      setAceptoPrivacidad(e.target.checked);
+                      setReadyUrl(null);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    className="w-5 h-5 rounded border-slate-300 accent-[#0C65A1] focus:ring-[#0C65A1] shrink-0"
                   />
                   <span>
                     Acepto la{' '}
@@ -302,7 +330,7 @@ export const PreviewB2BAndPickupSection: React.FC<PreviewB2BAndPickupSectionProp
                 </label>
 
                 {errorMsg && (
-                  <p className="text-xs font-semibold text-red-700" role="alert">
+                  <p id="home-pickup-error" className="text-xs font-semibold text-red-700" role="alert">
                     {errorMsg}
                   </p>
                 )}

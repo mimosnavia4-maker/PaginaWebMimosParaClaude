@@ -217,7 +217,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
     breadcrumbName: 'Textiles del hogar en Vigo',
   },
   '/limpieza-sofas-vigo': {
-    title: 'Limpieza de Sofás, Tapicerías y Colchones en Vigo | Mimos',
+    title: 'Limpieza de Sofás y Colchones a Domicilio en Vigo | Mimos',
     h1: 'Limpieza de sofás, tapicerías y colchones a domicilio en Vigo',
     description:
       'Limpieza de sofás, chaiselongue, sillones, sillas, cabeceros y colchones a domicilio en Vigo por inyección-extracción. Pide presupuesto con foto.',
@@ -225,6 +225,15 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
     robots: 'index, follow',
     ogType: 'website',
     ogImage: 'https://www.tintoreriamimos.es/images/og/og-sofas-domicilio.jpg',
+    areaServed: [
+      { '@type': 'City', name: 'Vigo' },
+      { '@type': 'City', name: 'Redondela' },
+      { '@type': 'City', name: 'Gondomar' },
+      { '@type': 'City', name: 'Ponteareas' },
+      { '@type': 'City', name: 'O Porriño' },
+      { '@type': 'City', name: 'Mos' },
+      { '@type': 'City', name: 'Nigrán' },
+    ],
     breadcrumbName: 'Limpieza de sofás y colchones en Vigo',
     breadcrumbParent: {
       name: 'Limpieza profesional',

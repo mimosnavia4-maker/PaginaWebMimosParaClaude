@@ -755,9 +755,12 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
         '@type': 'Service',
         '@id': `${meta.canonical}#servicio`,
         name: meta.h1,
+        serviceType:
+          'Limpieza e higienización de sofás, tapicerías y colchones a domicilio mediante inyección-extracción controlada y baja humedad',
         description: meta.description,
+        image: meta.ogImage || 'https://www.tintoreriamimos.es/images/og/og-sofas-domicilio.jpg',
         provider: { '@id': 'https://www.tintoreriamimos.es/#organization' },
-        areaServed: [
+        areaServed: meta.areaServed || [
           { '@type': 'City', name: 'Vigo' },
           { '@type': 'City', name: 'Redondela' },
           { '@type': 'City', name: 'Gondomar' },
@@ -766,6 +769,66 @@ export function getPageJsonLd(cleanPath: string, meta: RouteMeta): Record<string
           { '@type': 'City', name: 'Mos' },
           { '@type': 'City', name: 'Nigrán' },
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Piezas y tapicerías atendidas a domicilio en Vigo',
+          itemListElement: [
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Sofás de 2, 3 o más plazas, chaiselongue y rinconeras a domicilio',
+                description:
+                  'Limpieza in situ de asientos, respaldos, reposabrazos, cojines y uniones mediante inyección-extracción controlada.',
+              },
+            },
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Sillones, butacas y descalzadoras tapizadas',
+                description:
+                  'Limpieza integral de frente, brazos, laterales y trasera tapizada directamente en la vivienda o local.',
+              },
+            },
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Sillas tapizadas de comedor, oficina y salas',
+                description:
+                  'Higienización de solo asiento o asiento y respaldo completo para hogares, oficinas, clínicas y hostelería.',
+              },
+            },
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Cabeceros tapizados, canapés y pufs',
+                description:
+                  'Limpieza de baja humedad para atenuar roces y polvo sin dañar la pared ni el bastidor.',
+              },
+            },
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Higienización de colchones a domicilio sin saturar viscoelástica',
+                description:
+                  'Aspirado profundo en seco, pretratamiento y extracción de baja humedad frente a ácaros y cercos en una o ambas caras accesibles.',
+              },
+            },
+            {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: 'Lavado de fundas desenfundables aptas en planta de Vigo',
+                description:
+                  'Revisión previa de etiqueta (W o P) y lavado en planta propia para evitar encogimientos en fundas desmontables.',
+              },
+            },
+          ],
+        },
         url: meta.canonical,
       },
       {

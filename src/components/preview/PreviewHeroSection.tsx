@@ -366,7 +366,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
             <a
               href={CONTACT_INFO.phoneHref}
               onClick={() => trackPhoneClick('/', 'hero_top_phone')}
-              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 py-1 text-[#002147] hover:text-[#0F76BB] tabular-nums whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-md"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 py-1 text-[#002147] hover:text-[#0C65A1] tabular-nums whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] rounded-xl"
             >
               <Phone className="w-3.5 h-3.5 text-[#0C65A1] shrink-0" aria-hidden="true" />
               <span>{CONTACT_INFO.phoneDisplay}</span>
@@ -495,7 +495,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
                   )
                 }
                 aria-label="Servicio anterior"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#002147] hover:border-[#002147] cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#002147] hover:border-[#002147] cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -505,7 +505,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
                   handleSelectSlide((activeIndex + 1) % HERO_SERVICE_SLIDES.length)
                 }
                 aria-label="Siguiente servicio"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#002147] hover:border-[#002147] cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB]"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-[#002147] hover:border-[#002147] cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1]"
               >
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -533,9 +533,9 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => handleSelectSlide(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`min-h-[44px] snap-start text-left py-2.5 border-t-2 transition-colors cursor-pointer flex items-center justify-between gap-1.5 shrink-0 lg:shrink whitespace-nowrap lg:whitespace-normal focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] ${
+                  className={`min-h-[44px] snap-start text-left py-2.5 border-t-2 transition-colors cursor-pointer flex items-center justify-between gap-1.5 shrink-0 lg:shrink whitespace-nowrap lg:whitespace-normal focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] ${
                     isSelected
-                      ? 'border-[#0F76BB] text-[#002147] font-semibold'
+                      ? 'border-[#0C65A1] text-[#002147] font-semibold'
                       : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-[#002147] font-medium'
                   }`}
                 >
@@ -549,7 +549,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
 
           <div className="py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-slate-500">Tiendas propias en Vigo:</span>
+              <span className="text-slate-600">Tiendas propias en Vigo:</span>
               {TIENDAS_PROPIAS.map((tienda, idx) => {
                 const detailHref = STORE_DETAIL_HREFS[tienda.id] ?? '/puntos-mimos';
                 const shortName = STORE_SHORT_NAMES[tienda.id] ?? tienda.nombre_mostrado;
@@ -563,7 +563,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
                     <a
                       href={detailHref}
                       onClick={(e) => onNavigate(detailHref, e)}
-                      className="inline-flex items-center min-h-[44px] sm:min-h-0 font-medium text-[#002147] hover:text-[#0F76BB] hover:underline transition-colors py-1"
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 font-medium text-[#002147] hover:text-[#0C65A1] hover:underline transition-colors py-1"
                     >
                       {shortName}
                     </a>
@@ -594,7 +594,7 @@ export const PreviewHeroSection: React.FC<PreviewHeroSectionProps> = ({
                     ? 'Reanudar carrusel de servicios'
                     : 'Pausar carrusel de servicios'
                 }
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#002147] cursor-pointer whitespace-nowrap py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F76BB] rounded-md"
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#002147] cursor-pointer whitespace-nowrap py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0C65A1] rounded-xl"
               >
                 {isPaused ? (
                   <>

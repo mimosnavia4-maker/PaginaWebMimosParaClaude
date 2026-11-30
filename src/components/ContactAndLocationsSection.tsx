@@ -157,8 +157,13 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedEmail = contactEmail.trim();
     if (!contactNombre.trim() || !contactTelefono.trim() || !contactMensaje.trim()) {
       setContactError('Por favor, indica tu nombre, teléfono y el detalle de tu consulta.');
+      return;
+    }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setContactError('Por favor, revisa el formato del correo electrónico o déjalo vacío.');
       return;
     }
     if (!contactPrivacidad) {
@@ -193,10 +198,10 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
     return (
       <article
         key={punto.id}
-        className={`rounded-3xl border flex flex-col justify-between transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md bg-white ${
+        className={`rounded-2xl border flex flex-col justify-between transition-colors overflow-hidden bg-white ${
           punto.tipo === 'tienda'
-            ? 'border-[#0F76BB]/30'
-            : 'border-slate-200'
+            ? 'border-[#0C65A1]/35'
+            : 'border-slate-200/80'
         }`}
       >
         <div>
@@ -214,55 +219,44 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#002147]/35 via-transparent to-transparent" />
 
-              {/* Badge superior flotante limpio */}
+              {/* Etiqueta superior flotante */}
               <div className="absolute top-3.5 left-3.5 z-10">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold font-mono uppercase tracking-wider bg-white/95 text-[#002147] border border-slate-200 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/95 text-[#002147] border border-slate-200/90">
                   {punto.tipo === 'tienda' ? (
-                    <Store className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
+                    <Store className="w-3.5 h-3.5 text-[#0C65A1]" aria-hidden="true" />
                   ) : (
-                    <Handshake className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
+                    <Handshake className="w-3.5 h-3.5 text-[#0C65A1]" aria-hidden="true" />
                   )}
                   <span>
-                    {punto.tipo === 'tienda' ? 'Tienda Propia Mimos' : 'Punto Colaborador'} · {punto.localidad.toUpperCase()}
+                    {punto.tipo === 'tienda' ? 'Tienda propia Mimos' : 'Punto colaborador'} · {punto.localidad}
                   </span>
                 </span>
               </div>
             </div>
           ) : (
             /* Cabecera para puntos sin foto */
-            <div className="p-6 pb-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span
-                  className={`inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg ${
-                    punto.tipo === 'tienda'
-                      ? 'bg-[#0F76BB] text-white'
-                      : 'bg-[#EDF5FD] text-[#002147] border border-[#0F76BB]/25'
-                  }`}
-                >
-                  {punto.tipo === 'tienda' ? (
-                    <>
-                      <Store className="w-4 h-4" aria-hidden="true" />
-                      <span>Tienda Propia Mimos · {punto.localidad.toUpperCase()}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Handshake className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
-                      <span>Punto Colaborador · {punto.localidad.toUpperCase()}</span>
-                    </>
-                  )}
+            <div className="px-6 pt-6 pb-0">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C65A1]">
+                {punto.tipo === 'tienda' ? (
+                  <Store className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Handshake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {punto.tipo === 'tienda' ? 'Tienda propia Mimos' : 'Punto colaborador'} · {punto.localidad}
                 </span>
-              </div>
+              </p>
             </div>
           )}
 
           {/* Cuerpo de la tarjeta con todos los datos completos */}
           <div className="p-6 space-y-4">
             <div>
-              <h4 className="text-2xl font-black text-[#002147] tracking-tight">
+              <h4 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] tracking-[-0.015em]">
                 {punto.nombre_mostrado}
               </h4>
               {punto.tipo === 'punto' && (
-                <p className="text-xs font-bold text-[#0C65A1] mt-1">
+                <p className="text-xs font-semibold text-[#0C65A1] mt-1">
                   Comercio colaborador: {punto.nombre_comercio}
                 </p>
               )}
@@ -302,7 +296,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                           store_id: punto.id,
                         })
                       }
-                      className="font-extrabold text-[#0C65A1] hover:underline tabular-nums text-base"
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold text-[#0C65A1] hover:underline tabular-nums text-base"
                     >
                       {punto.telefonos_mostrados}
                     </a>
@@ -344,9 +338,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
             {/* Caja de Servicios Confirmados en este establecimiento */}
             {punto.servicios_confirmados.length > 0 && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F9FE] border border-slate-200">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#002147] mb-3">
-                  Servicios confirmados en este establecimiento:
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F9FE] border border-slate-200/80">
+                <p className="text-xs font-semibold text-[#002147] mb-3">
+                  Servicios confirmados en este establecimiento
                 </p>
                 <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                   {derivarEtiquetasServicios(punto.servicios_confirmados).map((srv) => (
@@ -362,11 +356,11 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
                 {/* Sub-bloque Taller de costura y arreglos */}
                 {tieneCostura && (
-                  <div className="mt-3.5 pt-3.5 border-t border-slate-200">
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="mt-3.5 pt-3.5 border-t border-slate-200/80">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <Scissors className="w-4 h-4 text-[#147A3E]" aria-hidden="true" />
-                        <span className="text-xs font-bold text-[#147A3E]">
+                        <Scissors className="w-4 h-4 text-[#13733B]" aria-hidden="true" />
+                        <span className="text-xs font-semibold text-[#13733B]">
                           {punto.id === 'gregorio-espino' || punto.id === 'rua-venezuela'
                             ? 'Taller propio de costura y arreglos'
                             : punto.id === 'as-teixugueiras'
@@ -377,18 +371,18 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       <a
                         href="/arreglos-de-ropa-vigo"
                         onClick={(e) => onNavigate('/arreglos-de-ropa-vigo', e)}
-                        className="text-xs font-bold text-[#0C65A1] hover:underline"
+                        className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#0C65A1] hover:underline"
                       >
                         Ver arreglos →
                       </a>
                     </div>
                     {punto.id === 'as-teixugueiras' && (
-                      <p className="text-[11px] text-slate-600 pl-4 mb-1.5 leading-snug">
-                        Recepción directa en tienda central para su confección y ajuste con nuestro taller propio de costura.
+                      <p className="text-xs text-slate-600 pl-4 mb-1.5 leading-snug">
+                        Recepción directa en tienda central para su confección y ajuste en nuestros talleres propios de Gregorio Espino y Venezuela.
                       </p>
                     )}
                     {punto.tipo === 'punto' && (
-                      <p className="text-[11px] text-slate-600 pl-4 mb-1.5 leading-snug">
+                      <p className="text-xs text-slate-600 pl-4 mb-1.5 leading-snug">
                         Servicio de costura y composturas realizado de forma independiente por el propio taller de {punto.nombre_comercio}.
                       </p>
                     )}
@@ -396,7 +390,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       <ul className="space-y-1 text-xs text-slate-600 pl-4">
                         {punto.arreglos_confirmados.slice(0, 3).map((arr) => (
                           <li key={arr} className="flex items-start gap-1.5">
-                            <span className="text-[#0C65A1] font-bold">·</span>
+                            <span className="text-[#0C65A1] font-semibold">·</span>
                             <span>{arr}</span>
                           </li>
                         ))}
@@ -418,7 +412,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 <a
                   href={FICHA_RUTA_CARD[punto.id].href}
                   onClick={(e) => onNavigate(FICHA_RUTA_CARD[punto.id].href, e)}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shadow-xs"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white text-xs font-semibold px-4 py-2.5 rounded-full transition-colors"
                 >
                   <FileText className="w-4 h-4" aria-hidden="true" />
                   <span>{FICHA_RUTA_CARD[punto.id].label}</span>
@@ -429,15 +423,15 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 href={mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white/95 border border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] text-xs font-bold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#002147] text-[#002147] text-xs font-medium transition-colors"
               >
                 <span>Cómo llegar</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            {/* Fila 2: Ver en mapa | WhatsApp | Ver ficha de {localidad} */}
-            <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold pt-1">
+            {/* Fila 2: WhatsApp | Ver en mapa | Ver ficha de {localidad} */}
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold pt-1">
               <a
                 href={buildMimoWhatsAppUrl(
                   `Hola, Mimo. Quiero consultar para ${
@@ -453,7 +447,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     store_id: punto.id,
                   })
                 }
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-[#1FA855] hover:bg-[#25B860] text-[#002147] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
@@ -492,6 +486,8 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
     <>
       {pageMode === 'contacto' && (
         <PageHeroLight
+          editorial={true}
+          compactMobile={true}
           breadcrumbs={[
             { label: 'Inicio', href: '/' },
             { label: 'Contacto' },
@@ -512,6 +508,8 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
       {pageMode === 'puntos' && (
         <PageHeroLight
+          editorial={true}
+          compactMobile={true}
           breadcrumbs={[
             { label: 'Inicio', href: '/' },
             { label: 'Tiendas y Puntos Mimos' },
@@ -533,33 +531,33 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
       <section
         id="puntos"
         aria-labelledby="puntos-heading"
-        className="py-12 lg:py-20 bg-[#F7F6F2] border-b border-slate-200"
+        className="py-12 lg:py-20 bg-[#FAF9F6] border-b border-slate-200/70"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {!pageMode && (
             <div className="max-w-3xl mb-10">
-              <p className="text-sm font-bold text-[#0C65A1] mb-2">
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] mb-2">
                 {TIENDAS_PROPIAS.length} tiendas propias en Vigo y {PUNTOS_COLABORADORES.length} puntos de recogida colaboradores
               </p>
               <h2
                 id="puntos-heading"
-                className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#002147] tracking-tight mb-4"
+                className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] mb-4"
               >
                 Red de tiendas propias de Tintorería Mimos y puntos colaboradores en la comarca
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                Diferenciamos con total transparencia nuestras <strong>{TIENDAS_PROPIAS.length} tiendas propias en Vigo</strong> de los <strong>{PUNTOS_COLABORADORES.length} establecimientos colaboradores</strong> en {ZONAS_SERVICIO.join(', ')} donde puedes depositar y recoger tus encargos.
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+                Diferenciamos con total transparencia nuestras <strong className="font-semibold text-[#002147]">{TIENDAS_PROPIAS.length} tiendas propias en Vigo</strong> de los <strong className="font-semibold text-[#002147]">{PUNTOS_COLABORADORES.length} establecimientos colaboradores</strong> en {ZONAS_SERVICIO.join(', ')} donde puedes depositar y recoger tus encargos.
               </p>
             </div>
           )}
 
           {/* Tarjetas de Acceso Directo a las Páginas por Localidad (/zonas/...) */}
-          <div className="mb-10 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200">
+          <div className="mb-10 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <h2 id={pageMode ? 'puntos-heading' : undefined} className="text-sm sm:text-base font-extrabold text-[#002147]">
+              <h2 id={pageMode ? 'puntos-heading' : undefined} className="font-editorial-display text-base sm:text-lg font-medium text-[#002147]">
                 Selecciona tu municipio para ver su página local e instrucciones paso a paso:
               </h2>
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-600">
                 {ZONAS_RESUMEN.map((z) => z.localidad).join(' · ')}
               </span>
             </div>
@@ -569,11 +567,11 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   key={zona.slug}
                   href={zona.url}
                   onClick={(e) => onNavigate(zona.url, e)}
-                  className="p-4 rounded-xl border border-slate-200 hover:border-[#0F76BB] bg-[#F4F9FE] transition-colors flex flex-col justify-between group"
+                  className="p-4 rounded-xl border border-slate-200/80 hover:border-[#0C65A1] bg-[#F4F9FE] transition-colors flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-base font-extrabold text-[#002147] group-hover:text-[#0F76BB]">
+                      <span className="text-base font-semibold text-[#002147] group-hover:text-[#0C65A1]">
                         {zona.localidad}
                       </span>
                       <ArrowUpRight className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
@@ -582,7 +580,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       {zona.comarca} · CP {zona.codigosPostales}
                     </p>
                   </div>
-                  <span className="mt-3 text-xs font-bold text-[#0C65A1] group-hover:underline">
+                  <span className="mt-3 text-xs font-semibold text-[#0C65A1] group-hover:underline">
                     {zona.modoCobertura === 'solo-domicilio'
                       ? `Cobertura a domicilio en ${zona.localidad} →`
                       : `Ver puntos en ${zona.localidad} →`}
@@ -597,10 +595,10 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-[#EDF5FD] text-[#0C65A1]">
+                  <span className="p-1.5 rounded-xl bg-[#EDF5FD] text-[#0C65A1]">
                     <MapPin className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147]">
+                  <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147]">
                     Mapa interactivo de tiendas propias y puntos colaboradores
                   </h3>
                 </div>
@@ -610,11 +608,11 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
               </div>
             </div>
             {!mapShouldLoad ? (
-              <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
+              <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200/80 bg-white flex flex-col items-center justify-center p-6 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-[#EDF5FD] flex items-center justify-center mb-4">
                   <MapPin className="w-7 h-7 text-[#0C65A1]" />
                 </div>
-                <h4 className="font-extrabold text-[#002147] text-lg sm:text-xl mb-2">
+                <h4 className="font-editorial-display font-medium text-[#002147] text-lg sm:text-xl mb-2">
                   Mapa interactivo de tiendas y puntos Mimos
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-md mb-5 leading-relaxed">
@@ -626,7 +624,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     setManualOuterMapLoad(true);
                     setMapShouldLoad(true);
                   }}
-                  className="inline-flex items-center gap-2 min-h-[48px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-sm px-6 py-3 rounded-xl transition-colors cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-2 min-h-[48px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors cursor-pointer"
                 >
                   <MapIcon className="w-4 h-4" />
                   <span>Cargar mapa interactivo</span>
@@ -635,9 +633,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
             ) : (
               <ErrorBoundary
                 fallback={
-                  <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center">
+                  <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200/80 bg-white flex flex-col items-center justify-center p-6 text-center">
                     <MapPin className="w-7 h-7 text-[#0C65A1] mb-2.5" aria-hidden="true" />
-                    <p className="font-extrabold text-[#002147] text-base mb-1">
+                    <p className="font-semibold text-[#002147] text-base mb-1">
                       Mapa interactivo no disponible temporalmente
                     </p>
                     <p className="text-xs text-slate-600 max-w-sm mb-4">
@@ -646,7 +644,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     <button
                       type="button"
                       onClick={() => window.location.reload()}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-xs px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-xs px-5 py-2.5 rounded-full transition-colors cursor-pointer"
                     >
                       <MapIcon className="w-4 h-4" aria-hidden="true" />
                       <span>Recargar mapa</span>
@@ -656,14 +654,14 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
               >
                 <React.Suspense
                   fallback={
-                    <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center animate-pulse">
+                    <div className="w-full h-[430px] sm:h-[490px] lg:h-[530px] rounded-2xl border border-slate-200/80 bg-white flex flex-col items-center justify-center p-6 text-center animate-pulse">
                       <div className="w-12 h-12 rounded-full bg-[#EDF5FD] flex items-center justify-center mb-3">
                         <MapPin className="w-6 h-6 text-[#0C65A1] animate-bounce" />
                       </div>
-                      <p className="font-extrabold text-[#002147] text-base">
+                      <p className="font-semibold text-[#002147] text-base">
                         Cargando mapa y ubicaciones de Mimos...
                       </p>
-                      <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                      <p className="text-xs text-slate-600 mt-1 max-w-sm">
                         Preparando tiendas propias y puntos colaboradores en Vigo y comarca.
                       </p>
                     </div>
@@ -682,7 +680,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
           {/* Buscador por localidad o código postal + Filtros */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white border border-slate-200 rounded-xl w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white border border-slate-200/80 rounded-2xl w-fit">
               {['Todos', ...ZONAS_SERVICIO].map((zona) => {
                 const active = selectedZone === zona;
                 return (
@@ -691,9 +689,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     type="button"
                     onClick={() => setSelectedZone(zona)}
                     aria-pressed={active}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#0F76BB] text-white'
+                        ? 'bg-[#0C65A1] text-white'
                         : 'text-[#002147] hover:bg-[#EDF5FD]'
                     }`}
                   >
@@ -708,7 +706,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 value={selectedServicio}
                 onChange={(e) => setSelectedServicio(e.target.value)}
                 aria-label="Filtrar por servicio"
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm font-bold text-[#002147] focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm font-semibold text-[#002147] focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               >
                 <option value="todos">Todos los servicios ({REGISTROS_PUNTOS.length})</option>
                 <option value="costura_arreglos">
@@ -728,7 +726,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   setSelectedTipo(e.target.value as 'todos' | 'tienda' | 'punto')
                 }
                 aria-label="Filtrar por tipo de establecimiento"
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm font-bold text-[#002147] focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm font-semibold text-[#002147] focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               >
                 <option value="todos">Todos ({REGISTROS_PUNTOS.length})</option>
                 <option value="tienda">Solo tiendas propias ({TIENDAS_PROPIAS.length})</option>
@@ -742,7 +740,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   Buscar por calle, localidad o código postal
                 </label>
                 <Search
-                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -751,7 +749,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   value={searchLocation}
                   onChange={(e) => setSearchLocation(e.target.value)}
                   placeholder="Calle, localidad o CP (ej. 36860)..."
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl border border-slate-300 bg-white text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                 />
               </div>
             </div>
@@ -762,7 +760,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
             <div className="mb-12">
               <div className="flex items-center gap-2.5 mb-4">
                 <Store className="w-5 h-5 text-[#0C65A1]" aria-hidden="true" />
-                <h3 className="text-xl font-extrabold text-[#002147]">
+                <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147]">
                   Tiendas propias de Tintorería Mimos en Vigo ({tiendasFiltradas.length})
                 </h3>
               </div>
@@ -777,7 +775,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
             <div className="mb-14">
               <div className="flex items-center gap-2.5 mb-2">
                 <Handshake className="w-5 h-5 text-[#0C65A1]" aria-hidden="true" />
-                <h3 className="text-xl font-extrabold text-[#002147]">
+                <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147]">
                   Puntos de recogida en establecimientos colaboradores ({colaboradoresFiltrados.length})
                 </h3>
               </div>
@@ -790,13 +788,39 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
             </div>
           )}
 
+          {filteredPoints.length === 0 && (
+            <div
+              role="status"
+              className="mb-14 rounded-2xl border border-slate-200/80 bg-white p-8 text-center space-y-3"
+            >
+              <p className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
+                No encontramos tiendas ni puntos colaboradores con esos filtros
+              </p>
+              <p className="text-sm text-slate-600 max-w-md mx-auto">
+                Prueba con otro código postal, localidad o restablece los filtros para ver las 3 tiendas propias en Vigo y los 5 puntos colaboradores.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedZone('Todos');
+                  setSelectedServicio('todos');
+                  setSelectedTipo('todos');
+                  setSearchLocation('');
+                }}
+                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                Restablecer filtros
+              </button>
+            </div>
+          )}
+
           {/* Bloque para captar nuevos comercios colaboradores */}
-          <div className="mb-16 rounded-2xl border border-[#0F76BB]/30 bg-[#EDF5FD] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="mb-16 rounded-2xl border border-slate-200/80 bg-[#F4F9FE] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#0C65A1] font-bold mb-1">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#0C65A1] font-medium mb-1">
                 Red de comercios colaboradores Mimos
               </p>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147] mb-2">
+              <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] mb-2">
                 ¿Tienes un comercio y quieres ser punto Mimos?
               </h3>
               <p className="text-sm text-slate-700 leading-relaxed">
@@ -807,7 +831,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
               <a
                 href="/se-punto-colaborador"
                 onClick={(e) => onNavigate('/se-punto-colaborador', e)}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-white/95 border border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] font-bold text-sm px-5 sm:px-6 py-3 rounded-xl transition-colors text-center sm:whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-white border border-slate-300 hover:border-[#002147] text-[#002147] font-medium text-sm px-5 sm:px-6 py-3 rounded-full transition-colors text-center sm:whitespace-nowrap"
               >
                 <span>Ver condiciones y ventajas →</span>
               </a>
@@ -820,7 +844,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 onClick={() =>
                   trackWhatsAppClick(currentSectionPath, 'partner_acquisition_cta')
                 }
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm px-5 py-3 rounded-xl transition-colors text-center sm:whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm px-5 py-3 rounded-full transition-colors text-center sm:whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp directo</span>
@@ -829,17 +853,23 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
           </div>
 
         {/* Preguntas frecuentes generales SIN PRECIOS (Sección 4 y 7.9) */}
-        <div className="mb-16 pt-12 border-t border-slate-200">
-          <h3 className="text-2xl font-extrabold text-[#002147] mb-6">
-            Preguntas frecuentes sobre nuestros servicios, precios y puntos
-          </h3>
+        <div className="mb-16 pt-12 border-t border-slate-200/80">
+          {pageMode ? (
+            <h2 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] mb-6">
+              Preguntas frecuentes sobre nuestros servicios, precios y puntos
+            </h2>
+          ) : (
+            <h3 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] mb-6">
+              Preguntas frecuentes sobre nuestros servicios, precios y puntos
+            </h3>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {FAQ_PORTADA_SIN_PRECIOS.map((faq) => (
               <details
                 key={faq.pregunta}
-                className="group rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="group rounded-2xl border border-slate-200/80 bg-white p-5"
               >
-                <summary className="font-bold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base min-h-[44px]">
+                <summary className="font-semibold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base min-h-[44px]">
                   <span>{faq.pregunta}</span>
                   <span
                     className="text-[#0C65A1] font-mono text-lg group-open:rotate-45 transition-transform shrink-0"
@@ -859,30 +889,30 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
         {/* Contacto Directo y Sede Central Navia (Sección 2, 6.14 y 7.9) */}
         <div
           id="contacto"
-          className="pt-12 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
+          className="pt-12 border-t border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
         >
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <p className="text-sm font-bold text-[#0C65A1] mb-1">
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] mb-1">
                 Contacto directo · {CONTACT_INFO.legalName}
               </p>
               {pageMode === 'contacto' ? (
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147]">
+                <h2 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]">
                   Estamos a tu disposición en Navia (Vigo)
                 </h2>
               ) : (
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#002147]">
+                <h3 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]">
                   Estamos a tu disposición en Navia (Vigo)
                 </h3>
               )}
             </div>
 
             <dl className="space-y-4 text-sm text-slate-700">
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-                <dt className="text-xs font-mono uppercase text-slate-500 mb-1">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
+                <dt className="text-xs font-medium text-slate-600 mb-1">
                   Sede Central Mimos Navia
                 </dt>
-                <dd className="font-bold text-[#002147] text-base">
+                <dd className="font-semibold text-[#002147] text-base">
                   {CONTACT_INFO.streetAddress} · {CONTACT_INFO.postalCode} {CONTACT_INFO.locality} (
                   {CONTACT_INFO.region})
                 </dd>
@@ -895,13 +925,13 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 <a
                   href={CONTACT_INFO.phoneHref}
                   onClick={() => trackPhoneClick(currentSectionPath, 'contact_central_phone')}
-                  className="p-4 rounded-xl bg-white/95 border border-[#002147] hover:bg-[#002147] text-[#002147] hover:text-white transition-colors block min-h-[48px] group"
+                  className="p-4 rounded-2xl bg-white border border-slate-300 hover:border-[#002147] text-[#002147] transition-colors block min-h-[48px]"
                 >
-                  <span className="text-xs text-slate-500 group-hover:text-blue-100 block mb-1">
+                  <span className="text-xs text-slate-600 block mb-1">
                     Teléfono fijo central
                   </span>
-                  <span className="font-extrabold text-base tabular-nums flex items-center gap-1.5">
-                    <Phone className="w-4 h-4 text-[#0C65A1] group-hover:text-white shrink-0" aria-hidden="true" />
+                  <span className="font-semibold text-base tabular-nums flex items-center gap-1.5">
+                    <Phone className="w-4 h-4 text-[#0C65A1] shrink-0" aria-hidden="true" />
                     {CONTACT_INFO.phoneDisplay}
                   </span>
                 </a>
@@ -911,25 +941,25 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick(currentSectionPath, 'contact_central_whatsapp')}
-                  className="p-4 rounded-xl bg-[#1FA855] hover:bg-[#25B860] text-[#002147] transition-colors block min-h-[48px]"
+                  className="p-4 rounded-2xl bg-[#13733B] hover:bg-[#0F5C2F] text-white transition-colors block min-h-[48px]"
                 >
                   <span className="text-xs text-white/90 block mb-1">
                     WhatsApp y Asistente Mimo
                   </span>
-                  <span className="font-extrabold text-white text-base tabular-nums flex items-center gap-1.5">
+                  <span className="font-semibold text-white text-base tabular-nums flex items-center gap-1.5">
                     <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {CONTACT_INFO.whatsappNumber}
                   </span>
                 </a>
               </div>
 
-              <div className="p-4 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-xs">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2">
                 <div>
-                  <dt className="text-xs text-slate-500">
+                  <dt className="text-xs text-slate-600">
                     Correo electrónico oficial
                   </dt>
-                  <dd className="font-bold text-[#002147]">
-                    <a href={CONTACT_INFO.emailHref} className="hover:underline">
+                  <dd className="font-semibold text-[#002147]">
+                    <a href={CONTACT_INFO.emailHref} className="inline-flex items-center min-h-[44px] sm:min-h-0 hover:underline hover:text-[#0C65A1]">
                       {CONTACT_INFO.email}
                     </a>
                   </dd>
@@ -938,12 +968,12 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
               </div>
 
               {/* Redes Sociales Oficiales */}
-              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 shadow-xs">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
                 <div>
-                  <dt className="text-xs text-slate-500 block mb-0.5">
+                  <dt className="text-xs text-slate-600 block mb-0.5">
                     Redes sociales oficiales
                   </dt>
-                  <dd className="font-bold text-[#002147] text-sm">
+                  <dd className="font-semibold text-[#002147] text-sm">
                     Síguenos en nuestros perfiles
                   </dd>
                 </div>
@@ -953,9 +983,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram oficial de Tintorería Mimos Navia"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-90 shadow-xs transition-opacity"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold bg-[#F4F9FE] border border-slate-200/90 hover:border-[#0C65A1] text-[#002147] transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 fill-[#C13584] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                     </svg>
                     <span>Instagram</span>
@@ -965,9 +995,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook oficial de Tintorería Mimos"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#1877F2] hover:bg-[#166fe5] shadow-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold bg-[#F4F9FE] border border-slate-200/90 hover:border-[#0C65A1] text-[#002147] transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 fill-[#1877F2] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                     </svg>
                     <span>Facebook</span>
@@ -977,9 +1007,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube oficial de Tintorería Mimos (@tintoreriamimosnavias.l.1658)"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#FF0000] hover:bg-[#e00000] shadow-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold bg-[#F4F9FE] border border-slate-200/90 hover:border-[#0C65A1] text-[#002147] transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 fill-[#DC2626] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                     <span>YouTube</span>
@@ -989,9 +1019,9 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn oficial de Tintorería Mimos Navia, S.L."
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0A66C2] hover:bg-[#095196] shadow-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold bg-[#F4F9FE] border border-slate-200/90 hover:border-[#0C65A1] text-[#002147] transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 fill-[#0A66C2] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                     </svg>
                     <span>LinkedIn</span>
@@ -1003,8 +1033,8 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
 
           {/* Formulario de Contacto General */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-              <h3 className="text-xl font-extrabold text-[#002147] mb-2">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
+              <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] mb-2">
                 Envíanos tu consulta por WhatsApp o correo electrónico
               </h3>
               <p className="text-sm text-slate-600 mb-6">
@@ -1016,12 +1046,13 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   <div>
                     <label
                       htmlFor="contact-nombre"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Nombre o empresa *
                     </label>
                     <input
                       id="contact-nombre"
+                      name="nombre"
                       type="text"
                       required
                       autoComplete="name"
@@ -1032,20 +1063,22 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       onChange={(e) => {
                         setContactNombre(e.target.value);
                         setContactReady(false);
+                        if (contactError) setContactError('');
                       }}
                       placeholder="Tu nombre"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F4F9FE]/60 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-telefono"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Teléfono *
                     </label>
                     <input
                       id="contact-telefono"
+                      name="telefono"
                       type="tel"
                       inputMode="tel"
                       required
@@ -1057,9 +1090,10 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       onChange={(e) => {
                         setContactTelefono(e.target.value);
                         setContactReady(false);
+                        if (contactError) setContactError('');
                       }}
                       placeholder="Ej.: 600 000 000"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F4F9FE]/60 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                 </div>
@@ -1068,38 +1102,47 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Correo electrónico (opcional)
                     </label>
                     <input
                       id="contact-email"
+                      name="email"
                       type="email"
                       autoComplete="email"
+                      aria-invalid={Boolean(
+                        contactError &&
+                          contactEmail.trim() &&
+                          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())
+                      )}
+                      aria-describedby={contactError ? 'contact-form-error' : undefined}
                       value={contactEmail}
                       onChange={(e) => {
                         setContactEmail(e.target.value);
                         setContactReady(false);
+                        if (contactError) setContactError('');
                       }}
                       placeholder="tu@email.com"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F4F9FE]/60 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-asunto"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Motivo de la consulta
                     </label>
                     <select
                       id="contact-asunto"
+                      name="asunto"
                       value={contactAsunto}
                       onChange={(e) => {
                         setContactAsunto(e.target.value);
                         setContactReady(false);
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F4F9FE]/60 text-base lg:text-sm text-slate-900 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     >
                       <option value="Consulta de precio o prenda">Consulta de precio o prenda</option>
                       <option value="Consulta de Costura y Arreglos de Ropa">
@@ -1122,12 +1165,13 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 <div>
                   <label
                     htmlFor="contact-mensaje"
-                    className="block text-sm font-bold text-[#002147] mb-1.5"
+                    className="block text-sm font-medium text-[#002147] mb-1.5"
                   >
                     Tu consulta *
                   </label>
                   <textarea
                     id="contact-mensaje"
+                    name="mensaje"
                     rows={3}
                     required
                     aria-required="true"
@@ -1137,28 +1181,32 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                     onChange={(e) => {
                       setContactMensaje(e.target.value);
                       setContactReady(false);
+                      if (contactError) setContactError('');
                     }}
                     placeholder="Indícanos qué prenda o servicio necesitas consultar..."
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F4F9FE]/60 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer py-1">
+                <label className="flex items-start gap-2.5 min-h-[44px] py-1.5 text-xs text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={contactPrivacidad}
+                    aria-invalid={Boolean(contactError && !contactPrivacidad)}
+                    aria-describedby={contactError ? 'contact-form-error' : undefined}
                     onChange={(e) => {
                       setContactPrivacidad(e.target.checked);
+                      setContactReady(false);
                       setContactError('');
                     }}
-                    className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0F76BB]"
+                    className="mt-0.5 w-5 h-5 rounded border-slate-300 accent-[#0C65A1] focus:ring-[#0C65A1] shrink-0"
                   />
                   <span>
                     He leído y acepto la{' '}
                     <a
                       href="/privacidad"
                       onClick={(e) => onNavigate('/privacidad', e)}
-                      className="underline font-bold text-[#0C65A1]"
+                      className="underline font-semibold text-[#002147] hover:text-[#0C65A1]"
                     >
                       política de privacidad
                     </a>
@@ -1167,7 +1215,7 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 </label>
 
                 {contactError && (
-                  <p id="contact-form-error" role="alert" className="text-xs font-bold text-red-600">
+                  <p id="contact-form-error" role="alert" className="text-xs font-semibold text-red-700">
                     {contactError}
                   </p>
                 )}
@@ -1175,12 +1223,12 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                 {!contactReady ? (
                   <button
                     type="submit"
-                    className="w-full min-h-[48px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-sm py-3.5 px-6 rounded-xl transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3.5 px-6 rounded-full transition-colors cursor-pointer"
                   >
                     Preparar consulta
                   </button>
                 ) : (
-                  <div className="p-4 rounded-xl bg-[#EDF5FD] border border-[#0F76BB]/25 flex flex-col sm:flex-row gap-3">
+                  <div className="p-4 rounded-2xl bg-[#F4F9FE] border border-slate-200/80 flex flex-col sm:flex-row gap-3">
                     <a
                       href={contactWhatsAppHref}
                       target="_blank"
@@ -1188,14 +1236,14 @@ export const ContactAndLocationsSection: React.FC<ContactAndLocationsSectionProp
                       onClick={() =>
                         trackWhatsAppClick(currentSectionPath, 'contact_form')
                       }
-                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm py-3 px-4 rounded-xl transition-colors"
+                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-4 rounded-full transition-colors"
                     >
                       <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Enviar por WhatsApp a Mimo</span>
                     </a>
                     <a
                       href={contactMailtoHref}
-                      className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white/95 border border-[#002147] hover:bg-[#002147] text-[#002147] hover:text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors"
+                      className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-[#002147] text-[#002147] font-medium text-sm py-3 px-4 rounded-full transition-colors"
                     >
                       <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Enviar por Email</span>

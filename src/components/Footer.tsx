@@ -14,18 +14,12 @@ interface FooterProps {
   currentPath?: string;
   onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
   onOpenCookieSettings: () => void;
-  mimoOpen?: boolean;
-  onToggleMimo?: () => void;
-  mimoTriggerRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   currentPath,
   onNavigate,
   onOpenCookieSettings,
-  mimoOpen = false,
-  onToggleMimo,
-  mimoTriggerRef,
 }) => {
   const activePath = currentPath || (typeof window !== 'undefined' ? window.location.pathname : '/');
 
@@ -41,7 +35,7 @@ export const Footer: React.FC<FooterProps> = ({
   const headingAccent = 'text-[#0C65A1]';
   const headingNeutral = 'text-[#002147]';
   const linkPrimary =
-    'inline-flex items-center min-h-[44px] md:min-h-0 text-[#002147] font-semibold hover:text-[#0F76BB] hover:underline transition-colors';
+    'inline-flex items-center min-h-[44px] md:min-h-0 text-[#002147] font-semibold hover:text-[#0C65A1] hover:underline transition-colors';
   const linkSecondary =
     'inline-flex items-center min-h-[44px] md:min-h-0 text-slate-600 hover:text-[#002147] transition-colors';
   const dividerBorder = 'border-slate-200/80';
@@ -76,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({
               </p>
 
               <div className="space-y-3 pt-1">
-                <p className={`text-[11px] font-semibold uppercase tracking-wider ${headingAccent}`}>
+                <p className={`text-xs font-semibold uppercase tracking-wider ${headingAccent}`}>
                   Nuestras {TIENDAS_PROPIAS.length} tiendas propias en Vigo
                 </p>
                 <ul className="space-y-2.5 text-xs">
@@ -87,17 +81,17 @@ export const Footer: React.FC<FooterProps> = ({
                         <a
                           href={href}
                           onClick={(e) => onNavigate(href, e)}
-                          className={`${linkPrimary} block`}
+                          className={`${linkPrimary} w-full`}
                         >
                           {t.direccion} ({t.codigo_postal})
                         </a>
-                        <span className="block text-slate-600">
-                          {t.horario.resumen}{' '}
-                          <span aria-hidden="true">·</span>{' '}
+                        <span className="flex flex-wrap items-center gap-x-1.5 text-slate-600">
+                          <span>{t.horario.resumen}</span>
+                          <span aria-hidden="true">·</span>
                           <a
                             href={formatPhoneHref(t.telefono)}
                             onClick={() => trackPhoneClick(activePath, 'footer')}
-                            className="font-semibold tabular-nums whitespace-nowrap text-[#0C65A1] hover:text-[#002147]"
+                            className="inline-flex items-center min-h-[44px] md:min-h-0 font-semibold tabular-nums whitespace-nowrap text-[#0C65A1] hover:text-[#002147]"
                           >
                             {t.telefonos_mostrados}
                           </a>
@@ -193,7 +187,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/limpieza-profesional-vigo"
                       onClick={(e) => onNavigate('/limpieza-profesional-vigo', e)}
-                      className={`font-semibold hover:underline ${headingAccent}`}
+                      className={`inline-flex items-center min-h-[44px] md:min-h-0 font-semibold hover:underline ${headingAccent}`}
                     >
                       Limpieza profesional en Vigo →
                     </a>
@@ -202,7 +196,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/limpieza-casas-vigo"
                       onClick={(e) => onNavigate('/limpieza-casas-vigo', e)}
-                      className={`font-semibold hover:underline ${headingAccent}`}
+                      className={`inline-flex items-center min-h-[44px] md:min-h-0 font-semibold hover:underline ${headingAccent}`}
                     >
                       Limpieza de casas en Vigo →
                     </a>
@@ -222,7 +216,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/puntos-mimos"
                       onClick={(e) => onNavigate('/puntos-mimos', e)}
-                      className={`font-semibold hover:underline ${headingAccent}`}
+                      className={`inline-flex items-center min-h-[44px] md:min-h-0 font-semibold hover:underline ${headingAccent}`}
                     >
                       Buscador de Tiendas y Puntos Mimos
                     </a>
@@ -249,7 +243,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <a
                     href="/blog"
                     onClick={(e) => onNavigate('/blog', e)}
-                    className={`inline-flex items-center min-h-[44px] md:min-h-0 text-[11px] font-semibold hover:underline whitespace-nowrap shrink-0 ${headingAccent}`}
+                    className={`inline-flex items-center min-h-[44px] md:min-h-0 text-xs font-semibold hover:underline whitespace-nowrap shrink-0 ${headingAccent}`}
                   >
                     Ver todas ({ARTICULOS_BLOG_RESUMEN.length}) →
                   </a>
@@ -260,7 +254,7 @@ export const Footer: React.FC<FooterProps> = ({
                       <a
                         href={art.url}
                         onClick={(e) => onNavigate(art.url, e)}
-                        className="transition-colors block text-slate-700 hover:text-[#0F76BB]"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 transition-colors text-slate-700 hover:text-[#0C65A1]"
                       >
                         {art.titulo}
                       </a>
@@ -281,7 +275,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href={CONTACT_INFO.phoneHref}
                       onClick={() => trackPhoneClick(activePath, 'footer')}
-                      className="inline-flex items-center gap-2 tabular-nums font-semibold text-[#002147] hover:text-[#0F76BB]"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 gap-2 tabular-nums font-semibold text-[#002147] hover:text-[#0C65A1]"
                     >
                       <Phone className={`w-4 h-4 shrink-0 ${headingAccent}`} aria-hidden="true" />
                       <span>{CONTACT_INFO.phoneDisplay}</span>
@@ -293,7 +287,7 @@ export const Footer: React.FC<FooterProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackWhatsAppClick(activePath, 'footer')}
-                      className="inline-flex items-center gap-2 font-semibold tabular-nums text-[#002147] hover:text-[#13733B]"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 gap-2 font-semibold tabular-nums text-[#002147] hover:text-[#13733B]"
                     >
                       <MessageCircle
                         className="w-4 h-4 shrink-0 text-[#13733B]"
@@ -305,7 +299,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <li>
                     <a
                       href={CONTACT_INFO.emailHref}
-                      className="inline-flex items-center gap-2 whitespace-nowrap text-xs sm:text-sm text-slate-700 hover:text-[#0F76BB]"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 gap-2 whitespace-nowrap text-xs sm:text-sm text-slate-700 hover:text-[#0C65A1]"
                     >
                       <Mail className={`w-4 h-4 shrink-0 ${headingAccent}`} aria-hidden="true" />
                       <span>{CONTACT_INFO.email}</span>
@@ -315,7 +309,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/contacto"
                       onClick={(e) => onNavigate('/contacto', e)}
-                      className={`text-xs font-semibold hover:underline ${headingAccent}`}
+                      className={`inline-flex items-center min-h-[44px] md:min-h-0 text-xs font-semibold hover:underline ${headingAccent}`}
                     >
                       Contacto, horarios y formulario →
                     </a>
@@ -325,7 +319,7 @@ export const Footer: React.FC<FooterProps> = ({
 
               {/* Redes Sociales Oficiales */}
               <div className={`pt-3 border-t space-y-2 ${dividerBorder}`}>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Síguenos en redes
                 </p>
                 <div className="flex items-center gap-2.5">
@@ -403,7 +397,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/feder"
                       onClick={(e) => onNavigate('/feder', e)}
-                      className="inline-flex items-center min-h-[44px] md:min-h-0 transition-colors font-medium text-slate-600 hover:text-[#0F76BB]"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 transition-colors font-medium text-slate-600 hover:text-[#0C65A1]"
                     >
                       FEDER (Re-Acciona TIC)
                     </a>
@@ -412,7 +406,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="/programa-bono-energia-peme-2025-in417z"
                       onClick={(e) => onNavigate('/programa-bono-energia-peme-2025-in417z', e)}
-                      className="inline-flex items-center min-h-[44px] md:min-h-0 transition-colors font-medium text-slate-600 hover:text-[#0F76BB]"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 transition-colors font-medium text-slate-600 hover:text-[#0C65A1]"
                     >
                       Bono Energía Peme 2025: IN417Z
                     </a>
@@ -494,7 +488,7 @@ export const Footer: React.FC<FooterProps> = ({
           href="/puntos-mimos"
           onClick={(e) => onNavigate('/puntos-mimos', e)}
           aria-label="Puntos Mimos"
-          className="flex items-center justify-center gap-1.5 min-h-[46px] py-2 px-2 rounded-full bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+          className="flex items-center justify-center gap-1.5 min-h-[46px] py-2 px-2 rounded-full bg-[#0C65A1] hover:bg-[#002147] text-white text-xs font-semibold transition-colors whitespace-nowrap"
         >
           <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Puntos</span>

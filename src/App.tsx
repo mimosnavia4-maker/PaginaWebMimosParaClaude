@@ -151,7 +151,6 @@ export function App() {
     return false;
   });
   const [mimoOpen, setMimoOpen] = useState(false);
-  const mobileMimoTriggerRef = useRef<HTMLButtonElement>(null);
 
   // Mantener toda la web siempre en modo claro
   useEffect(() => {
@@ -533,34 +532,35 @@ export function App() {
 
   return (
     <div className="font-editorial-body min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-white text-slate-900 pb-20 md:pb-0">
-      {/* Aviso amable de disponibilidad de mapa para visitantes */}
-      {quotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs sm:text-sm text-center sticky top-0 z-50 shadow-xs flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span>
-            El mapa interactivo se encuentra temporalmente en mantenimiento. Nuestras 3 tiendas propias y 5 puntos colaboradores atienden con total normalidad.
-          </span>
-          <a
-            href="/#puntos"
-            onClick={(e) => handleNavigate('/#puntos', e)}
-            className="underline font-bold text-amber-950 hover:text-amber-700"
-          >
-            Ver direcciones, horarios y teléfonos
-          </a>
-        </div>
-      )}
+      <div inert={mimoOpen} className="flex flex-col flex-1">
+        {/* Aviso amable de disponibilidad de mapa para visitantes */}
+        {quotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs sm:text-sm text-center sticky top-0 z-50 shadow-xs flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span>
+              El mapa interactivo se encuentra temporalmente en mantenimiento. Nuestras 3 tiendas propias y 5 puntos colaboradores atienden con total normalidad.
+            </span>
+            <a
+              href="/#puntos"
+              onClick={(e) => handleNavigate('/#puntos', e)}
+              className="underline font-bold text-amber-950 hover:text-amber-700"
+            >
+              Ver direcciones, horarios y teléfonos
+            </a>
+          </div>
+        )}
 
-      {/* 1. Cabecera Fija */}
-      <Header
-        currentPath={currentPath}
-        onNavigate={handleNavigate}
-      />
+        {/* 1. Cabecera Fija */}
+        <Header
+          currentPath={currentPath}
+          onNavigate={handleNavigate}
+        />
 
       {/* Contenido según ruta (Sección 6, 7 y 16 del Plan Maestro con Suspense) */}
       <React.Suspense
         fallback={
           <div className="min-h-[50vh] flex items-center justify-center py-20 px-4">
             <div className="flex flex-col items-center gap-3 animate-pulse">
-              <div className="w-9 h-9 rounded-full border-3 border-[#0F76BB] border-t-transparent animate-spin" />
+              <div className="w-9 h-9 rounded-full border-3 border-[#0C65A1] border-t-transparent animate-spin" />
               <p className="text-sm font-bold text-[#002147]">
                 Cargando página...
               </p>
@@ -654,21 +654,18 @@ export function App() {
         )}
       </React.Suspense>
 
-      {/* Pie de página + Barra inferior móvil */}
-      <Footer
-        currentPath={currentPath}
-        onNavigate={handleNavigate}
-        onOpenCookieSettings={() => setCookieBannerOpen(true)}
-        mimoOpen={mimoOpen}
-        onToggleMimo={() => setMimoOpen((prev) => !prev)}
-        mimoTriggerRef={mobileMimoTriggerRef}
-      />
+        {/* Pie de página + Barra inferior móvil */}
+        <Footer
+          currentPath={currentPath}
+          onNavigate={handleNavigate}
+          onOpenCookieSettings={() => setCookieBannerOpen(true)}
+        />
+      </div>
 
       {/* Asistente Mimo y Preferencias de Cookies */}
       <MimoAssistant
         isOpen={mimoOpen}
         onOpenChange={setMimoOpen}
-        mobileTriggerRef={mobileMimoTriggerRef}
         cookieBannerOpen={cookieBannerOpen}
         onAcceptCookies={handleAcceptCookies}
         onRejectCookies={handleRejectCookies}
