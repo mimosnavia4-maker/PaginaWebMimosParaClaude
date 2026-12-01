@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -74,6 +74,16 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
     'idle'
   );
+  const whatsappReadyRef = useRef<HTMLAnchorElement | null>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setTipoInmueble(
@@ -171,9 +181,15 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
     setPreparedReady(true);
     setCopyStatus('idle');
     trackFormPrepared(currentPath, `quote_${variant}`);
+    requestAnimationFrame(() => {
+      whatsappReadyRef.current?.focus({ preventScroll: true });
+    });
   };
 
   const handleCopy = async () => {
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
     try {
       if (
         !navigator.clipboard ||
@@ -183,10 +199,16 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
       }
       await navigator.clipboard.writeText(buildQuoteMessage());
       setCopyStatus('copied');
-      setTimeout(() => setCopyStatus('idle'), 3000);
+      copyTimeoutRef.current = window.setTimeout(
+        () => setCopyStatus('idle'),
+        3000
+      );
     } catch {
       setCopyStatus('error');
-      setTimeout(() => setCopyStatus('idle'), 4500);
+      copyTimeoutRef.current = window.setTimeout(
+        () => setCopyStatus('idle'),
+        4500
+      );
     }
   };
 
@@ -210,7 +232,7 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
         className="bg-white border-b border-slate-200/80"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-x-6 gap-y-1 overflow-x-auto sm:flex-wrap py-0.5 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-0.5 py-0.5 text-xs sm:text-sm">
             {PROFESSIONAL_NAV_LINKS.map((item) => {
               const isActive = item.href === currentPath;
               return (
@@ -261,6 +283,7 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
           href: CONTACT_INFO.phoneHref,
           icon: <Phone className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />,
           isInternalRoute: false,
+          onClick: () => trackPhoneClick(currentPath, `b2b_${variant}_hero`),
         }}
         image={{
           src: headerData.imgSrc,
@@ -317,10 +340,23 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
             className="py-12 sm:py-16 lg:py-22 bg-[#FAF9F6] border-b border-slate-200/70"
           >
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-              <div className="max-w-3xl space-y-2">
-                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                  Mantenimiento continuado en Vigo y área de influencia
-                </p>
+              <div className="max-w-3xl space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/images/ositos/osito-limpieza.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-13 h-13 object-contain mix-blend-multiply shrink-0"
+                  />
+                  <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                    Mantenimiento continuado en Vigo y área de influencia
+                  </p>
+                </div>
                 <h2
                   id="areas-b2b-heading"
                   className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
@@ -571,10 +607,23 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
           >
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
               <div className="max-w-3xl space-y-2.5">
-                <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Modalidad 3 · Servicio integral a medida para propietarios</span>
-                </p>
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/images/ositos/osito-apartamentos.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+                  />
+                  <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                    <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Modalidad 3 · Servicio integral a medida para propietarios</span>
+                  </p>
+                </div>
                 <h2
                   id="integral-vut-heading"
                   className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
@@ -810,10 +859,27 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
       >
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 space-y-6">
-            <div className="space-y-1.5">
-              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                Solicitud directa por WhatsApp sin esperas
-              </p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <img
+                  src={
+                    isVut
+                      ? '/images/ositos/osito-lenceria-vut.webp'
+                      : '/images/ositos/osito-oficinas.webp'
+                  }
+                  alt=""
+                  aria-hidden="true"
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+                />
+                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                  Solicitud directa con Mimo · WhatsApp {CONTACT_INFO.whatsappNumber}
+                </p>
+              </div>
               <h2
                 id="form-b2b-heading"
                 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]"
@@ -1062,12 +1128,17 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
                     : 'Preparar solicitud de visita técnica'}
                 </button>
               ) : (
-                <div className="p-5 rounded-2xl bg-[#F4F9FE] space-y-3">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-5 rounded-2xl bg-[#F4F9FE] space-y-3"
+                >
                   <p className="text-xs sm:text-sm font-medium text-[#002147]">
                     Mensaje estructurado listo para enviar a Mimo:
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <a
+                      ref={whatsappReadyRef}
                       href={whatsappQuoteHref}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1080,7 +1151,7 @@ export const CleaningDivisionPage: React.FC<CleaningDivisionPageProps> = ({
                           }
                         )
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-5 rounded-full transition-colors sm:whitespace-nowrap"
+                      className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-5 rounded-full transition-colors sm:whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:ring-offset-2"
                     >
                       <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Abrir WhatsApp con Mimo</span>

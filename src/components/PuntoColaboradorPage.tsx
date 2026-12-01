@@ -294,9 +294,9 @@ export const PuntoColaboradorPage: React.FC<PuntoColaboradorPageProps> = ({
                     <source srcSet="/images/colaboradores/paso-2-recogida-furgoneta.webp" type="image/webp" />
                     <img
                       src="/images/colaboradores/paso-2-recogida-furgoneta.jpg"
-                      alt="Paso 2: Conductor de Tintorería Mimos recogiendo las prendas en la puerta del comercio"
-                      width={800}
-                      height={500}
+                      alt="Paso 2: Repartidor de Tintorería Mimos cargando prendas en furgoneta rotulada junto a la sede central de Navia"
+                      width={1200}
+                      height={750}
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={() => setFailedImgs((prev) => ({ ...prev, paso2: true }))}
@@ -347,9 +347,9 @@ export const PuntoColaboradorPage: React.FC<PuntoColaboradorPageProps> = ({
                     <source srcSet="/images/colaboradores/paso-3-taller-tintoreria.webp" type="image/webp" />
                     <img
                       src="/images/colaboradores/paso-3-taller-tintoreria.jpg"
-                      alt="Paso 3: Taller central de tintorería y lavandería de Mimos en Navia Vigo con maquinaria Veit"
-                      width={800}
-                      height={500}
+                      alt="Paso 3: Maquinaria industrial de lavado, secado y mesas de planchado profesional de Tintorería Mimos en Navia, Vigo"
+                      width={1200}
+                      height={750}
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={() => setFailedImgs((prev) => ({ ...prev, paso3: true }))}

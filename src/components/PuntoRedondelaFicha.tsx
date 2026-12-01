@@ -1,31 +1,4 @@
-import React, { useState } from 'react';
-import { Dialog } from './Dialog';
-import {
-  Phone,
-  MessageCircle,
-  MapPin,
-  Clock,
-  Sparkles,
-  CheckCircle2,
-  Navigation,
-  Car,
-  Store,
-  ExternalLink,
-  ShieldCheck,
-  X,
-  Share2,
-  Calendar,
-  CreditCard,
-  ChevronDown,
-  Maximize2,
-  Check,
-  Truck,
-  Heart,
-  Layers,
-  HelpCircle,
-  ArrowRight,
-  Handshake,
-} from 'lucide-react';
+import React from 'react';
 import {
   REGISTROS_PUNTOS,
   PuntoRegistro,
@@ -35,6 +8,7 @@ import {
 } from '../data/mimosData';
 import { ZONAS_SEO_LOCAL } from '../data/zonasSeoData';
 import { getStoreStatusById } from '../utils/storeStatus';
+import { EstablishmentSheet } from './EstablishmentSheet';
 
 interface PuntoRedondelaFichaProps {
   onNavigate?: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -51,480 +25,347 @@ export const PuntoRedondelaFicha: React.FC<PuntoRedondelaFichaProps> = ({
     REGISTROS_PUNTOS.find((p: PuntoRegistro) => p.id === 'punto-redondela') ??
     REGISTROS_PUNTOS[2];
 
-  const [activeTabPhoto, setActiveTabPhoto] = useState<'fachada1' | 'interior' | 'fachada2'>('fachada1');
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [copiedShare, setCopiedShare] = useState(false);
-  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
-
-  const photos = {
-    fachada1: {
-      url: '/images/mimos-redondela/fachada-mimos-redondela.webp',
-      width: 1024,
-      height: 572,
-      titulo: 'Fachada Principal y Rótulo Oficial',
-      subtitulo: 'Entrada comercial de Mimos Redondela en C/ José Regojo, 29 bajo.',
-      tag: 'Fachada Principal',
-      detalle:
-        'Entrada directa a cota cero en el casco urbano de Redondela. Punto colaborador oficial de Tintorería Mimos con recepción y entrega de todo tipo de prendas y textiles del hogar.',
-    },
-    interior: {
-      url: '/images/mimos-redondela/interior-mostrador-mimos-redondela.webp',
-      width: 1200,
-      height: 670,
-      titulo: 'Interior: Mostrador de Atención y Recepción',
-      subtitulo: 'Mostrador de recepción y entrega de prendas atendido por profesionales.',
-      tag: 'Interior & Mostrador',
-      detalle:
-        'Espacio higienizado, ordenado y acondicionado para la recepción, revisión y custodia de tus prendas con total garantía y mimo.',
-    },
-    fachada2: {
-      url: '/images/mimos-redondela/escaparate-acceso-mimos-redondela.webp',
-      width: 1024,
-      height: 572,
-      titulo: 'Perspectiva Exterior y Acceso Peatonal',
-      subtitulo: 'Escaparate y visibilidad comercial en C/ José Regojo (Redondela).',
-      tag: 'Perspectiva y Calle',
-      detalle:
-        'Ubicación céntrica y cómoda para dejar o recoger tus prendas de tintorería y lavandería sin desplazarte hasta Vigo.',
-    },
-  };
-
   const storeStatus = getStoreStatusById('punto-redondela');
   const whatsappUrl = buildMimoWhatsAppUrl(
     'Hola, Mimo. Quiero hacer una consulta sobre el punto colaborador de Mimos Redondela en C/ José Regojo, 29 bajo.'
   );
   const mapsUrl = buildGoogleMapsUrl(punto);
 
-  const handleShare = () => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(window.location.origin + '/zonas/redondela')
-        .then(() => {
-          setCopiedShare(true);
-          setTimeout(() => setCopiedShare(false), 2500);
-        })
-        .catch(() => {});
-    }
-  };
-
-  const preguntasFrecuentes =
-    ZONAS_SEO_LOCAL.find((z) => z.url === '/zonas/redondela')?.preguntasFrecuentes ?? [];
+  const faqItems = (
+    ZONAS_SEO_LOCAL.find((z) => z.url === '/zonas/redondela')?.preguntasFrecuentes ?? []
+  ).map((item) => ({
+    question: item.pregunta,
+    answer: item.respuesta,
+  }));
 
   return (
-    <div className="space-y-8 animate-fadeIn text-[#002147]">
-      {/* Botón de cierre superior si es modal */}
-      {isModal && onClose && (
-        <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-slate-200 bg-[#F4F9FE]">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#002147] uppercase tracking-wider">
-              Ficha del Establecimiento Colaborador
+    <EstablishmentSheet
+      onNavigate={onNavigate}
+      isModal={isModal}
+      onClose={onClose}
+      modalLabel="Ficha del Establecimiento Colaborador"
+      establishmentKindLabel="Punto Colaborador Oficial Mimos"
+      heroEyebrow="Punto Colaborador Oficial · Redondela"
+      isOpen={storeStatus.isOpen}
+      statusText={storeStatus.statusText}
+      pageTitle="Servicio de tintorería y lavandería Mimos en Redondela"
+      modalTitle="Mimos Redondela"
+      subtitle="Mimos Redondela · Punto Colaborador Oficial de Tintorería y Lavandería"
+      lightboxSubtitle="Punto Colaborador Oficial Mimos · Redondela"
+      fallbackIcon="handshake"
+      photos={[
+        {
+          id: 'fachada1',
+          buttonLabel: '1. Fachada',
+          url: '/images/mimos-redondela/fachada-mimos-redondela.webp',
+          width: 1024,
+          height: 572,
+          titulo: 'Fachada Principal y Rótulo Oficial',
+          subtitulo: 'Entrada comercial de Mimos Redondela en C/ José Regojo, 29 bajo.',
+          tag: 'Fachada Principal',
+          detalle:
+            'Entrada directa a cota cero en el casco urbano de Redondela. Punto colaborador oficial de Tintorería Mimos con recepción y entrega de todo tipo de prendas y textiles del hogar.',
+        },
+        {
+          id: 'interior',
+          buttonLabel: '2. Interior y Mostrador',
+          url: '/images/mimos-redondela/interior-mostrador-mimos-redondela.webp',
+          width: 1200,
+          height: 670,
+          titulo: 'Interior: Mostrador de Atención y Recepción',
+          subtitulo: 'Mostrador de recepción y entrega de prendas atendido por profesionales.',
+          tag: 'Interior & Mostrador',
+          detalle:
+            'Espacio higienizado, ordenado y acondicionado para la recepción, revisión y custodia de tus prendas con total garantía y mimo.',
+        },
+        {
+          id: 'fachada2',
+          buttonLabel: '3. Perspectiva Exterior',
+          url: '/images/mimos-redondela/escaparate-acceso-mimos-redondela.webp',
+          width: 1024,
+          height: 572,
+          titulo: 'Perspectiva Exterior y Acceso Peatonal',
+          subtitulo: 'Escaparate y visibilidad comercial en C/ José Regojo (Redondela).',
+          tag: 'Perspectiva y Calle',
+          detalle:
+            'Ubicación céntrica y cómoda para dejar o recoger tus prendas de tintorería y lavandería sin desplazarte hasta Vigo.',
+        },
+      ]}
+      addressNode={
+        <>
+          <strong>{punto.direccion}</strong>, 36800 Redondela (Pontevedra).
+        </>
+      }
+      quickSummaryLines={[
+        {
+          icon: 'clock',
+          content: (
+            <span className="font-semibold text-[#002147] tabular-nums block">
+              L-V: 10:00-13:30 y 17:00-20:00 · Sáb: 10:00-13:00
             </span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-11 h-11 inline-flex items-center justify-center rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#002147] transition-colors cursor-pointer"
-            aria-label="Cerrar ficha"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
-      {/* Lightbox / Visor de Fotos a Pantalla Completa con Dialog accesible */}
-      <Dialog
-        isOpen={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-        ariaLabel="Visor de fotografía a pantalla completa de Mimos Redondela"
-        maxWidthClass="max-w-4xl"
-        className="bg-white border-slate-200"
-      >
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(false)}
-          className="absolute top-4 right-4 z-20 w-11 h-11 inline-flex items-center justify-center rounded-full bg-white/95 hover:bg-white text-[#002147] border border-slate-200 shadow-md transition-colors cursor-pointer"
-          aria-label="Cerrar visor"
-        >
-          <X className="w-5 h-5" />
-        </button>
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-[#F4F9FE] flex items-center justify-center">
-          {!failedPhotos[activeTabPhoto] ? (
-            <img
-              src={photos[activeTabPhoto].url}
-              alt={photos[activeTabPhoto].titulo}
-              width={photos[activeTabPhoto].width}
-              height={photos[activeTabPhoto].height}
-              referrerPolicy="no-referrer"
-              onError={() => setFailedPhotos((prev) => ({ ...prev, [activeTabPhoto]: true }))}
-              className="max-h-[75dvh] w-full object-contain"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F4F9FE] text-[#002147]">
-              <Handshake className="w-10 h-10 text-[#0C65A1] mb-3" />
-              <p className="text-sm font-bold">{photos[activeTabPhoto].titulo}</p>
-              <p className="text-xs text-slate-600 mt-1 max-w-md">{photos[activeTabPhoto].subtitulo}</p>
-            </div>
-          )}
-        </div>
-        <div className="p-4 sm:p-6 bg-white border-t border-slate-200 text-[#002147]">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#EDF5FD] text-[#0C65A1]">
-              {photos[activeTabPhoto].tag}
+          ),
+        },
+        {
+          icon: 'phone',
+          content: (
+            <>
+              <span className="font-semibold text-[#002147] tabular-nums">
+                {punto.telefonos_mostrados}
+              </span>{' '}
+              <span className="text-xs text-slate-600">(Atención telefónica del punto)</span>
+            </>
+          ),
+        },
+        {
+          icon: 'shield',
+          content: (
+            <span className="text-[#13733B] font-medium">
+              Precios oficiales y garantía Mimos sin sobrecoste alguno
             </span>
-            <span className="text-xs text-slate-500">
-              Punto Colaborador Oficial Mimos · Redondela
-            </span>
-          </div>
-          <p className="text-base sm:text-lg font-bold text-[#002147]">{photos[activeTabPhoto].titulo}</p>
-          <p className="text-xs sm:text-sm text-slate-700 mt-1">{photos[activeTabPhoto].subtitulo}</p>
-          <p className="text-xs text-slate-600 mt-2 border-t border-slate-200 pt-2">
-            {photos[activeTabPhoto].detalle}
-          </p>
-        </div>
-      </Dialog>
-
-      {/* 1. CABECERA CON FOTOGRAFÍAS REALES Y ACCIONES RÁPIDAS */}
-      <section className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-          {/* Columna Izquierda: Galería Interactiva con Fotos Reales */}
-          <div className="lg:col-span-7 flex flex-col justify-between bg-[#F4F9FE]">
-            {/* Foto Activa Grande con Zoom */}
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden group bg-[#EDF5FD]">
-              {!failedPhotos[activeTabPhoto] ? (
-                <img
-                  src={photos[activeTabPhoto].url}
-                  alt={photos[activeTabPhoto].titulo}
-                  width={photos[activeTabPhoto].width}
-                  height={photos[activeTabPhoto].height}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedPhotos((prev) => ({ ...prev, [activeTabPhoto]: true }))}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F4F9FE] to-[#EDF5FD] text-[#002147]">
-                  <Handshake className="w-10 h-10 text-[#0C65A1] mb-2" />
-                  <p className="text-sm font-bold">{photos[activeTabPhoto].titulo}</p>
-                  <p className="text-xs text-slate-600 mt-1 max-w-md">{photos[activeTabPhoto].subtitulo}</p>
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-transparent to-black/15 pointer-events-none" />
-
-              {/* Botón flotante para ampliar foto */}
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#002147] text-xs font-bold shadow-md transition-colors cursor-pointer border border-slate-200"
-                title="Ampliar foto a pantalla completa"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-[#0C65A1]" />
-                <span className="hidden sm:inline">Ampliar</span>
-              </button>
-
-              {/* Tags flotantes sobre la foto */}
-              <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10 pr-24">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-extrabold bg-white/95 text-[#002147] border border-slate-200 shadow-sm">
-                  <Handshake className="w-3.5 h-3.5 text-[#0C65A1]" />
-                  Punto Colaborador Oficial Mimos
-                </span>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F76BB] text-white shadow-sm">
-                  {photos[activeTabPhoto].tag}
-                </span>
-              </div>
-
-              {/* Leyenda al pie de foto */}
-              <div className="absolute bottom-4 left-4 right-4 text-white z-10 pointer-events-none">
-                <p className="text-sm sm:text-base font-extrabold drop-shadow-md">
-                  {photos[activeTabPhoto].titulo}
-                </p>
-                <p className="text-xs text-slate-100 drop-shadow-sm mt-0.5 line-clamp-2">
-                  {photos[activeTabPhoto].subtitulo}
-                </p>
-              </div>
-            </div>
-
-            {/* Selector de Fotografías en Miniatura */}
-            <div className="p-3 bg-[#F4F9FE] border-t border-slate-200 flex items-center gap-2 overflow-x-auto">
-              <span className="text-xs font-bold text-[#002147] pl-1 shrink-0">Fotos reales:</span>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('fachada1')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'fachada1'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <Store className="w-3.5 h-3.5" />
-                <span>1. Fachada</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('interior')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'interior'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>2. Interior y Mostrador</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('fachada2')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'fachada2'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <MapPin className="w-3.5 h-3.5" />
-                <span>3. Perspectiva Exterior</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Columna Derecha: Datos Clave, Estado en Vivo y Botones de Contacto */}
-          <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-white border-t lg:border-t-0 lg:border-l border-slate-200">
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-md text-xs font-bold border ${
-                    storeStatus.isOpen
-                      ? 'bg-emerald-50 text-[#147A3E] border-emerald-200'
-                      : 'bg-slate-100 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  {storeStatus.isOpen ? 'Abierto ahora' : 'Cerrado en este momento'}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#002147] hover:bg-[#EDF5FD] transition-colors cursor-pointer"
-                  title="Copiar enlace de esta ficha"
-                >
-                  {copiedShare ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-[#147A3E]" />
-                      <span className="text-[#147A3E] font-bold">¡Copiado!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5 text-[#0C65A1]" />
-                      <span>Compartir</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {isModal ? (
-                <h2
-                  id="modal-ficha-titulo"
-                  className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight"
-                >
-                  Mimos Redondela
-                </h2>
-              ) : (
-                <h1 className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight">
-                  Servicio de tintorería y lavandería Mimos en Redondela
-                </h1>
-              )}
-
-              <p className="text-sm font-semibold text-[#0C65A1] mt-1">
-                Mimos Redondela · Punto Colaborador Oficial de Tintorería y Lavandería
-              </p>
-
-              <div className="mt-5 space-y-3 text-xs sm:text-sm text-slate-700">
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#002147]">
-                      {punto.direccion}
-                    </span>
-                    <p className="text-xs text-slate-600">
-                      36800 Redondela (Pontevedra)
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#002147] tabular-nums">
-                      L-V: 10:00-13:30 y 17:00-20:00 · Sáb: 10:00-13:00
-                    </span>
-                    <p className="text-xs text-slate-600">
-                      {storeStatus.statusText}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <Phone className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                  <div>
-                    <a
-                      href={`tel:+34${punto.telefono}`}
-                      className="font-bold text-[#002147] hover:text-[#0F76BB] transition-colors tabular-nums"
-                    >
-                      {punto.telefonos_mostrados}
-                    </a>
-                    <span className="text-xs text-slate-500 ml-1.5">(Atención telefónica del punto)</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" />
-                  <span className="text-xs text-[#147A3E] font-medium">
-                    Precios oficiales y garantía Mimos sin sobrecoste alguno
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Botones de acción directa */}
-            <div className="pt-6 mt-6 border-t border-slate-200 space-y-2.5">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2.5 min-h-[48px] bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-extrabold text-sm px-4 py-3 rounded-xl shadow-sm transition-colors"
-              >
-                <MessageCircle className="w-5 h-5" />
-                <span>Consultar por WhatsApp con Mimo</span>
-              </a>
-
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={`tel:+34${punto.telefono}`}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] bg-white/95 hover:bg-[#002147] text-[#002147] hover:text-white border border-[#002147] text-xs font-bold px-3 py-2.5 rounded-xl transition-colors group text-center"
-                >
-                  <Phone className="w-4 h-4 text-[#0C65A1] group-hover:text-white transition-colors" />
-                  <span>Llamar al punto</span>
-                </a>
-
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] bg-[#F4F9FE] border border-slate-300 hover:bg-[#EDF5FD] text-[#002147] text-xs font-bold px-3 py-2.5 rounded-xl transition-colors text-center"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#0C65A1]" />
-                  <span>Google Maps</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. BLOQUE DE SERVICIOS CONFIRMADOS Y HORARIOS DETALLADOS */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Servicios Confirmados */}
-        <div className="md:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-2.5 mb-4">
-            <Sparkles className="w-5 h-5 text-[#0C65A1]" />
-            <h2 className="text-lg sm:text-xl font-black text-[#002147]">
-              Servicios Oficiales Disponibles en Redondela
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-600 mb-5">
-            Deja y recoge tus prendas en el punto de Redondela. Tus prendas y textiles del hogar son tratados en nuestras instalaciones de Vigo (y las alfombras con taller especialista colaborador) con las mismas tarifas y garantías:
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {derivarEtiquetasServicios(punto.servicios_confirmados).map((serv, idx) => (
-              <div
-                key={idx}
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F7F6F2] border border-slate-200"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" />
-                <span className="text-xs sm:text-sm font-bold text-[#002147]">
-                  {serv}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 p-4 rounded-2xl bg-[#EDF5FD] border border-[#0F76BB]/25 text-xs text-[#002147] flex items-start gap-3">
-            <Truck className="w-5 h-5 text-[#0C65A1] shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold mb-0.5">Ruta de transporte y entrega directa</p>
-              <p className="text-slate-700">
-                Nuestra furgoneta propia recoge y entrega prendas con regularidad semanal en Redondela. Recibirás aviso cuando tus prendas estén listas en el punto.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Horarios Detallados */}
-        <div className="md:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-2.5 mb-4">
-            <Clock className="w-5 h-5 text-[#0C65A1]" />
-            <h2 className="text-lg sm:text-xl font-black text-[#002147]">
-              Horario de Atención
-            </h2>
-          </div>
-          <p className="text-xs text-slate-600 mb-4">
-            Horario oficial de atención comercial en C/ José Regojo, 29 bajo:
-          </p>
-
-          <div className="space-y-2 text-xs sm:text-sm">
-            <div className="flex justify-between items-center py-2 border-b border-slate-200">
-              <span className="font-semibold text-slate-700">Lunes a Viernes</span>
-              <span className="font-bold text-[#002147] text-right tabular-nums">
-                10:00–13:30 / 17:00–20:00
-              </span>
-            </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-200">
-              <span className="font-semibold text-slate-700">Sábados</span>
-              <span className="font-bold text-[#002147] text-right tabular-nums">
-                10:00–13:00
-              </span>
-            </div>
-            <div className="flex justify-between items-center py-2 text-slate-500">
-              <span>Domingos y festivos</span>
-              <span className="font-semibold text-right">Cerrado</span>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-200 text-xs text-slate-600 space-y-1">
-            <p>
-              <strong>Ubicación:</strong> C/ José Regojo, 29 bajo, 36800 Redondela.
-            </p>
-            <p className="tabular-nums">
-              <strong>Teléfono:</strong> 613 62 47 24
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. PREGUNTAS FRECUENTES DE REDONDELA */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2.5 mb-6">
-          <HelpCircle className="w-5 h-5 text-[#0C65A1]" />
-          <h2 className="text-lg sm:text-xl font-black text-[#002147]">
-            Preguntas Frecuentes sobre el Punto de Redondela
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {preguntasFrecuentes.map((item, idx) => (
-            <details
-              key={idx}
-              className="group border border-slate-200 rounded-2xl overflow-hidden transition-colors"
-            >
-              <summary className="w-full min-h-[48px] flex items-center justify-between gap-4 p-4 text-left font-bold text-sm text-[#002147] hover:bg-[#F4F9FE] transition-colors cursor-pointer list-none">
-                <span>{item.pregunta}</span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 group-open:text-[#0C65A1] transition-transform shrink-0" />
-              </summary>
-              <div className="px-4 pb-4 pt-2 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200 bg-[#F4F9FE]">
-                {item.respuesta}
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
-    </div>
+          ),
+        },
+      ]}
+      whatsappUrl={whatsappUrl}
+      whatsappButtonLabel="Consultar por WhatsApp"
+      phoneHref={`+34${punto.telefono}`}
+      phoneDisplay={punto.telefonos_mostrados}
+      phoneButtonLabel="Llamar al punto"
+      mapsUrl={mapsUrl}
+      mapsButtonLabel="Cómo llegar (Google Maps)"
+      shareUrlPath="/zonas/redondela"
+      shareButtonTitle="Copiar enlace de esta ficha"
+      highlightsSectionAriaLabel="Ventajas y características de Mimos Redondela"
+      highlights={[
+        {
+          icon: 'map-pin',
+          title: 'C/ José Regojo, 29 bajo',
+          description:
+            'Ubicado en el casco urbano de Redondela para entregar y recoger tus prendas sin desplazarte hasta Vigo.',
+        },
+        {
+          icon: 'handshake',
+          title: 'Punto Oficial Mimos',
+          description:
+            'Recepción directa de tintorería, edredones y ropa de hogar (para central de Navia) y alfombras (con taller especialista).',
+        },
+        {
+          icon: 'truck',
+          title: 'Ruta Propia Regular',
+          description:
+            'Nuestra furgoneta recoge y devuelve tus pedidos con regularidad desde nuestra planta central de Navia.',
+        },
+        {
+          icon: 'shield',
+          title: 'Mismas Tarifas de Vigo',
+          description:
+            'Tarifa oficial idéntica a la de nuestras tiendas propias de Vigo, con resguardo numerado y sin recargos.',
+        },
+      ]}
+      scheduleTitle="Horario de Atención"
+      scheduleSubtitle="Horario oficial de atención comercial en C/ José Regojo, 29 bajo"
+      scheduleRows={[
+        {
+          day: 'Lunes a Viernes',
+          note: 'Jornada partida',
+          hours: ['10:00–13:30', '17:00–20:00'],
+        },
+        {
+          day: 'Sábados',
+          note: 'Mañanas',
+          hours: ['10:00–13:00'],
+        },
+        {
+          day: 'Domingos y festivos',
+          note: 'Descanso semanal',
+          hours: ['Cerrado'],
+          muted: true,
+        },
+      ]}
+      scheduleExtraLocationMeta={{
+        address: 'C/ José Regojo, 29 bajo, 36800 Redondela.',
+        phoneDisplay: '613 62 47 24',
+      }}
+      confirmedServicesPanel={{
+        title: 'Servicios Oficiales Disponibles en Redondela',
+        intro:
+          'Deja y recoge tus prendas en el punto de Redondela. Tus prendas y textiles del hogar son tratados en nuestras instalaciones de Vigo (y las alfombras con taller especialista colaborador) con las mismas tarifas y garantías:',
+        services: derivarEtiquetasServicios(punto.servicios_confirmados),
+        routeTitle: 'Ruta de transporte y entrega directa',
+        routeDescription:
+          'Nuestra furgoneta propia recoge y entrega prendas con regularidad en Redondela. Recibirás aviso cuando tus prendas estén listas en el punto.',
+      }}
+      servicesSection={{
+        kicker: 'Catálogo de Recepción',
+        verifiedLabel: '100% Confirmado en Redondela',
+        title: 'Servicios de Tintorería y Lavandería en Mimos Redondela',
+        intro:
+          'Recepción directa para vecinos del centro de Redondela, Vilavella y entorno de la alameda y el viaducto. Mismas tarifas oficiales que en Vigo, sin recargos por transporte.',
+        cards: [
+          {
+            icon: 'shirt',
+            title: 'Tintorería y Limpieza en Seco',
+            description:
+              'Trajes, americanas, abrigos y vestidos de fiesta o comunión tratados mediante limpieza en seco o acuosa y desmanchado manual en nuestra central de Navia.',
+            bullets: [
+              'Desmanchado artesanal en planta de Navia',
+              'Planchado profesional y entrega precintada en percha',
+            ],
+          },
+          {
+            icon: 'layers',
+            title: 'Edredones Nórdicos y Mantas',
+            description:
+              'Recepción de edredones sintéticos y de plumón natural, colchas y mantas tratadas en nuestras instalaciones de Navia con secado controlado para conservar su volumen.',
+            bullets: [
+              'Lavado e higienización para gran capacidad',
+              'Secado completo y embolsado limpio listo para guardar',
+            ],
+          },
+          {
+            icon: 'sparkles',
+            title: 'Punto Receptor de Alfombras',
+            description:
+              'Recepción de alfombras en C/ José Regojo, 29 bajo (consultando dimensiones). Se gestionan mediante taller especialista colaborador con secado controlado.',
+            bullets: [
+              'Limpieza y secado en taller especialista',
+              'Entrega cómoda sin viajar en coche hasta Vigo',
+            ],
+          },
+          {
+            icon: 'clock',
+            title: 'Colada Familiar & Planchado',
+            description:
+              'Lavado, secado y doblado para ropa de uso diario, toallas y sábanas, junto con planchado profesional de camisas y prendas de vestir.',
+            bullets: [
+              'Camisas planchadas en percha o dobladas',
+              'Colada lista para colocar directamente en el armario',
+            ],
+          },
+          {
+            icon: 'shield',
+            title: 'Cortinas y Textiles del Hogar',
+            description:
+              'Cuidado de cortinas, mantas y textiles domésticos en nuestras instalaciones de Navia, respetando composición y etiqueta de cada tejido.',
+            bullets: [
+              'Tratamiento en planta propia de Mimos Navia',
+              'Sin arreglos de costura en el local de Redondela',
+            ],
+          },
+          {
+            icon: 'truck',
+            title: 'Coordinación de Entrega a Domicilio',
+            description:
+              'Si entregas tus prendas en Redondela pero luego no puedes pasar a recogerlas, puedes escribir a Mimo por WhatsApp al 655 536 844 para coordinar la entrega en tu domicilio o trabajo.',
+            bullets: [
+              'Coordinación directa por WhatsApp con Mimo',
+              'Cobertura en Redondela y alrededores',
+            ],
+          },
+        ],
+      }}
+      planningSection={{
+        eyebrow: 'Operativa Transparente',
+        title: 'Cómo Funciona Cada Servicio desde Mimos Redondela',
+        rightNote: 'Plazo confirmado según prenda y ruta periódica de recogida',
+        columns: {
+          col1: 'Servicio / Tipo de Prenda',
+          col2: 'Dónde se procesa',
+          col3: 'Recepción en Redondela',
+          col4: 'Detalle Operativo',
+        },
+        rows: [
+          {
+            service: 'Trajes, abrigos y vestidos de fiesta o comunión',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Disponible',
+            badgeTone: 'success',
+            detail: 'Desmanchado manual, lavado en seco o acuoso y planchado en planta propia.',
+          },
+          {
+            service: 'Edredones nórdicos, mantas y cortinas',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Disponible',
+            badgeTone: 'success',
+            detail: 'Lavado de gran capacidad y secado controlado; entrega limpia y protegida.',
+          },
+          {
+            service: 'Colada familiar y planchado de camisas',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Disponible',
+            badgeTone: 'success',
+            detail: 'Lavado, secado, doblado y planchado con resguardo oficial numerado.',
+          },
+          {
+            service: 'Limpieza de alfombras (consultando dimensiones)',
+            primaryValue: 'Taller especialista colaborador',
+            badgeText: 'Disponible',
+            badgeTone: 'success',
+            detail: 'Recepción en C/ José Regojo, 29 bajo y gestión con secado controlado.',
+          },
+          {
+            service: 'Entrega a domicilio tras pasar por el punto',
+            primaryValue: 'Ruta propia Tintorería Mimos',
+            badgeText: 'Bajo coordinación',
+            badgeTone: 'info',
+            detail: 'Solicítalo por WhatsApp al 655 536 844 en Redondela o alrededores.',
+          },
+          {
+            service: 'Arreglos de costura y composturas',
+            primaryValue: 'Tiendas propias Mimos (Vigo)',
+            badgeText: 'Solo en Vigo',
+            badgeTone: 'neutral',
+            detail: 'El punto de Redondela no dispone de costura; acude a Gregorio Espino, Venezuela o Navia.',
+          },
+        ],
+      }}
+      directionsSection={{
+        eyebrow: 'Accesibilidad y Ubicación',
+        title: 'Cómo Llegar a Mimos Redondela',
+        intro:
+          'En C/ José Regojo, 29 bajo (36800 Redondela), en pleno casco urbano para acercar o retirar tus prendas cómodamente.',
+        cards: [
+          {
+            icon: 'car',
+            title: 'En Coche y Parada Rápida',
+            paragraph1: punto.aparcamiento,
+            paragraph2:
+              'Práctico para descargar edredones, bolsas de colada o alfombras sin desplazarte hasta Vigo.',
+          },
+          {
+            icon: 'store',
+            title: 'Desde el Casco Urbano',
+            paragraph1:
+              'Acceso cómodo para vecinos del centro de Redondela, Vilavella y el entorno de la alameda y el viaducto.',
+            paragraph2:
+              'Puedes conciliar la entrega y recogida en jornada de mañana y tarde de lunes a viernes, y sábados por la mañana.',
+          },
+          {
+            icon: 'map-pin',
+            title: 'Acceso Peatonal a Pie de Calle',
+            paragraph1: (
+              <>
+                Entrada directa en <strong>{punto.direccion}</strong>, a cota cero desde la acera.
+              </>
+            ),
+            paragraph2:
+              'Atención presencial con resguardo oficial y precios idénticos a los de Vigo.',
+          },
+        ],
+        gpsTitle: '¿Quieres que tu navegador te guíe hasta la puerta?',
+        gpsSubtitle: `Coordenadas GPS: ${punto.latitud}, ${punto.longitud} · ${punto.direccion}, ${punto.localidad}`,
+      }}
+      faqSection={{
+        title: 'Preguntas Frecuentes sobre el Punto de Redondela',
+        items: faqItems,
+      }}
+      closingSection={{
+        eyebrow: 'Mismos precios y garantía Mimos en Redondela',
+        title: 'Entrega cómoda en C/ José Regojo, 29 bajo',
+        description:
+          'Nuestra furgoneta recoge y devuelve tus prendas tratadas en Vigo dentro de nuestra ruta periódica, con aviso cuando tu pedido está listo.',
+        whatsappLabel: 'Consultar por WhatsApp',
+        ositoSrc: '/images/ositos/osito-furgoneta.webp',
+      }}
+    />
   );
 };

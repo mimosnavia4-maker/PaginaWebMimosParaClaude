@@ -204,7 +204,7 @@ export const SERVICIO_ALFOMBRAS_DATA = {
     },
     {
       pregunta: '10. ¿Hacéis también reparación de flecos, bordes o restauración de alfombras?',
-      respuesta: `Sí. Gestionamos reparaciones de alfombras mediante un restaurador especialista colaborador, tanto de forma independiente (solo reparación) como combinada con la limpieza. Tienes toda la información específica en nuestra página de reparación de alfombras (/reparacion-alfombras-vigo) o enviando fotos por WhatsApp al ${CANALES_CONTACTO_CENTRAL.whatsappNumeroMostrado}.`,
+      respuesta: `Sí. Gestionamos reparaciones de alfombras mediante un restaurador especialista colaborador, tanto de forma independiente (solo reparación) como combinada con la limpieza. Tienes toda la información específica en nuestra sección de reparación y restauración de alfombras o enviando fotos por WhatsApp al ${CANALES_CONTACTO_CENTRAL.whatsappNumeroMostrado}.`,
     },
   ],
   enlacesRelacionados: [
@@ -1902,7 +1902,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
       {
         pregunta: '¿Limpiáis vestidos de novia, comunión o prendas de cuero en este servicio?',
         respuesta:
-          'Sí, contamos con protocolos propios diferenciados para ambas especialidades: vestidos de ceremonia en /limpieza-vestidos-novia-ceremonia-vigo y prendas de cuero, ante o nobuk en /limpieza-pieles-cuero-vigo.',
+          'Sí, contamos con protocolos propios diferenciados para ambas especialidades: vestidos de novia y ceremonia por un lado y prendas de piel, cuero, ante o nobuk por otro.',
       },
       {
         pregunta: '¿Cómo consulto el precio y dónde puedo entregar las prendas en Vigo?',
@@ -1914,7 +1914,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
     serviceId: 'lavanderia-profesional',
     badgeSuperior: 'Lavandería 100 % Atendida en Planta Navia (Sin Autoservicio ni Monedas)',
     aclaracionHonesta:
-      'No tenemos máquinas de autoservicio con monedas ni mezclas tus prendas: nuestro equipo clasifica por color y fibra, revisa la etiqueta y aplica lavado acuoso controlado y secado completo anti-humedad en Navia. Si buscas lavar y doblar (o planchar) tu colada semanal, visita /colada-familiar-vigo; si la etiqueta pide limpieza en seco, /tintoreria-vigo.',
+      'No tenemos máquinas de autoservicio con monedas ni mezclas tus prendas: nuestro equipo clasifica por color y fibra, revisa la etiqueta y aplica lavado acuoso controlado y secado completo anti-humedad en Navia. Si buscas lavar y doblar (o planchar) tu colada semanal, consulta nuestra sección de Colada Familiar; si la etiqueta pide limpieza en seco, el servicio de Tintorería profesional.',
     modalidadesTitulo: 'Qué prendas lavamos en este servicio de lavandería en Vigo',
     modalidadesSubtitulo:
       'Atención individual por prenda para abrigos técnicos, plumíferos, jerséis delicados y recuperación de olores que en una lavadora casera o en un autoservicio corren riesgo de estropearse.',
@@ -1955,7 +1955,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
           'Lavado mecánico suave para jerséis y prendas delicadas que admiten agua, además de protocolo para eliminar olor a humedad acumulada o humo sin taparlo con perfume.',
         puntos: [
           'Separación estricta por color y fibra para evitar encogimientos o transferencias',
-          'Eliminación de olor a humedad de armario en Vigo o humo (derivación a /tintoreria-vigo si exige seco)',
+          'Eliminación de olor a humedad de armario en Vigo o humo (derivación a tintorería en seco si la prenda lo exige)',
           'Secado profesional completo frente a la lluvia y la humedad ambiental de Vigo',
         ],
         whatsappEjemplo:
@@ -1970,7 +1970,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
         numero: '01',
         titulo: 'Clasificación por color, fibra y lectura de etiqueta',
         descripcion:
-          'Evaluamos cada prenda en recepción para asignarle lavado acuoso controlado o derivarla a /tintoreria-vigo si exige limpieza en seco.',
+          'Evaluamos cada prenda en recepción para asignarle lavado acuoso controlado o derivarla a tintorería en seco si su etiqueta lo exige.',
       },
       {
         numero: '02',
@@ -1996,7 +1996,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
       subtitulo:
         'Comparativa práctica cuando lavas un plumífero, anorak, cazadora técnica o prenda delicada en Vigo.',
       columnas: [
-        'Lavandería atendida Mimos (/lavanderia-vigo)',
+        'Lavandería atendida Mimos',
         'Autoservicio con monedas (Vigo)',
         'Lavadora y secadora doméstica',
       ],
@@ -2061,9 +2061,9 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
     },
     consejosTitulo: 'Qué servicio elegir según tus prendas en Tintorería Mimos',
     consejos: [
-      'Elige Lavandería profesional (/lavanderia-vigo) para plumíferos, anoraks, cazadoras impermeables, jerséis lavables en agua o prendas con olor persistente.',
-      'Si traes la colada cotidiana semanal para lavar y doblar (o lavar y planchar), elige Colada Familiar (/colada-familiar-vigo); si solo necesitas plancha o camisas, /planchado-vigo.',
-      'Si la etiqueta marca limpieza en seco o es un traje sastre o abrigo de paño, pasa por Tintorería (/tintoreria-vigo); y para edredones o cortinas, por Textiles del Hogar (/textiles-hogar-vigo).',
+      'Elige Lavandería profesional para plumíferos, anoraks, cazadoras impermeables, jerséis lavables en agua o prendas con olor persistente.',
+      'Si traes la colada cotidiana semanal para lavar y doblar (o lavar y planchar), elige Colada Familiar; si solo necesitas plancha o camisas, nuestro servicio de solo planchado profesional.',
+      'Si la etiqueta marca limpieza en seco o es un traje sastre o abrigo de paño, pasa por Tintorería profesional; y para edredones o cortinas, por Textiles del Hogar.',
     ],
     enlacesEspecializados: [
       {
@@ -2122,7 +2122,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
       {
         pregunta: '¿Qué prendas van a lavandería profesional en agua y cuáles pasan a otros servicios?',
         respuesta:
-          'En /lavanderia-vigo lavamos plumíferos, anoraks, cazadoras técnicas, jerséis delicados lavables en agua y prendas con olor persistente. Si se trata de trajes sastre, abrigos de paño o limpieza en seco pasan a /tintoreria-vigo; la colada diaria semanal va a /colada-familiar-vigo; solo planchado o camisas a /planchado-vigo; y edredones, mantas o cortinas a /textiles-hogar-vigo.',
+          'En Lavandería profesional lavamos plumíferos, anoraks, cazadoras técnicas, jerséis delicados lavables en agua y prendas con olor persistente. Si se trata de trajes sastre, abrigos de paño o limpieza en seco pasan a Tintorería profesional; la colada diaria semanal va a Colada Familiar; solo planchado o camisas a Planchado profesional; y edredones, mantas o cortinas a Textiles del Hogar.',
       },
       {
         pregunta: '¿Podéis lavar jerséis de punto o prendas delicadas sin encogerlas ni estropearlas?',
@@ -2385,7 +2385,7 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
       subtitulo:
         'Compara tiempo semanal, consumo de luz, humedad de Vigo y acabado real al externalizar tu colada diaria.',
       columnas: [
-        'Colada familiar Mimos (/colada-familiar-vigo)',
+        'Colada familiar Mimos',
         'Autoservicio con monedas (Vigo)',
         'Lavadora y tendal en casa',
       ],
@@ -2427,8 +2427,8 @@ export const SERVICIO_DETALLE_ENRIQUECIDO: Record<string, ServicioDetalleEnrique
     consejosTitulo: 'Qué entra en Colada Familiar y qué va por servicio especializado',
     consejos: [
       'En Colada Familiar entra tu ropa cotidiana lavable en agua que no requiere tratamiento individual de tintorería ni desmanchado complejo.',
-      'Trajes de chaqueta, vestidos de seda o fiesta, abrigos de paño y prendas con manchas difíciles se tratan aparte en Tintorería (/tintoreria-vigo) para proteger cada tejido.',
-      'Para edredones nórdicos, mantas gruesas, cortinas o estores de tela trabajamos lavado en gran formato en Textiles del Hogar (/textiles-hogar-vigo).',
+      'Trajes de chaqueta, vestidos de seda o fiesta, abrigos de paño y prendas con manchas difíciles se tratan aparte en Tintorería profesional para proteger cada tejido.',
+      'Para edredones nórdicos, mantas gruesas, cortinas o estores de tela trabajamos lavado en gran formato en Textiles del Hogar.',
     ],
     enlacesEspecializados: [
       {
@@ -2845,7 +2845,7 @@ export const SERVICIO_EMPRESAS_B2B_DATA = {
     {
       pregunta: '¿En esta misma página contratamos lavandería de apartamentos turísticos o limpieza de oficinas?',
       respuesta:
-        'No; esta página se centra exclusivamente en la lavandería y tintorería de vestuario laboral y lencería de peluquerías, clínicas, comercios y autónomos. Si gestionas pisos turísticos disponemos de sección propia en /limpieza-apartamentos-turisticos-vigo, y para limpieza de despachos o locales en /limpieza-profesional-vigo.',
+        'No; esta página se centra exclusivamente en la lavandería y tintorería de vestuario laboral y lencería de peluquerías, clínicas, comercios y autónomos. Si gestionas pisos turísticos disponemos de la sección «Apartamentos turísticos (VUT)», y para limpieza de despachos o locales contamos con «Limpieza profesional de oficinas y locales».',
     },
     {
       pregunta: '¿Compensa externalizar frente a lavar toallas o batas en la lavadora del local?',
@@ -3527,8 +3527,8 @@ export const LIMPIEZA_CASAS_DATA = {
   checklistNoIncluye: [
     'Limpiezas fin de obra tras reformas o retirada de restos de construcción.',
     'Limpieza de cristales exteriores en altura o trabajos verticales.',
-    'Limpieza de comunidades de vecinos, oficinas o locales (ver /limpieza-profesional-vigo).',
-    'Limpieza express de check-out o gestión de pisos turísticos VUT (ver /limpieza-apartamentos-turisticos-vigo).',
+    'Limpieza de comunidades de vecinos, oficinas o locales (sección de Limpieza Profesional B2B).',
+    'Limpieza express de check-out o gestión de pisos turísticos VUT (sección de Apartamentos Turísticos).',
     'Lavado de alfombras en nuestras tiendas propias (se realiza siempre vía especialista externo).',
     'Cuidado asistencial de personas, jardinería pesada o reparaciones domésticas.',
   ],
@@ -3606,7 +3606,7 @@ export const LIMPIEZA_CASAS_DATA = {
     {
       pregunta: '¿Puedo combinar la limpieza de la casa con colada, plancha, cortinas o alfombras?',
       respuesta:
-        'Sí. Puedes unir la limpieza doméstica con nuestra colada familiar o solo planchado (/colada-familiar-vigo y /planchado-vigo), lavado de edredones y cortinas con descuelgue en planta de Navia (/textiles-hogar-vigo) y recogida de alfombras, cuya limpieza técnica se realiza siempre mediante especialista externo y nunca en nuestras instalaciones propias.',
+        'Sí. Puedes unir la limpieza doméstica con nuestra colada familiar o servicio de solo planchado, lavado de edredones y cortinas con descuelgue en planta de Navia y recogida de alfombras, cuya limpieza técnica se realiza siempre mediante especialista externo y nunca en nuestras instalaciones propias.',
     },
   ] as ServicioFaqItem[],
 };

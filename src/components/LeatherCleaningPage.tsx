@@ -673,10 +673,23 @@ export const LeatherCleaningPage: React.FC<LeatherCleaningPageProps> = ({
           className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-white border-b border-slate-200/70"
         >
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2.5">
-              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                Valoración previa por foto · WhatsApp {CONTACT_INFO.whatsappNumber}
-              </p>
+            <div className="text-left sm:text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2.5">
+              <div className="flex flex-col items-start sm:items-center gap-2">
+                <img
+                  src="/images/ositos/osito-tintoreria.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={68}
+                  height={68}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 sm:w-[68px] sm:h-[68px] object-contain mix-blend-multiply shrink-0"
+                />
+                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                  Valoración previa por foto · WhatsApp {CONTACT_INFO.whatsappNumber}
+                </p>
+              </div>
               <h2
                 id="consultor-piel-heading"
                 className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"

@@ -91,6 +91,12 @@ const STORE_ROUTE_BY_ID: Record<string, string> = {
   'rua-venezuela': '/tienda-mimos-venezuela-vigo',
 };
 
+const SEWING_WORKSHOP_ADDRESSES = TIENDAS_PROPIAS.filter(
+  (t) => t.id === 'gregorio-espino' || t.id === 'rua-venezuela'
+)
+  .map((t) => t.direccion)
+  .join(' y ');
+
 interface CategoryVisualMeta {
   image: string;
   alt: string;
@@ -654,14 +660,27 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
 
                 {/* Bloque de Costura Propia sin borde lateral grueso */}
                 <article className="rounded-2xl border border-[#0C65A1]/25 bg-[#F4F9FE] p-6 space-y-4">
-                  <div className="flex items-start gap-2.5 text-[#0C65A1]">
-                    <Scissors
-                      className="w-4 h-4 shrink-0 mt-1"
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/images/ositos/osito-costura.webp"
+                      alt=""
                       aria-hidden="true"
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 object-contain mix-blend-multiply shrink-0"
                     />
-                    <p className="text-xs sm:text-sm font-semibold text-[#002147]">
-                      Modistería propia en Alcalde Gregorio Espino, 42 y Rúa de Venezuela, 29, Entreplanta
-                    </p>
+                    <div className="flex items-start gap-2 text-[#0C65A1]">
+                      <Scissors
+                        className="w-4 h-4 shrink-0 mt-1"
+                        aria-hidden="true"
+                      />
+                      <p className="text-xs sm:text-sm font-semibold text-[#002147] leading-snug">
+                        Modistería propia en {SEWING_WORKSHOP_ADDRESSES}
+                      </p>
+                    </div>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     Recepción también en Navia. Si el vestido requiere ajustar largo, asegurar un enganche en el tul o reponer una presilla de cola, no sale de nuestras manos:
@@ -734,10 +753,23 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
           className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-[#F4F9FE] border-b border-slate-200/70"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-10 space-y-2">
-              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                Orientación previa sin desplazarte cargando con el vestido
-              </p>
+            <div className="max-w-3xl mb-10 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/ositos/osito-tintoreria.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+                />
+                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                  Orientación previa con Mimo · WhatsApp {CONTACT_INFO.whatsappNumber}
+                </p>
+              </div>
               <h2
                 id="consultor-ceremonia-heading"
                 className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
@@ -745,7 +777,7 @@ export const BridalCeremonyPage: React.FC<BridalCeremonyPageProps> = ({
                 Envíanos 3 fotos por WhatsApp y te orientamos antes de traer tu prenda
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
-                Prepara tu mensaje en 20 segundos. Las fotos nos permiten darte orientación realista sobre el tratamiento y acordar el presupuesto exacto al ver el tejido en tienda.
+                Prepara tu mensaje en 20 segundos sin desplazarte cargando con el vestido. Las fotos nos permiten darte orientación realista y acordar el presupuesto exacto al ver el tejido en tienda.
               </p>
             </div>
 

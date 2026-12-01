@@ -702,10 +702,23 @@ export const HomeTextilesPage: React.FC<HomeTextilesPageProps> = ({
           className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-[#F4F9FE] border-b border-slate-200/70"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-10 space-y-2">
-              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
-                Consulta directa sin cargar con piezas grandes antes de saber presupuesto
-              </p>
+            <div className="max-w-3xl mb-10 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/ositos/osito-edredones.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+                />
+                <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                  Consulta directa con Mimo · WhatsApp {CONTACT_INFO.whatsappNumber}
+                </p>
+              </div>
               <h2
                 id="consultor-textiles-heading"
                 className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
@@ -713,7 +726,7 @@ export const HomeTextilesPage: React.FC<HomeTextilesPageProps> = ({
                 Prepara tu consulta por WhatsApp en 20 segundos
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
-                Elige la pieza, medida o modalidad y abre el chat con Mimo con todos los datos ordenados.
+                Elige la pieza, medida o modalidad y abre el chat con Mimo sin cargar antes con piezas grandes hasta confirmar valoración.
               </p>
             </div>
 

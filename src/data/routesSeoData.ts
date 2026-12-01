@@ -259,7 +259,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
     canonical: 'https://www.tintoreriamimos.es/limpieza-profesional-vigo',
     robots: 'index, follow',
     ogType: 'website',
-    ogImage: 'https://www.tintoreriamimos.es/images/articulos/personal-limpieza.jpg',
+    ogImage: 'https://www.tintoreriamimos.es/images/og/og-limpieza-profesional.jpg',
     breadcrumbName: 'Limpieza profesional en Vigo',
   },
   '/limpieza-casas-vigo': {
@@ -270,7 +270,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteMeta> = {
     canonical: 'https://www.tintoreriamimos.es/limpieza-casas-vigo',
     robots: 'index, follow',
     ogType: 'website',
-    ogImage: 'https://www.tintoreriamimos.es/images/articulos/personal-limpieza.jpg',
+    ogImage: 'https://www.tintoreriamimos.es/images/og/og-limpieza-casas.jpg',
     breadcrumbName: 'Limpieza de casas en Vigo',
     areaServed: [
       { '@type': 'City', name: 'Vigo' },

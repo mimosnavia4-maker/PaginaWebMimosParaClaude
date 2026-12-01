@@ -171,7 +171,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
         key={punto.id}
         className={`rounded-2xl bg-white p-6 sm:p-7 flex flex-col justify-between border transition-colors ${
           punto.tipo === 'tienda'
-            ? 'border-[#0F76BB]/25 shadow-[0_2px_18px_-8px_rgba(0,33,71,0.08)]'
+            ? 'border-[#0C65A1]/30'
             : 'border-slate-200/80'
         }`}
       >
@@ -481,7 +481,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                       className="w-full aspect-[16/10] lg:aspect-[4/4.6] object-cover"
                     />
                   ) : (
-                    <div className="w-full aspect-[16/10] lg:aspect-[4/4.6] bg-gradient-to-br from-[#F4F9FE] to-[#E6F1FC] flex flex-col items-center justify-center p-8 text-center text-[#002147]">
+                    <div className="w-full aspect-[16/10] lg:aspect-[4/4.6] bg-[#F4F9FE] flex flex-col items-center justify-center p-8 text-center text-[#002147]">
                       <Sparkles className="w-8 h-8 text-[#0C65A1] mb-2" aria-hidden="true" />
                       <p className="font-editorial-display text-lg font-medium">
                         Costura y composturas profesionales en Vigo
@@ -1185,7 +1185,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200/70 p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
+          <div className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-8 space-y-5">
             {/* 1. Tipo de arreglo (chips rápidos 1 toque + select sincronizado completo) */}
             <div className="space-y-2.5">
               <p className="text-xs font-semibold text-slate-700">

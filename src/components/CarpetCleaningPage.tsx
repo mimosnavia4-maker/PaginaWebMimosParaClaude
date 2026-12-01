@@ -818,7 +818,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200/80 text-slate-900 p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
+          <div className="rounded-2xl bg-white border border-slate-200/80 text-slate-900 p-5 sm:p-8 space-y-5">
             {/* Botones táctiles 1 toque: Qué necesitas */}
             <div className="space-y-2">
               <p className="text-xs font-semibold text-slate-700">
@@ -1030,7 +1030,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
               </div>
 
               {invalidMeasureNotice && (
-                <p className="text-xs text-amber-800 bg-[#FFFDF7] border border-amber-300/70 rounded-lg px-3 py-2">
+                <p className="text-xs text-[#9E440E] bg-[#FAF9F6] border border-[#9E440E]/30 rounded-xl px-3 py-2">
                   Introduce un valor válido en metros (entre 0,20 y 15 m) o en centímetros (entre 21 y 1500 cm), o pulsa «No la medí aún».
                 </p>
               )}

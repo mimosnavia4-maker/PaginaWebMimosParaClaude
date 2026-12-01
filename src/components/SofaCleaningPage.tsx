@@ -883,7 +883,7 @@ export const SofaCleaningPage: React.FC<SofaCleaningPageProps> = ({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200/80 text-slate-900 p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-6">
+          <div className="rounded-2xl bg-white border border-slate-200/80 text-slate-900 p-5 sm:p-8 space-y-6">
             {/* Paso 1: Pieza principal (1 toque) */}
             <div className="space-y-2.5">
               <p className="text-xs font-semibold text-slate-700">

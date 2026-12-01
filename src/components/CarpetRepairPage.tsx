@@ -628,7 +628,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Configurador táctil mobile-first */}
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-[0_6px_30px_-14px_rgba(0,33,71,0.08)] space-y-5">
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-8 space-y-5">
               {/* 1. Modalidad (1 toque) */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-slate-700">
@@ -954,8 +954,8 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0C65A1]">
                     Referencia rápida de partes de la alfombra
                   </p>
-                  <div className="rounded-lg bg-white border border-slate-200/80 p-3 flex items-center justify-between gap-3">
-                    <div className="relative flex-1 min-w-[140px] border border-dashed border-[#0C65A1] rounded-md bg-[#FAF9F6] px-3 py-3 text-center">
+                  <div className="rounded-xl bg-white border border-slate-200/80 p-3 flex items-center justify-between gap-3">
+                    <div className="relative flex-1 min-w-[140px] border border-dashed border-[#0C65A1] rounded-xl bg-[#FAF9F6] px-3 py-3 text-center">
                       <span className="block text-[10px] font-mono font-semibold text-[#0C65A1] uppercase">
                         ↑ Cabecera / Flecos
                       </span>

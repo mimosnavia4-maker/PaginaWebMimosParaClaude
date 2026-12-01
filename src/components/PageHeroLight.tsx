@@ -25,6 +25,7 @@ export interface PageHeroLightProps {
     href: string;
     icon?: React.ReactNode;
     isInternalRoute?: boolean;
+    onClick?: () => void;
   };
   image?: {
     src: string;
@@ -63,6 +64,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
 
   const handleSecondaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!secondaryAction) return;
+    secondaryAction.onClick?.();
     if (secondaryAction.href.startsWith('#')) {
       e.preventDefault();
       const targetId = secondaryAction.href.slice(1);

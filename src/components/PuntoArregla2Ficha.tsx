@@ -1,34 +1,4 @@
-import React, { useState } from 'react';
-import { Dialog } from './Dialog';
-import {
-  Phone,
-  MessageCircle,
-  MapPin,
-  Clock,
-  Sparkles,
-  Scissors,
-  CheckCircle2,
-  Navigation,
-  Car,
-  Store,
-  ExternalLink,
-  ShieldCheck,
-  X,
-  Share2,
-  Calendar,
-  CreditCard,
-  Bus,
-  ChevronDown,
-  Shirt,
-  Maximize2,
-  Check,
-  Truck,
-  Heart,
-  Layers,
-  HelpCircle,
-  ArrowRight,
-  Handshake,
-} from 'lucide-react';
+import React from 'react';
 import {
   REGISTROS_PUNTOS,
   PuntoRegistro,
@@ -37,6 +7,7 @@ import {
 } from '../data/mimosData';
 import { ZONAS_SEO_LOCAL } from '../data/zonasSeoData';
 import { getStoreStatusById } from '../utils/storeStatus';
+import { EstablishmentSheet } from './EstablishmentSheet';
 
 interface PuntoArregla2FichaProps {
   onNavigate?: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -53,961 +24,383 @@ export const PuntoArregla2Ficha: React.FC<PuntoArregla2FichaProps> = ({
     REGISTROS_PUNTOS.find((p: PuntoRegistro) => p.id === 'punto-ponteareas') ??
     REGISTROS_PUNTOS[1];
 
-  const [activeTabPhoto, setActiveTabPhoto] = useState<'fachada1' | 'interior' | 'fachada2'>('fachada1');
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [copiedShare, setCopiedShare] = useState(false);
-  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
-
-  const photos = {
-    fachada1: {
-      url: '/images/arregla2-ponteareas/fachada-arregla2-ponteareas.webp',
-      width: 1200,
-      height: 670,
-      titulo: 'Fachada Principal y Rótulo Oficial',
-      subtitulo: 'Entrada y rótulo de Arregla2 en C/ Argentina, 4 (Ponteareas).',
-      tag: 'Fachada Principal',
-      detalle:
-        'Acceso a cota cero en el centro urbano de Ponteareas. Punto colaborador oficial de Tintorería Mimos con recepción directa de tintorería y taller de costura in situ.',
-    },
-    interior: {
-      url: '/images/arregla2-ponteareas/interior-taller-arregla2-ponteareas.webp',
-      width: 1200,
-      height: 670,
-      titulo: 'Interior: Taller de Costura y Mostrador',
-      subtitulo: 'Mostrador de atención al público, taller de confección y recepción de prendas.',
-      tag: 'Taller In Situ & Mostrador',
-      detalle:
-        'Taller artesanal de costura equipado con maquinaria profesional donde se reciben tus prendas para tintorería, colada o alfombras, y se realizan composturas y arreglos textiles con toma de medidas directa.',
-    },
-    fachada2: {
-      url: '/images/arregla2-ponteareas/escaparate-arregla2-ponteareas.webp',
-      width: 1200,
-      height: 670,
-      titulo: 'Perspectiva Exterior y Escaparate',
-      subtitulo: 'Escaparate y visibilidad comercial de Arregla2 en C/ Argentina (O Condado).',
-      tag: 'Escaparate y Acceso',
-      detalle:
-        'Ubicación céntrica y muy cómoda en O Condado para depositar y retirar prendas con facilidad, evitando desplazamientos innecesarios a Vigo.',
-    },
-  };
-
   const storeStatus = getStoreStatusById('punto-ponteareas');
   const whatsappUrl = buildMimoWhatsAppUrl(
     'Hola, Mimo. Quiero hacer una consulta sobre el punto colaborador de Arregla2 en Ponteareas (C/ Argentina, 4).'
   );
   const mapsUrl = buildGoogleMapsUrl(punto);
 
-  const handleShare = () => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(window.location.origin + '/zonas/ponteareas')
-        .then(() => {
-          setCopiedShare(true);
-          setTimeout(() => setCopiedShare(false), 2500);
-        })
-        .catch(() => {});
-    }
-  };
-
-  const preguntasFrecuentes =
-    ZONAS_SEO_LOCAL.find((z) => z.url === '/zonas/ponteareas')?.preguntasFrecuentes ?? [];
+  const faqItems = (
+    ZONAS_SEO_LOCAL.find((z) => z.url === '/zonas/ponteareas')?.preguntasFrecuentes ?? []
+  ).map((item) => ({
+    question: item.pregunta,
+    answer: item.respuesta,
+  }));
 
   return (
-    <div className="space-y-10 animate-fadeIn text-[#002147]">
-      {/* Botón de cierre superior si es modal */}
-      {isModal && onClose && (
-        <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-slate-200 bg-[#F4F9FE]">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#002147] uppercase tracking-wider">
-              Ficha del Establecimiento Colaborador
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-11 h-11 inline-flex items-center justify-center rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[#002147] transition-colors cursor-pointer"
-            aria-label="Cerrar ficha"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
-      {/* Lightbox / Visor de Fotos a Pantalla Completa con Dialog accesible */}
-      <Dialog
-        isOpen={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-        ariaLabel="Visor de fotografía a pantalla completa"
-        maxWidthClass="max-w-4xl"
-        className="bg-white border-slate-200"
-      >
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(false)}
-          className="absolute top-4 right-4 z-20 w-11 h-11 inline-flex items-center justify-center rounded-full bg-white/95 hover:bg-white text-[#002147] border border-slate-200 shadow-md transition-colors cursor-pointer"
-          aria-label="Cerrar visor"
-        >
-          <X className="w-5 h-5" />
-        </button>
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-[#F4F9FE] flex items-center justify-center">
-          {!failedPhotos[activeTabPhoto] ? (
-            <img
-              src={photos[activeTabPhoto].url}
-              alt={photos[activeTabPhoto].titulo}
-              width={photos[activeTabPhoto].width}
-              height={photos[activeTabPhoto].height}
-              referrerPolicy="no-referrer"
-              onError={() => setFailedPhotos((prev) => ({ ...prev, [activeTabPhoto]: true }))}
-              className="max-h-[75dvh] w-full object-contain"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F4F9FE] text-[#002147]">
-              <Handshake className="w-10 h-10 text-[#0C65A1] mb-3" />
-              <p className="text-sm font-bold">{photos[activeTabPhoto].titulo}</p>
-              <p className="text-xs text-slate-600 mt-1 max-w-md">{photos[activeTabPhoto].subtitulo}</p>
-            </div>
-          )}
-        </div>
-        <div className="p-4 sm:p-6 bg-white border-t border-slate-200 text-[#002147]">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#EDF5FD] text-[#0C65A1]">
-              {photos[activeTabPhoto].tag}
-            </span>
-            <span className="text-xs text-slate-600">
-              Punto Colaborador Oficial Mimos · Ponteareas (O Condado)
-            </span>
-          </div>
-          <p className="text-base sm:text-lg font-bold text-[#002147]">{photos[activeTabPhoto].titulo}</p>
-          <p className="text-xs sm:text-sm text-slate-700 mt-1">{photos[activeTabPhoto].subtitulo}</p>
-          <p className="text-xs text-slate-600 mt-2 border-t border-slate-200 pt-2">
-            {photos[activeTabPhoto].detalle}
-          </p>
-        </div>
-      </Dialog>
-
-      {/* 1. CABECERA HERO CON FOTOGRAFÍA REAL Y ACCIONES RÁPIDAS */}
-      <section className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-          {/* Columna Izquierda: Galería Interactiva con Fotos Reales */}
-          <div className="lg:col-span-7 flex flex-col justify-between bg-[#F4F9FE]">
-            {/* Foto Activa Grande con Zoom */}
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden group bg-[#EDF5FD]">
-              {!failedPhotos[activeTabPhoto] ? (
-                <img
-                  src={photos[activeTabPhoto].url}
-                  alt={photos[activeTabPhoto].titulo}
-                  width={photos[activeTabPhoto].width}
-                  height={photos[activeTabPhoto].height}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedPhotos((prev) => ({ ...prev, [activeTabPhoto]: true }))}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F4F9FE] to-[#EDF5FD] text-[#002147]">
-                  <Handshake className="w-10 h-10 text-[#0C65A1] mb-2" />
-                  <p className="text-sm font-bold">{photos[activeTabPhoto].titulo}</p>
-                  <p className="text-xs text-slate-600 mt-1 max-w-md">{photos[activeTabPhoto].subtitulo}</p>
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-transparent to-black/15 pointer-events-none" />
-
-              {/* Botón flotante para ampliar foto */}
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#002147] text-xs font-bold shadow-md transition-colors cursor-pointer border border-slate-200"
-                title="Ampliar foto a pantalla completa"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-[#0C65A1]" />
-                <span className="hidden sm:inline">Ampliar</span>
-              </button>
-
-              {/* Tags flotantes sobre la foto */}
-              <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10 pr-24">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-extrabold bg-white/95 text-[#002147] border border-slate-200 shadow-sm">
-                  <Handshake className="w-3.5 h-3.5 text-[#0C65A1]" />
-                  Punto Colaborador Mimos · Taller In Situ
-                </span>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F76BB] text-white shadow-sm">
-                  {photos[activeTabPhoto].tag}
-                </span>
-              </div>
-
-              {/* Leyenda al pie de foto */}
-              <div className="absolute bottom-4 left-4 right-4 text-white z-10 pointer-events-none">
-                <p className="text-sm sm:text-base font-extrabold drop-shadow-md">
-                  {photos[activeTabPhoto].titulo}
-                </p>
-                <p className="text-xs text-slate-100 drop-shadow-sm mt-0.5 line-clamp-2">
-                  {photos[activeTabPhoto].subtitulo}
-                </p>
-              </div>
-            </div>
-
-            {/* Selector de Fotografías en Miniatura */}
-            <div className="p-3 bg-[#F4F9FE] border-t border-slate-200 flex items-center gap-2 overflow-x-auto">
-              <span className="text-xs font-bold text-[#002147] pl-1 shrink-0">Fotos reales:</span>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('fachada1')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'fachada1'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <span>1. Fachada & Rótulo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('interior')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'interior'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <span>2. Mostrador & Taller</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTabPhoto('fachada2')}
-                className={`flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border cursor-pointer ${
-                  activeTabPhoto === 'fachada2'
-                    ? 'bg-[#0F76BB] text-white border-[#0F76BB] shadow-xs'
-                    : 'bg-white text-[#002147] border-slate-300 hover:bg-[#EDF5FD]'
-                }`}
-              >
-                <span>3. Escaparate & Acceso</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Columna Derecha: Datos Operativos y Acciones Rápidas */}
-          <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-white">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-bold text-[#0C65A1] uppercase tracking-wider">
-                  Punto Colaborador Oficial · Ponteareas
-                </span>
-                <span
-                  className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold ${
-                    storeStatus.isOpen
-                      ? 'bg-emerald-50 text-[#147A3E] border border-emerald-200'
-                      : 'bg-slate-100 text-slate-700 border border-slate-200'
-                  }`}
-                >
-                  {storeStatus.isOpen ? 'Abierto ahora' : 'Cerrado en este momento'}
-                </span>
-              </div>
-
-              {isModal ? (
-                <h2
-                  id="modal-ficha-titulo"
-                  className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight"
-                >
-                  Arregla2 (Ponteareas)
-                </h2>
-              ) : (
-                <h1 className="text-2xl sm:text-3xl font-black text-[#002147] tracking-tight">
-                  Tintorería, lavandería y costura Mimos en Ponteareas (Arregla2)
-                </h1>
-              )}
-              <p className="text-sm font-semibold text-slate-600 mt-1">
-                Punto Oficial Tintorería Mimos y Taller de Costura en O Condado
-              </p>
-
-              <div className="mt-4 space-y-2 text-xs">
-                <p className="text-[#002147] flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                  <span>
-                    <strong>C/ Argentina, 4</strong>, 36860 Ponteareas (Pontevedra).
-                  </span>
-                </p>
-
-                <div className="p-3 rounded-2xl bg-[#F4F9FE] border border-slate-200 space-y-2">
-                  <div className="flex items-start gap-2 text-slate-700">
-                    <Car className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Aparcamiento & Acceso:</strong> En el casco urbano de Ponteareas, con zonas de parada y estacionamiento en calles aledañas para entrega y recogida ágil.
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2 text-slate-700">
-                    <Clock className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Horario Comercial:</strong> L-V 09:30-13:30 y 16:00-19:30 · Sábados 09:30-13:30.
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Acciones de Contacto Rápido */}
-            <div className="space-y-3 pt-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-extrabold text-sm py-3 px-4 rounded-xl shadow-sm transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>WhatsApp de Mimos</span>
-                </a>
-                <a
-                  href={`tel:+34${punto.telefono}`}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-white/95 hover:bg-[#002147] text-[#002147] hover:text-white font-extrabold text-sm py-3 px-4 rounded-xl border border-[#002147] transition-colors group tabular-nums"
-                >
-                  <Phone className="w-4 h-4 text-[#0C65A1] group-hover:text-white transition-colors shrink-0" />
-                  <span>Llamar: {punto.telefonos_mostrados}</span>
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#F4F9FE] hover:bg-[#EDF5FD] text-[#002147] border border-slate-300 font-bold text-xs py-2.5 px-3 rounded-xl transition-colors"
-                >
-                  <Navigation className="w-3.5 h-3.5 text-[#0C65A1]" />
-                  <span>Cómo llegar (Ruta en Google Maps)</span>
-                  <ExternalLink className="w-3 h-3 opacity-70" />
-                </a>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#002147] hover:bg-[#EDF5FD] transition-colors cursor-pointer"
-                  title="Copiar enlace de Ponteareas"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-[#0C65A1]" />
-                  <span className="hidden sm:inline">{copiedShare ? '¡Copiado!' : 'Compartir'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. PUNTOS FUERTES Y VALORES DIFERENCIALES DE LA TIENDA */}
-      <section aria-labelledby="seccion-ventajas" className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <h2 id="seccion-ventajas" className="sr-only">Ventajas y características de Arregla2 Ponteareas</h2>
-
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div className="w-9 h-9 rounded-xl bg-[#EDF5FD] text-[#0C65A1] flex items-center justify-center mb-3">
-            <Scissors className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[#002147]">Taller Propio In Situ</h3>
-            <p className="text-xs text-slate-600 mt-1">
-              Modistería y costura en la propia tienda con maquinaria para bajos exprés (preguntando antes en taller) y arreglos a medida.
-            </p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#147A3E] flex items-center justify-center mb-3">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[#002147]">Horario Comercial</h3>
-            <p className="text-xs text-slate-600 mt-1">
-              Mañana y tarde de lunes a viernes, y sábados por la mañana para tu comodidad en O Condado.
-            </p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div className="w-9 h-9 rounded-xl bg-[#EDF5FD] text-[#0C65A1] flex items-center justify-center mb-3">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[#002147]">Punto Oficial Mimos</h3>
-            <p className="text-xs text-slate-600 mt-1">
-              Recepción de tintorería, trajes, vestidos y edredones (a nuestra central de Vigo) y alfombras (con taller especialista).
-            </p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[#002147]">Garantía y Mismo Precio</h3>
-            <p className="text-xs text-slate-600 mt-1">
-              Mismas tarifas oficiales que en Vigo, resguardo numerado y custodia garantizada.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. HORARIO DETALLADO Y TALLER IN SITU DE COSTURA */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Bloque 1: Horario Detallado Semanal */}
-        <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDF5FD] text-[#0C65A1] flex items-center justify-center">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#002147]">
-                    Horario de Atención al Público
-                  </h3>
-                  <p className="text-xs text-slate-600">Atención directa en mostrador</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-slate-200 flex justify-between items-center">
-                <div>
-                  <span className="font-extrabold text-[#002147]">Lunes a Viernes</span>
-                  <p className="text-[11px] text-slate-600">Jornada habitual</p>
-                </div>
-                <div className="text-right font-mono font-bold text-[#002147] tabular-nums">
-                  <div>09:30 – 13:30</div>
-                  <div>16:00 – 19:30</div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-slate-200 flex justify-between items-center">
-                <div>
-                  <span className="font-extrabold text-[#002147]">Sábados</span>
-                  <p className="text-[11px] text-slate-600">Mañanas</p>
-                </div>
-                <span className="font-mono font-bold text-[#002147] tabular-nums">
-                  09:30 – 13:30
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-slate-200 flex justify-between items-center text-slate-500">
-                <div>
-                  <span className="font-medium">Domingos</span>
-                  <p className="text-[11px] text-slate-500">Descanso semanal</p>
-                </div>
-                <span className="font-bold text-slate-500">Cerrado</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-200 space-y-2">
-            <div className="flex items-center gap-2 text-xs text-slate-700">
-              <CreditCard className="w-4 h-4 text-[#0C65A1] shrink-0" />
-              <span><strong>Formas de pago:</strong> Efectivo y Tarjeta (sin Bizum).</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-700">
-              <ShieldCheck className="w-4 h-4 text-[#147A3E] shrink-0" />
-              <span><strong>Resguardo oficial:</strong> Entrega con justificante numerado garantizado.</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bloque 2: Taller Propio de Costura y Modistería In Situ */}
-        <div className="lg:col-span-7 bg-gradient-to-br from-[#F4F9FE] to-[#EDF5FD] rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0F76BB] text-white flex items-center justify-center">
-                  <Scissors className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#002147]">
-                    Taller Propio de Modistería & Costura In Situ
-                  </h3>
-                  <p className="text-xs text-slate-600">
-                    Maquinaria y confección experta en el propio taller de Arregla2 en Ponteareas
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-extrabold bg-[#0F76BB] text-white">
-                Servicio Confirmado
-              </span>
-            </div>
-
-            <p className="text-xs text-slate-700 leading-relaxed mb-4">
-              En <strong>Arregla2 (Ponteareas)</strong> cuentas con servicio in situ de composturas de ropa y arreglos textiles con toma de medidas directa, combinado con la recepción para el cuidado integral de tintorería, edredones y colada de Mimos en toda la comarca de O Condado.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {[
-                { tit: 'Bajos y bastillas de pantalón', desc: 'Acabado original en vaqueros, dobladillo invisible en trajes de vestir, faldas y abrigos.' },
-                { tit: 'Cambio de cremalleras y botones', desc: 'Cremalleras metálicas, invisibles o reforzadas en cazadoras, anoraks, vestidos y pantalones.' },
-                { tit: 'Ajuste de talla y cintura', desc: 'Estrechar o ensanchar prendas, meter laterales y adaptar trajes y vestidos a tu silueta.' },
-                { tit: 'Zurcidos y rotos', desc: 'Reparación de descosidos, costuras abiertas, rotos y refuerzos textiles.' },
-                { tit: 'Textiles del hogar', desc: 'Ajuste de cortinas, cojines, dobladillos de mantelería y composturas domésticas.' },
-                { tit: 'Recepción directa de tintorería', desc: 'Entrega de trajes, vestidos de fiesta, abrigos, edredones y alfombras para Mimos.' },
-              ].map((elem, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-start gap-2.5"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-extrabold text-[#002147] leading-tight">
-                      {elem.tit}
-                    </p>
-                    <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
-                      {elem.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {onNavigate && (
-            <div className="mt-5 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-slate-700 font-medium">
-                ¿Buscas más información sobre tipos de arreglos?
-              </span>
-              <a
-                href="/arreglos-de-ropa-vigo"
-                onClick={(e) => onNavigate('/arreglos-de-ropa-vigo', e)}
-                className="min-h-[44px] inline-flex items-center gap-1 text-xs font-bold text-[#0C65A1] hover:underline"
-              >
-                <span>Ver sección completa de Arreglos de Ropa</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 4. GUÍA COMPLETA DE SERVICIOS DISPONIBLES EN ESTE PUNTO */}
-      <section aria-labelledby="seccion-servicios" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-1 rounded-md text-xs font-black bg-[#EDF5FD] text-[#0C65A1]">
-              Catálogo de Mostrador
-            </span>
-            <span className="text-xs font-bold text-slate-600">100% Confirmado en Ponteareas</span>
-          </div>
-          <h2 id="seccion-servicios" className="text-xl sm:text-2xl font-black text-[#002147] tracking-tight">
-            Servicios de Tintorería y Costura en Arregla2
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl mt-1">
-            Recepción directa en mostrador para particulares y familias de Ponteareas, Mondariz, Salvaterra de Miño, As Neves y O Condado. Sin desplazamientos a Vigo y con la máxima garantía de Tintorería Mimos.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Tarjeta 1: Tintorería y Trajes */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0F76BB] text-white flex items-center justify-center">
-                  <Shirt className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Tintorería y Limpieza en Seco
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Trajes de chaqueta, americanas, abrigos de lana, gabardinas, cazadoras y vestidos delicados tratados en la central de Mimos en Vigo.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Desmanchado manual especializado</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Planchado profesional con entrega en percha y funda</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta 2: Edredones y Ropa de Cama */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0F76BB] text-white flex items-center justify-center">
-                  <Layers className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Edredones Nórdicos y Mantas
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Lavado e higienización térmica de edredones de pluma, plumón y fibras sintéticas, con secado controlado para esponjar el relleno natural.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Tratamiento bactericida y antiácaros</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Embolsado higiénico listo para guardar</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta 3: Alfombras */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[#1FA855] text-[#002147] flex items-center justify-center">
-                  <Car className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Punto Receptor de Alfombras
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Deja tus alfombras de lana, sintéticas o pelo largo en Arregla2 Ponteareas. Las medimos y coordinamos su limpieza con taller especialista colaborador.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Desempolvado y limpieza profunda</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Ahorra el viaje con la alfombra en coche hasta Vigo</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta 4: Colada Familiar y Planchado */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0F76BB] text-white flex items-center justify-center">
-                  <Clock className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Colada Familiar & Planchado
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Servicio por coladas y planchado profesional de camisas y prendas de uso diario. Ropa limpia, doblada y lista para colocar en el armario.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Camisas planchadas en percha impecables</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Detergentes hipoalergénicos de alta calidad</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta 5: Taller de Costura In Situ */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center">
-                  <Scissors className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Taller de Costura In Situ
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Toma de medidas, prueba de prendas, corte de bajos, ajuste de cinturas y sustitución de cremalleras realizado directamente en el establecimiento de Ponteareas.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Atención artesanal personalizada</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Rapidez y acabados precisos</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta 6: Coordinación y Envío a Domicilio */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[#1FA855] text-[#002147] flex items-center justify-center">
-                  <Truck className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-extrabold text-[#002147]">
-                  Coordinación de Entrega a Domicilio
-                </h3>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                ¿Prefieres dejar tus prendas en Arregla2 pero recibirlas en tu casa de Ponteareas, Mondariz, Salvaterra o Vigo cuando estén listas? Podemos coordinar la entrega directa por WhatsApp.
-              </p>
-            </div>
-            <ul className="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-3">
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Horarios concertados con antelación</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#147A3E] shrink-0" />
-                <span>Furgoneta propia acondicionada para prendas colgadas</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. TABLA DE TIEMPOS Y PLAZOS ORIENTATIVOS DE ENTREGA */}
-      <section aria-labelledby="seccion-plazos" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Calendar className="w-4 h-4 text-[#0C65A1]" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0C65A1]">
-                Planificación Transparente
-              </span>
-            </div>
-            <h2 id="seccion-plazos" className="text-lg sm:text-xl font-black text-[#002147]">
-              Plazos Orientativos de Entrega en Arregla2 (Ponteareas)
-            </h2>
-          </div>
-          <span className="text-xs text-slate-600">
-            Aviso instantáneo por WhatsApp al estar listo tu pedido
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-extrabold uppercase text-[#002147]">
-                <th className="py-3 px-3">Servicio / Tipo de Prenda</th>
-                <th className="py-3 px-3">Plazo Estándar</th>
-                <th className="py-3 px-3">Servicio Express Disponible</th>
-                <th className="py-3 px-3">Detalle Operativo</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              <tr>
-                <td className="py-3 px-3 font-bold text-[#002147]">
-                  Bajos de pantalón y ajustes sencillos
-                </td>
-                <td className="py-3 px-3 text-slate-700 font-semibold tabular-nums">24 a 48 horas</td>
-                <td className="py-3 px-3">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                    Consultar en taller
-                  </span>
-                </td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">
-                  Taller de costura in situ en Ponteareas.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 px-3 font-bold text-[#002147]">
-                  Trajes de chaqueta, americanas y vestidos
-                </td>
-                <td className="py-3 px-3 text-slate-700 font-semibold tabular-nums">48 a 72 horas</td>
-                <td className="py-3 px-3">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EDF5FD] text-[#0C65A1] border border-[#0F76BB]/20">
-                    Bajo consulta
-                  </span>
-                </td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">
-                  Desmanchado manual y planchado artesanal en central.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 px-3 font-bold text-[#002147]">
-                  Edredones nórdicos y mantas de invierno
-                </td>
-                <td className="py-3 px-3 text-slate-700 font-semibold tabular-nums">3 a 5 días laborables</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">Según carga de secado</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">
-                  Secado lento para devolver volumen al relleno.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 px-3 font-bold text-[#002147]">
-                  Limpieza e higienizado de alfombras
-                </td>
-                <td className="py-3 px-3 text-slate-700 font-semibold tabular-nums">7 a 10 días laborables</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">No aplicable</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">
-                  Desempolvado mecánico y secado en túnel termocontrolado.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 px-3 font-bold text-[#002147]">
-                  Cremalleras y composturas complejas
-                </td>
-                <td className="py-3 px-3 text-slate-700 font-semibold tabular-nums">3 a 5 días laborables</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">Consultar en mostrador</td>
-                <td className="py-3 px-3 text-[11px] text-slate-600">
-                  Prueba de ajuste in situ si es necesario.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* 6. CÓMO LLEGAR, TRANSPORTE Y APARCAMIENTO DETALLADO */}
-      <section aria-labelledby="seccion-llegar" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Navigation className="w-4 h-4 text-[#0C65A1]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0C65A1]">
-              Accesibilidad y Transporte
-            </span>
-          </div>
-          <h2 id="seccion-llegar" className="text-xl sm:text-2xl font-black text-[#002147]">
-            Cómo Llegar a Arregla2 en Ponteareas
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Situado en C/ Argentina, 4, en el corazón comercial de Ponteareas, con rápida conexión con Mondariz, Salvaterra, As Neves, O Porriño y la A-52.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Tarjeta Coche y Aparcamiento */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#1FA855] text-[#002147] flex items-center justify-center">
-                <Car className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-extrabold text-[#002147]">En Coche Particular</h3>
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              Zonas de estacionamiento y parada en las calles aledañas a C/ Argentina y plazas del centro urbano.
-            </p>
-            <p className="text-[11px] text-slate-600">
-              Facilidad para una parada breve al dejar o retirar bultos voluminosos (alfombras, edredones).
-            </p>
-          </div>
-
-          {/* Tarjeta Autobús Interurbano */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#0F76BB] text-white flex items-center justify-center">
-                <Bus className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-extrabold text-[#002147]">En Autobús (O Condado)</h3>
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              Conexión directa con la estación de autobuses de Ponteareas y líneas comarcales de Vigo, Mondariz y Salvaterra.
-            </p>
-            <p className="text-[11px] text-slate-600">
-              A escasos minutos a pie desde las principales paradas urbanas.
-            </p>
-          </div>
-
-          {/* Tarjeta A Pie */}
-          <div className="p-5 rounded-2xl bg-[#F7F6F2] border border-slate-200 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#0F76BB] text-white flex items-center justify-center">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-extrabold text-[#002147]">A Pie por Ponteareas</h3>
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              En pleno casco urbano y área comercial, accesible a pie desde las principales calles peatonales y centros educativos.
-            </p>
-            <p className="text-[11px] text-slate-600">
-              Acceso a cota cero a pie de calle, muy cómodo y sin barreras.
-            </p>
-          </div>
-        </div>
-
-        {/* Banner CTA Google Maps */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#EDF5FD] border border-[#0F76BB]/25 text-[#002147] flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h4 className="text-sm sm:text-base font-bold text-[#002147]">¿Quieres que tu navegador te guíe hasta la puerta?</h4>
-            <p className="text-xs text-slate-700 tabular-nums">
-              Coordenadas GPS: 42.17522, -8.507028 · C/ Argentina, 4, Ponteareas
-            </p>
-          </div>
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center gap-2 bg-[#0F76BB] hover:bg-[#0B5C94] text-white text-xs font-black py-2.5 px-4 rounded-xl transition-colors shadow-xs"
-          >
-            <Navigation className="w-4 h-4" />
-            <span>Abrir en Google Maps</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </section>
-
-      {/* 7. PREGUNTAS FRECUENTES (FAQ) DE PONTEAREAS */}
-      <section aria-labelledby="seccion-faq" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <HelpCircle className="w-4 h-4 text-[#0C65A1]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#0C65A1]">
-            Respuestas Claras
-          </span>
-        </div>
-        <h2 id="seccion-faq" className="text-xl sm:text-2xl font-black text-[#002147]">
-          Preguntas Frecuentes sobre el Punto Arregla2 en Ponteareas
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Todo lo que necesitas saber para entregar tus prendas o encargar arreglos de costura en O Condado.
-        </p>
-
-        <div className="divide-y divide-slate-200 mt-4">
-          {preguntasFrecuentes.map((item, index) => (
-            <details key={index} className="group py-3 sm:py-4">
-              <summary className="w-full min-h-[44px] py-2 flex items-center justify-between text-left gap-4 font-bold text-xs sm:text-sm text-[#002147] hover:text-[#0F76BB] transition-colors cursor-pointer list-none">
-                <span className="flex items-start gap-2">
-                  <span className="text-[#0C65A1] font-black tabular-nums">{index + 1}.</span>
-                  <span>{item.pregunta}</span>
-                </span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 group-open:text-[#0C65A1] transition-transform shrink-0" />
-              </summary>
-              <div className="mt-2.5 pl-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <p>{item.respuesta}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* 8. CERCANÍA, CONFIANZA Y CONTACTO DIRECTO */}
-      <section aria-labelledby="seccion-confianza" className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#F4F9FE] to-[#EDF5FD] border border-slate-200 text-[#002147] shadow-sm relative overflow-hidden">
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div className="md:col-span-8 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold bg-white text-[#0C65A1] border border-[#0F76BB]/25">
-              <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-              La tecnología de Mimos con la atención cercana de Arregla2
-            </span>
-            <h2 id="seccion-confianza" className="text-xl sm:text-2xl font-black text-[#002147]">
-              Cuidado textil profesional y taller de costura en Ponteareas (O Condado)
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              En Arregla2 (C/ Argentina, 4) dispones del servicio conjunto de costura in situ y los procesos de tintorería e higienización de Tintorería Mimos con la comodidad de estar en tu propia localidad.
-            </p>
-          </div>
-
-          <div className="md:col-span-4 flex flex-col gap-2.5">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Consultar ahora con Mimo</span>
-            </a>
-            <a
-              href={`tel:+34${punto.telefono}`}
-              className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-white/95 hover:bg-[#002147] text-[#002147] hover:text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl border border-[#002147] transition-colors group tabular-nums"
-            >
-              <Phone className="w-4 h-4 text-[#0C65A1] group-hover:text-white transition-colors" />
-              <span>Llamar al {punto.telefonos_mostrados}</span>
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+    <EstablishmentSheet
+      onNavigate={onNavigate}
+      isModal={isModal}
+      onClose={onClose}
+      modalLabel="Ficha del Establecimiento Colaborador"
+      establishmentKindLabel="Punto Colaborador Mimos · Taller In Situ"
+      heroEyebrow="Punto Colaborador Oficial · Ponteareas"
+      isOpen={storeStatus.isOpen}
+      statusText={storeStatus.statusText}
+      pageTitle="Tintorería, lavandería y costura Mimos en Ponteareas (Arregla2)"
+      modalTitle="Arregla2 (Ponteareas)"
+      subtitle="Punto Oficial Tintorería Mimos y Taller de Costura en O Condado"
+      lightboxSubtitle="Punto Colaborador Oficial Mimos · Ponteareas (O Condado)"
+      fallbackIcon="handshake"
+      photos={[
+        {
+          id: 'fachada1',
+          buttonLabel: '1. Fachada & Rótulo',
+          url: '/images/arregla2-ponteareas/fachada-arregla2-ponteareas.webp',
+          width: 1200,
+          height: 670,
+          titulo: 'Fachada Principal y Rótulo Oficial',
+          subtitulo: 'Entrada y rótulo de Arregla2 en C/ Argentina, 4 (Ponteareas).',
+          tag: 'Fachada Principal',
+          detalle:
+            'Acceso a cota cero en el centro urbano de Ponteareas. Punto colaborador oficial de Tintorería Mimos con recepción directa de tintorería y taller de costura in situ.',
+        },
+        {
+          id: 'interior',
+          buttonLabel: '2. Mostrador & Taller',
+          url: '/images/arregla2-ponteareas/interior-taller-arregla2-ponteareas.webp',
+          width: 1200,
+          height: 670,
+          titulo: 'Interior: Taller de Costura y Mostrador',
+          subtitulo: 'Mostrador de atención al público, taller de confección y recepción de prendas.',
+          tag: 'Taller In Situ & Mostrador',
+          detalle:
+            'Taller artesanal de costura equipado con maquinaria profesional donde se reciben tus prendas para tintorería, colada o alfombras, y se realizan composturas y arreglos textiles con toma de medidas directa.',
+        },
+        {
+          id: 'fachada2',
+          buttonLabel: '3. Escaparate & Acceso',
+          url: '/images/arregla2-ponteareas/escaparate-arregla2-ponteareas.webp',
+          width: 1200,
+          height: 670,
+          titulo: 'Perspectiva Exterior y Escaparate',
+          subtitulo: 'Escaparate y visibilidad comercial de Arregla2 en C/ Argentina (O Condado).',
+          tag: 'Escaparate y Acceso',
+          detalle:
+            'Ubicación céntrica y muy cómoda en O Condado para depositar y retirar prendas con facilidad, evitando desplazamientos innecesarios a Vigo.',
+        },
+      ]}
+      addressNode={
+        <>
+          <strong>C/ Argentina, 4</strong>, 36860 Ponteareas (Pontevedra).
+        </>
+      }
+      quickInfoBox={[
+        {
+          icon: 'car',
+          content: (
+            <>
+              <strong>Aparcamiento & Acceso:</strong> En el casco urbano de Ponteareas, con zonas de
+              parada y estacionamiento en calles aledañas para entrega y recogida ágil.
+            </>
+          ),
+        },
+        {
+          icon: 'clock',
+          content: (
+            <>
+              <strong>Horario Comercial:</strong> L-V 09:30-13:30 y 16:00-19:30 · Sábados
+              09:30-13:30.
+            </>
+          ),
+        },
+      ]}
+      whatsappUrl={whatsappUrl}
+      whatsappButtonLabel="WhatsApp de Mimos"
+      phoneHref={`+34${punto.telefono}`}
+      phoneDisplay={punto.telefonos_mostrados}
+      mapsUrl={mapsUrl}
+      mapsButtonLabel="Cómo llegar (Ruta en Google Maps)"
+      shareUrlPath="/zonas/ponteareas"
+      shareButtonTitle="Copiar enlace de Ponteareas"
+      highlightsSectionAriaLabel="Ventajas y características de Arregla2 Ponteareas"
+      highlights={[
+        {
+          icon: 'scissors',
+          title: 'Taller Propio In Situ',
+          description:
+            'Modistería y costura en la propia tienda con maquinaria para bajos exprés (preguntando antes en taller) y arreglos a medida.',
+        },
+        {
+          icon: 'clock',
+          title: 'Horario Comercial',
+          description:
+            'Mañana y tarde de lunes a viernes, y sábados por la mañana para tu comodidad en O Condado.',
+        },
+        {
+          icon: 'sparkles',
+          title: 'Punto Oficial Mimos',
+          description:
+            'Recepción de tintorería, trajes, vestidos y edredones (a nuestra central de Vigo) y alfombras (con taller especialista).',
+        },
+        {
+          icon: 'shield',
+          title: 'Garantía y Mismo Precio',
+          description:
+            'Mismas tarifas oficiales que en Vigo, resguardo numerado y custodia garantizada.',
+        },
+      ]}
+      scheduleTitle="Horario de Atención al Público"
+      scheduleSubtitle="Atención directa en mostrador"
+      scheduleRows={[
+        {
+          day: 'Lunes a Viernes',
+          note: 'Jornada habitual',
+          hours: ['09:30 – 13:30', '16:00 – 19:30'],
+        },
+        {
+          day: 'Sábados',
+          note: 'Mañanas',
+          hours: ['09:30 – 13:30'],
+        },
+        {
+          day: 'Domingos',
+          note: 'Descanso semanal',
+          hours: ['Cerrado'],
+          muted: true,
+        },
+      ]}
+      scheduleFooterNotes={[
+        {
+          type: 'payment',
+          content: (
+            <>
+              <strong>Formas de pago:</strong> Efectivo y Tarjeta (consulta en mostrador otros medios
+              disponibles).
+            </>
+          ),
+        },
+        {
+          type: 'receipt',
+          content: (
+            <>
+              <strong>Resguardo oficial:</strong> Entrega con justificante numerado garantizado.
+            </>
+          ),
+        },
+      ]}
+      atelierPanel={{
+        icon: 'scissors',
+        title: 'Taller Propio de Modistería & Costura In Situ',
+        subtitle:
+          'Maquinaria y confección experta en el propio taller de Arregla2 en Ponteareas',
+        badgeLabel: 'Servicio Confirmado',
+        description: (
+          <>
+            En <strong>Arregla2 (Ponteareas)</strong> cuentas con servicio in situ de composturas
+            de ropa y arreglos textiles con toma de medidas directa, combinado con la recepción para
+            el cuidado integral de tintorería, edredones y colada de Mimos en toda la comarca de O
+            Condado.
+          </>
+        ),
+        items: [
+          {
+            title: 'Bajos y bastillas de pantalón',
+            description:
+              'Acabado original en vaqueros, dobladillo invisible en trajes de vestir, faldas y abrigos.',
+          },
+          {
+            title: 'Cambio de cremalleras y botones',
+            description:
+              'Cremalleras metálicas, invisibles o reforzadas en cazadoras, anoraks, vestidos y pantalones.',
+          },
+          {
+            title: 'Ajuste de talla y cintura',
+            description:
+              'Estrechar o ensanchar prendas, meter laterales y adaptar trajes y vestidos a tu silueta.',
+          },
+          {
+            title: 'Zurcidos y rotos',
+            description: 'Reparación de descosidos, costuras abiertas, rotos y refuerzos textiles.',
+          },
+          {
+            title: 'Textiles del hogar',
+            description:
+              'Ajuste de cortinas, cojines, dobladillos de mantelería y composturas domésticas.',
+          },
+          {
+            title: 'Recepción directa de tintorería',
+            description:
+              'Entrega de trajes, vestidos de fiesta, abrigos, edredones y alfombras para Mimos.',
+          },
+        ],
+        footer: {
+          kind: 'link',
+          text: '¿Buscas más información sobre tipos de arreglos?',
+          linkHref: '/arreglos-de-ropa-vigo',
+          linkLabel: 'Ver sección completa de Arreglos de Ropa',
+          closeModalOnNavigate: true,
+        },
+      }}
+      servicesSection={{
+        kicker: 'Catálogo de Mostrador',
+        verifiedLabel: '100% Confirmado en Ponteareas',
+        title: 'Servicios de Tintorería y Costura en Arregla2',
+        intro:
+          'Recepción directa en mostrador para particulares y familias de Ponteareas, Mondariz, Salvaterra de Miño, As Neves y O Condado. Sin desplazamientos a Vigo y con la máxima garantía de Tintorería Mimos.',
+        cards: [
+          {
+            icon: 'shirt',
+            title: 'Tintorería y Limpieza en Seco',
+            description:
+              'Trajes de chaqueta, americanas, abrigos de lana, gabardinas, cazadoras y vestidos delicados tratados en la central de Mimos en Vigo.',
+            bullets: [
+              'Desmanchado manual especializado',
+              'Planchado profesional con entrega en percha y funda',
+            ],
+          },
+          {
+            icon: 'layers',
+            title: 'Edredones Nórdicos y Mantas',
+            description:
+              'Lavado e higienización térmica de edredones de pluma, plumón y fibras sintéticas, con secado controlado para esponjar el relleno natural.',
+            bullets: [
+              'Tratamiento bactericida y antiácaros',
+              'Embolsado higiénico listo para guardar',
+            ],
+          },
+          {
+            icon: 'car',
+            title: 'Punto Receptor de Alfombras',
+            description:
+              'Deja tus alfombras de lana, sintéticas o pelo largo en Arregla2 Ponteareas. Las medimos y coordinamos su limpieza con taller especialista colaborador.',
+            bullets: [
+              'Desempolvado y limpieza profunda',
+              'Ahorra el viaje con la alfombra en coche hasta Vigo',
+            ],
+          },
+          {
+            icon: 'clock',
+            title: 'Colada Familiar & Planchado',
+            description:
+              'Servicio por coladas y planchado profesional de camisas y prendas de uso diario. Ropa limpia, doblada y lista para colocar en el armario.',
+            bullets: [
+              'Camisas planchadas en percha impecables',
+              'Detergentes hipoalergénicos de alta calidad',
+            ],
+          },
+          {
+            icon: 'scissors',
+            title: 'Taller de Costura In Situ',
+            description:
+              'Toma de medidas, prueba de prendas, corte de bajos, ajuste de cinturas y sustitución de cremalleras realizado directamente en el establecimiento de Ponteareas.',
+            bullets: ['Atención artesanal personalizada', 'Rapidez y acabados precisos'],
+          },
+          {
+            icon: 'truck',
+            title: 'Coordinación de Entrega a Domicilio',
+            description:
+              '¿Prefieres dejar tus prendas en Arregla2 pero recibirlas en tu casa de Ponteareas, Mondariz, Salvaterra o Vigo cuando estén listas? Podemos coordinar la entrega directa por WhatsApp.',
+            bullets: [
+              'Horarios concertados con antelación',
+              'Furgoneta propia acondicionada para prendas colgadas',
+            ],
+          },
+        ],
+      }}
+      planningSection={{
+        eyebrow: 'Operativa Transparente',
+        title: 'Qué Tratamos en Arregla2 y Cómo Se Gestiona Cada Encargo',
+        rightNote: 'Plazo exacto confirmado en mostrador o por WhatsApp según prenda y ruta',
+        columns: {
+          col1: 'Servicio / Tipo de Prenda',
+          col2: 'Dónde se procesa',
+          col3: 'Modalidad',
+          col4: 'Detalle Operativo',
+        },
+        rows: [
+          {
+            service: 'Bajos, cremalleras y composturas de costura',
+            primaryValue: 'Taller in situ (Arregla2)',
+            badgeText: 'En la propia tienda',
+            badgeTone: 'success',
+            detail: 'Toma de medidas, prueba y confección artesanal directa en Ponteareas.',
+          },
+          {
+            service: 'Trajes de chaqueta, americanas y vestidos',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Ruta oficial Mimos',
+            badgeTone: 'info',
+            detail: 'Desmanchado manual, limpieza según etiqueta y planchado profesional en central.',
+          },
+          {
+            service: 'Edredones nórdicos, mantas y cortinas',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Ruta oficial Mimos',
+            badgeTone: 'info',
+            detail: 'Lavado de gran capacidad y secado lento para devolver volumen al relleno.',
+          },
+          {
+            service: 'Limpieza e higienizado de alfombras',
+            primaryValue: 'Taller especialista colaborador',
+            secondaryText: 'Recepción en Ponteareas',
+            detail: 'Medición en tienda; desempolvado mecánico, lavado plano y secado controlado.',
+          },
+          {
+            service: 'Colada familiar y planchado de camisas',
+            primaryValue: 'Central Mimos Navia',
+            badgeText: 'Ruta oficial Mimos',
+            badgeTone: 'info',
+            detail: 'Lavado higienizante, secado completo y doblado o planchado en percha.',
+          },
+        ],
+      }}
+      directionsSection={{
+        eyebrow: 'Accesibilidad y Transporte',
+        title: 'Cómo Llegar a Arregla2 en Ponteareas',
+        intro:
+          'Situado en C/ Argentina, 4, en el corazón comercial de Ponteareas, con rápida conexión con Mondariz, Salvaterra, As Neves, O Porriño y la A-52.',
+        cards: [
+          {
+            icon: 'car',
+            title: 'En Coche Particular',
+            paragraph1:
+              'Zonas de estacionamiento y parada en las calles aledañas a C/ Argentina y plazas del centro urbano.',
+            paragraph2:
+              'Facilidad para una parada breve al dejar o retirar bultos voluminosos (alfombras, edredones).',
+          },
+          {
+            icon: 'bus',
+            title: 'En Autobús (O Condado)',
+            paragraph1:
+              'Conexión directa con la estación de autobuses de Ponteareas y líneas comarcales de Vigo, Mondariz y Salvaterra.',
+            paragraph2: 'A escasos minutos a pie desde las principales paradas urbanas.',
+          },
+          {
+            icon: 'map-pin',
+            title: 'A Pie por Ponteareas',
+            paragraph1:
+              'En pleno casco urbano y área comercial, accesible a pie desde las principales calles peatonales y centros educativos.',
+            paragraph2: 'Acceso a cota cero a pie de calle, muy cómodo y sin barreras.',
+          },
+        ],
+        gpsTitle: '¿Quieres que tu navegador te guíe hasta la puerta?',
+        gpsSubtitle: 'Coordenadas GPS: 42.17522, -8.507028 · C/ Argentina, 4, Ponteareas',
+      }}
+      faqSection={{
+        title: 'Preguntas Frecuentes sobre el Punto Arregla2 en Ponteareas',
+        subtitle:
+          'Todo lo que necesitas saber para entregar tus prendas o encargar arreglos de costura en O Condado.',
+        items: faqItems,
+      }}
+      closingSection={{
+        eyebrow: 'La tecnología de Mimos con la atención cercana de Arregla2',
+        title: 'Cuidado textil profesional y taller de costura en Ponteareas (O Condado)',
+        description:
+          'En Arregla2 (C/ Argentina, 4) dispones del servicio conjunto de costura in situ y los procesos de tintorería e higienización de Tintorería Mimos con la comodidad de estar en tu propia localidad.',
+        whatsappLabel: 'Consultar ahora con Mimo',
+        ositoSrc: '/images/ositos/osito-costura.webp',
+      }}
+    />
   );
 };

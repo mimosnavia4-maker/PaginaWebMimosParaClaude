@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
+  ArrowUpRight,
   Building2,
   Check,
   CheckCircle2,
-  ChevronDown,
   Copy,
   FileText,
-  HelpCircle,
   MapPin,
   MessageCircle,
   Phone,
   ShieldCheck,
+  Store,
   Truck,
 } from 'lucide-react';
 import { SERVICIO_EMPRESAS_B2B_DATA } from '../data/servicePagesData';
@@ -31,6 +30,27 @@ import { PageHeroLight } from './PageHeroLight';
 interface BusinessLaundryPageProps {
   onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
+
+const PROFESSIONAL_NAV_LINKS = [
+  { href: '/limpieza-profesional-vigo', label: 'Limpieza profesional B2B' },
+  {
+    href: '/limpieza-apartamentos-turisticos-vigo',
+    label: 'Apartamentos turísticos (VUT)',
+  },
+  { href: '/servicios-empresas', label: 'Lavandería para empresas' },
+  { href: '/limpieza-casas-vigo', label: 'Casas y pisos particulares' },
+  { href: '/limpieza-sofas-vigo', label: 'Sofás y colchones a domicilio' },
+  {
+    href: '/limpieza-incendios-siniestros-vigo',
+    label: 'Incendios y siniestros',
+  },
+];
+
+const STORE_ROUTE_BY_ID: Record<string, string> = {
+  'as-teixugueiras': '/tienda-mimos-navia-vigo',
+  'gregorio-espino': '/tienda-mimos-gregorio-espino-vigo',
+  'rua-venezuela': '/tienda-mimos-venezuela-vigo',
+};
 
 const SECTORES_FORMULARIO = [
   'Peluquería, barbería o centro de estética (toallas, capas, kimonos, batas)',
@@ -52,19 +72,34 @@ const FRECUENCIAS_B2B = [
   'Encargo puntual',
 ] as const;
 
-export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavigate }) => {
+export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({
+  onNavigate,
+}) => {
   const [nombreEmpresa, setNombreEmpresa] = useState('');
   const [telefono, setTelefono] = useState('');
   const [sector, setSector] = useState<string>(SECTORES_FORMULARIO[0]);
-  const [modalidadEntrega, setModalidadEntrega] = useState<string>(MODALIDADES_ENTREGA_B2B[0]);
+  const [modalidadEntrega, setModalidadEntrega] = useState<string>(
+    MODALIDADES_ENTREGA_B2B[0]
+  );
   const [frecuencia, setFrecuencia] = useState<string>(FRECUENCIAS_B2B[0]);
   const [detalles, setDetalles] = useState('');
   const [facturaCif, setFacturaCif] = useState(true);
   const [aceptoPrivacidad, setAceptoPrivacidad] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [preparedReady, setPreparedReady] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
+    'idle'
+  );
+  const whatsappReadyRef = useRef<HTMLAnchorElement | null>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const buildQuoteMessage = () => {
     const lines = [
@@ -74,7 +109,9 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
       `Sector: ${sector}`,
       `Entrega / Recogida: ${modalidadEntrega}`,
       `Frecuencia estimada: ${frecuencia}`,
-      `Facturación mensual con CIF: ${facturaCif ? 'Sí, la necesito' : 'No de momento / a valorar'}`,
+      `Facturación mensual con CIF: ${
+        facturaCif ? 'Sí, la necesito' : 'No de momento / a valorar'
+      }`,
     ];
     if (detalles.trim()) {
       lines.push(`Prendas, volumen y barrio en Vigo: ${detalles.trim()}`);
@@ -87,25 +124,49 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
   const handlePrepareQuote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombreEmpresa.trim() || !telefono.trim()) {
-      setErrorMsg('Por favor, indica el nombre de tu negocio o contacto y un teléfono.');
+      setErrorMsg(
+        'Por favor, indica el nombre de tu negocio o contacto y un teléfono.'
+      );
       return;
     }
     if (!aceptoPrivacidad) {
-      setErrorMsg('Debes aceptar la política de privacidad para preparar tu solicitud.');
+      setErrorMsg(
+        'Debes aceptar la política de privacidad para preparar tu solicitud.'
+      );
       return;
     }
     setErrorMsg('');
     setPreparedReady(true);
+    setCopyStatus('idle');
     trackFormPrepared('/servicios-empresas', 'quote_empresas');
+    requestAnimationFrame(() => {
+      whatsappReadyRef.current?.focus({ preventScroll: true });
+    });
   };
 
   const handleCopy = async () => {
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
     try {
+      if (
+        !navigator.clipboard ||
+        typeof navigator.clipboard.writeText !== 'function'
+      ) {
+        throw new Error('Clipboard API unavailable');
+      }
       await navigator.clipboard.writeText(buildQuoteMessage());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      setCopyStatus('copied');
+      copyTimeoutRef.current = window.setTimeout(
+        () => setCopyStatus('idle'),
+        3000
+      );
     } catch {
-      // ignore clipboard errors
+      setCopyStatus('error');
+      copyTimeoutRef.current = window.setTimeout(
+        () => setCopyStatus('idle'),
+        4500
+      );
     }
   };
 
@@ -113,23 +174,57 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
     <main
       id="main-content"
       tabIndex={-1}
-      className="focus:outline-hidden bg-white text-slate-900 border-b border-slate-200"
+      className="font-editorial-body focus:outline-hidden bg-white text-slate-900"
     >
-      {/* 1. Cabecera luminosa B2B */}
+      {/* Sub-navegación editorial entre divisiones profesionales */}
+      <nav
+        aria-label="Áreas profesionales de Tintorería Mimos"
+        className="bg-white border-b border-slate-200/80"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-0.5 py-0.5 text-xs sm:text-sm">
+            {PROFESSIONAL_NAV_LINKS.map((item) => {
+              const isActive = item.href === '/servicios-empresas';
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => onNavigate(item.href, e)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`inline-flex items-center min-h-[44px] py-2 border-b-2 whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? 'border-[#002147] text-[#002147] font-semibold'
+                      : 'border-transparent text-slate-600 hover:text-[#0C65A1] font-medium'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      {/* 1. Cabecera editorial B2B */}
       <PageHeroLight
+        editorial={true}
+        compactMobile={true}
         breadcrumbs={[
           { label: 'Inicio', href: '/' },
           { label: 'Lavandería para empresas' },
         ]}
         onNavigate={onNavigate}
-        kicker={SERVICIO_EMPRESAS_B2B_DATA.badgeSuperior}
+        kicker="Lavandería y tintorería B2B en Vigo · Planta propia en Navia"
         title={SERVICIO_EMPRESAS_B2B_DATA.h1}
         description={SERVICIO_EMPRESAS_B2B_DATA.subtitulo}
+        mobileDescription="Lavado, secado y planchado de tus propias toallas, batas y uniformes en Navia en carros separados, sin renting ni permanencia y con factura mensual con CIF."
         note={SERVICIO_EMPRESAS_B2B_DATA.microResumenHero}
+        mobileNoteLabel="Nota sobre servicio y facturación"
+        mobileNoteHideLabel="Ocultar nota sobre servicio y facturación"
         whatsappHref={buildMimoWhatsAppUrl(
           'Hola, Mimo. Escribo desde la web de empresas. Quiero valorar el lavado de las propias prendas de mi negocio en Vigo (lotes separados, sin renting).'
         )}
-        whatsappLabel="Pedir valoración por WhatsApp con Mimo"
+        whatsappLabel="Pedir valoración con Mimo"
         onWhatsAppClick={() =>
           trackWhatsAppClick('/servicios-empresas', 'empresas_hero', {
             service_id: 'servicios-empresas',
@@ -138,69 +233,136 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
         secondaryAction={{
           label: `Llamar al ${CONTACT_INFO.phoneDisplay}`,
           href: CONTACT_INFO.phoneHref,
-          icon: <Phone className="w-4 h-4 text-[#0C65A1] group-hover:text-white" aria-hidden="true" />,
+          icon: (
+            <Phone className="w-4 h-4 text-[#0C65A1]" aria-hidden="true" />
+          ),
           isInternalRoute: false,
+          onClick: () => trackPhoneClick('/servicios-empresas', 'empresas_hero'),
+        }}
+        image={{
+          src: '/images/navia/planta-planchado-mimos-navia-vigo.webp',
+          alt: 'Planta propia de lavandería y planchas de vapor de Tintorería Mimos en Navia, Vigo',
+          caption:
+            'Planta propia en Navia (C/ Teixugueiras, 11, bajo 9): lavado separado por cliente, secado integral frente al clima de Vigo y acabado en planchas de vapor.',
+          fallbackTitle: 'Lavandería para empresas en Vigo',
+          fallbackSubtitle:
+            'Planta propia en Navia · Carros separados · Factura mensual CIF',
         }}
         extraContent={
-          <div className="pt-1">
+          <div className="pt-0.5">
             <a
               href="#presupuesto-empresas"
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#0C65A1] hover:text-[#002147] underline-offset-4 hover:underline"
+              onClick={(e) => {
+                e.preventDefault();
+                document
+                  .getElementById('presupuesto-empresas')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0C65A1] hover:text-[#002147] underline-offset-4 hover:underline"
             >
               <span>Preparar consulta guiada para Mimo</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
         }
       />
 
       {/* 1B. Ventajas directas para tu negocio */}
-      <section className="py-10 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0C65A1] font-bold mb-5">
+      <section
+        aria-labelledby="ventajas-directas-heading"
+        className="py-10 sm:py-12 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <h2
+            id="ventajas-directas-heading"
+            className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0C65A1]"
+          >
             <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Ventaja directa para tu negocio en Vigo</span>
-          </div>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <CheckCircle2 className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" aria-hidden="true" />
+            <article className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <CheckCircle2
+                className="w-4 h-4 text-[#13733B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span>
-                <strong className="text-[#002147]">Tus propias prendas, sin renting:</strong> no alquilas lencería ajena ni pierdes tus toallas o batas bordadas.
+                <strong className="font-semibold text-[#002147]">
+                  Tus propias prendas, sin renting:
+                </strong>{' '}
+                no alquilas lencería ajena ni pierdes tus toallas o batas bordadas.
               </span>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <CheckCircle2 className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" aria-hidden="true" />
+            </article>
+            <article className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <CheckCircle2
+                className="w-4 h-4 text-[#13733B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span>
-                <strong className="text-[#002147]">Carros separados y marcado:</strong> aislamos cargas por cliente y marcamos piezas repetidas para evitar pérdidas.
+                <strong className="font-semibold text-[#002147]">
+                  Carros separados y marcado:
+                </strong>{' '}
+                aislamos cargas por cliente y marcamos piezas repetidas para evitar pérdidas.
               </span>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <CheckCircle2 className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" aria-hidden="true" />
+            </article>
+            <article className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <CheckCircle2
+                className="w-4 h-4 text-[#13733B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span>
-                <strong className="text-[#002147]">Secado completo para Vigo:</strong> olvídate del olor a humedad y de tender en el local en invierno.
+                <strong className="font-semibold text-[#002147]">
+                  Secado completo para Vigo:
+                </strong>{' '}
+                olvídate del olor a humedad y de tender en el local en invierno.
               </span>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <CheckCircle2 className="w-4 h-4 text-[#147A3E] shrink-0 mt-0.5" aria-hidden="true" />
+            </article>
+            <article className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <CheckCircle2
+                className="w-4 h-4 text-[#13733B] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span>
-                <strong className="text-[#002147]">Sin permanencia y factura con CIF:</strong> pagas solo por lo enviado y eliges 3 tiendas o recogida concertada.
+                <strong className="font-semibold text-[#002147]">
+                  Sin permanencia y factura CIF:
+                </strong>{' '}
+                pagas solo por lo enviado y eliges 3 tiendas o recogida concertada.
               </span>
-            </div>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* 2. BLOQUE VERTICALES: Sectores que cuidamos */}
-      <section className="py-12 lg:py-18 bg-[#F7F6F2] border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-10 space-y-2">
-            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#0C65A1]">
-              Navia, Gregorio Espino, Vigo centro y rutas concertadas · Prendas propias de tu negocio
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+      {/* 2. Sectores que cuidamos */}
+      <section
+        aria-labelledby="sectores-b2b-heading"
+        className="py-12 sm:py-16 lg:py-22 bg-[#FAF9F6] border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-3xl space-y-2.5">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/ositos/osito-lavanderia-negocios.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+              />
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                Navia, Gregorio Espino, Vigo centro y rutas concertadas · Prendas propias
+              </p>
+            </div>
+            <h2
+              id="sectores-b2b-heading"
+              className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+            >
               {SERVICIO_EMPRESAS_B2B_DATA.sectoresTitulo}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
               {SERVICIO_EMPRESAS_B2B_DATA.sectoresSubtitulo}
             </p>
           </div>
@@ -209,25 +371,27 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
             {SERVICIO_EMPRESAS_B2B_DATA.sectores.map((sec) => (
               <article
                 key={sec.id}
-                className="rounded-xl border border-slate-200 bg-white p-6 sm:p-7 flex flex-col justify-between shadow-2xs"
+                className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6"
               >
                 <div className="space-y-4">
-                  <div>
-                    <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#0C65A1] mb-1">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium text-[#0C65A1]">
                       {sec.etiqueta}
                     </p>
-                    <h3 className="text-xl font-extrabold text-[#002147]">
+                    <h3 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147] tracking-[-0.015em]">
                       {sec.titulo}
                     </h3>
+                    <p className="text-sm text-slate-600 leading-[1.65]">
+                      {sec.descripcion}
+                    </p>
                   </div>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {sec.descripcion}
-                  </p>
-
-                  <ul className="space-y-2.5 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700">
+                  <ul className="divide-y divide-slate-200/70 border-t border-slate-200/70 pt-1 text-xs sm:text-sm text-slate-700">
                     {sec.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
+                      <li
+                        key={item}
+                        className="py-2.5 flex items-start gap-2.5 leading-relaxed"
+                      >
                         <CheckCircle2
                           className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5"
                           aria-hidden="true"
@@ -238,19 +402,26 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                   </ul>
                 </div>
 
-                <div className="pt-5 mt-6 border-t border-slate-200">
+                <div className="pt-4 border-t border-slate-200/80">
                   <a
                     href={buildMimoWhatsAppUrl(sec.whatsappTexto)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() =>
-                      trackWhatsAppClick('/servicios-empresas', 'empresas_sector_card', {
-                        service_id: `empresas:${sec.id}`,
-                      })
+                      trackWhatsAppClick(
+                        '/servicios-empresas',
+                        'empresas_sector_card',
+                        {
+                          service_id: `empresas:${sec.id}`,
+                        }
+                      )
                     }
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#1FA855] hover:bg-[#25B860] text-[#002147] text-xs sm:text-sm font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <MessageCircle
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>Consultar este sector con Mimo</span>
                   </a>
                 </div>
@@ -260,17 +431,23 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
         </div>
       </section>
 
-      {/* 3. BLOQUE PRUEBA TÉCNICA REAL EN PLANTA PROPIA DE NAVIA */}
-      <section className="py-12 lg:py-18 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* 3. Proceso real en planta propia de Navia */}
+      <section
+        aria-labelledby="proceso-planta-heading"
+        className="py-12 sm:py-16 lg:py-22 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-3xl space-y-2">
-            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#0C65A1]">
+            <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
               Planta propia en Navia · Control directo de principio a fin
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+            <h2
+              id="proceso-planta-heading"
+              className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+            >
               {SERVICIO_EMPRESAS_B2B_DATA.procesoPlantaTitulo}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-[1.65]">
               {SERVICIO_EMPRESAS_B2B_DATA.procesoPlantaSubtitulo}
             </p>
           </div>
@@ -279,12 +456,12 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
             {SERVICIO_EMPRESAS_B2B_DATA.procesoPlanta.map((paso) => (
               <article
                 key={paso.numero}
-                className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 space-y-2.5"
+                className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-5 space-y-2"
               >
-                <p className="text-xs font-mono font-bold text-[#0C65A1] tabular-nums">
-                  PASO {paso.numero}
+                <p className="text-xs font-mono font-medium text-[#0C65A1] tabular-nums">
+                  Paso {paso.numero}
                 </p>
-                <h3 className="text-base font-extrabold text-[#002147] leading-snug">
+                <h3 className="font-editorial-display text-lg font-medium text-[#002147] leading-snug">
                   {paso.titulo}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -296,29 +473,38 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
         </div>
       </section>
 
-      {/* 4. BLOQUE FILTRADO POSITIVO Y EXCLUSIVIDAD OPERATIVA */}
-      <section className="py-12 lg:py-18 bg-[#EDF5FD] border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* 4. Filtrado positivo y exclusividad operativa (sin border-t-4) */}
+      <section
+        aria-labelledby="exclusividad-b2b-heading"
+        className="py-12 sm:py-16 lg:py-22 bg-[#F4F9FE] border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-3xl space-y-2">
-            <p className="text-xs font-mono uppercase tracking-wider text-[#0C65A1] font-bold flex items-center gap-1.5">
+            <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Alternativa cercana frente a la gran lavandería industrial</span>
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+            <h2
+              id="exclusividad-b2b-heading"
+              className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+            >
               {SERVICIO_EMPRESAS_B2B_DATA.exclusividadTitulo}
             </h2>
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-700 leading-[1.65]">
               {SERVICIO_EMPRESAS_B2B_DATA.exclusividadSubtitulo}
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {SERVICIO_EMPRESAS_B2B_DATA.exclusividadPuntos.map((punto) => (
+            {SERVICIO_EMPRESAS_B2B_DATA.exclusividadPuntos.map((punto, idx) => (
               <article
                 key={punto.id}
-                className="rounded-xl border border-slate-200 border-t-4 border-t-[#0F76BB] bg-white p-6 sm:p-7 space-y-2.5"
+                className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 space-y-2.5"
               >
-                <h3 className="text-lg font-extrabold text-[#002147] leading-snug">
+                <p className="text-xs font-mono font-medium text-[#0C65A1] tabular-nums">
+                  0{idx + 1}
+                </p>
+                <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147] leading-snug">
                   {punto.titulo}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -330,18 +516,22 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
         </div>
       </section>
 
-      {/* 5. BLOQUE LOGÍSTICA EN VIGO + FORMULARIO CUALIFICADOR B2B */}
+      {/* 5. Logística en Vigo + 3 Tiendas propias + Formulario cualificador B2B */}
       <section
         id="presupuesto-empresas"
-        className="py-12 lg:py-18 bg-[#F7F6F2] border-b border-slate-200"
+        aria-labelledby="logistica-b2b-heading"
+        className="scroll-mt-20 py-12 sm:py-16 lg:py-22 bg-[#FAF9F6] border-b border-slate-200/70"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-3xl space-y-2">
-            <p className="text-xs font-mono uppercase tracking-wider font-bold text-[#0C65A1] flex items-center gap-1.5">
+            <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] flex items-center gap-1.5">
               <Truck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Logística flexible y facturación fiscal</span>
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance">
+            <h2
+              id="logistica-b2b-heading"
+              className="font-editorial-display text-2xl sm:text-3xl lg:text-4xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
+            >
               {SERVICIO_EMPRESAS_B2B_DATA.ventajasTitulo}
             </h2>
           </div>
@@ -351,12 +541,12 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
             {SERVICIO_EMPRESAS_B2B_DATA.ventajas.map((v) => (
               <article
                 key={v.numero}
-                className="rounded-xl border border-slate-200 bg-white p-6 space-y-2.5"
+                className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-2.5"
               >
-                <p className="text-xs font-mono font-bold text-[#0C65A1] tabular-nums">
-                  {v.numero} · LOGÍSTICA
+                <p className="text-xs font-mono font-medium text-[#0C65A1] tabular-nums">
+                  {v.numero} · Logística
                 </p>
-                <h3 className="text-base sm:text-lg font-extrabold text-[#002147] leading-snug">
+                <h3 className="font-editorial-display text-lg font-medium text-[#002147] leading-snug">
                   {v.titulo}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -370,13 +560,13 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
             {/* Columna izquierda: Las 3 tiendas propias en Vigo */}
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-extrabold text-[#002147]">
+                <h3 className="font-editorial-display text-xl font-medium text-[#002147]">
                   Nuestras 3 tiendas propias en Vigo
                 </h3>
                 <a
                   href="/puntos-mimos"
                   onClick={(e) => onNavigate('/puntos-mimos', e)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0C65A1] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline shrink-0"
                 >
                   <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Ver mapa</span>
@@ -389,62 +579,88 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
               <div className="space-y-3">
                 {TIENDAS_PROPIAS.map((t) => {
                   const storeUrl =
-                    t.id === 'as-teixugueiras'
-                      ? '/tienda-mimos-navia-vigo'
-                      : t.id === 'gregorio-espino'
-                      ? '/tienda-mimos-gregorio-espino-vigo'
-                      : t.id === 'rua-venezuela'
-                      ? '/tienda-mimos-venezuela-vigo'
-                      : '/zonas/vigo';
+                    STORE_ROUTE_BY_ID[t.id] || '/puntos-mimos';
+                  const cleanTel = `tel:+34${t.telefono.replace(/\s+/g, '')}`;
 
                   return (
-                    <div
+                    <article
                       key={t.id}
-                      className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col gap-1.5"
+                      className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-2"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-extrabold text-[#002147]">
-                          {t.nombre_mostrado}
-                        </span>
+                      <h4 className="text-sm sm:text-base font-semibold text-[#002147]">
+                        {t.nombre_mostrado}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-600">
+                        {t.direccion} · {t.codigo_postal} {t.localidad}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {t.horario.resumen}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                        <a
+                          href={cleanTel}
+                          onClick={() =>
+                            trackPhoneClick(
+                              '/servicios-empresas',
+                              `empresas_store_${t.id}`
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#002147] hover:text-[#0C65A1] tabular-nums"
+                        >
+                          <Phone
+                            className="w-3.5 h-3.5 text-[#0C65A1] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{t.telefonos_mostrados}</span>
+                        </a>
                         <a
                           href={storeUrl}
                           onClick={(e) => onNavigate(storeUrl, e)}
-                          className="text-xs font-bold text-[#0C65A1] hover:underline shrink-0"
+                          className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline shrink-0"
                         >
-                          Ver ficha →
+                          <span>Ver ficha de tienda →</span>
                         </a>
                       </div>
-                      <p className="text-xs text-slate-600">
-                        {t.direccion} · {t.codigo_postal} {t.localidad}
-                      </p>
-                      <p className="text-xs text-slate-600">
-                        {t.horario.resumen} · Tel. {t.telefonos_mostrados}
-                      </p>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             </div>
 
-            {/* Columna derecha: Formulario rápido cualificador */}
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0C65A1] mb-2">
-                <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Solicitud B2B sin compromiso · Respuesta directa por WhatsApp</span>
+            {/* Columna derecha: Formulario cualificador B2B */}
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 space-y-5">
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/images/ositos/osito-lavanderia.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-14 h-14 object-contain mix-blend-multiply shrink-0"
+                  />
+                  <p className="text-xs sm:text-sm font-semibold text-[#0C65A1] flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Solicitud B2B sin compromiso · WhatsApp directo</span>
+                  </p>
+                </div>
+                <h3 className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]">
+                  Prepara tu consulta de empresa para Mimo
+                </h3>
+                <p className="text-sm text-slate-600 leading-[1.65]">
+                  Indícanos tu sector, el tipo de prendas y cómo prefieres organizar la entrega para enviárselo estructurado a Mimo y darte una valoración ajustada a tu rotación.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#002147] mb-2">
-                Prepara tu consulta de empresa para Mimo
-              </h3>
-              <p className="text-sm text-slate-600 mb-6">
-                Indícanos tu sector, el tipo de prendas y cómo prefieres organizar la entrega para enviárselo estructurado a Mimo y darte una valoración ajustada a tu rotación.
-              </p>
 
               <form onSubmit={handlePrepareQuote} noValidate className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="emp-nombre"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Nombre o empresa *
                     </label>
@@ -462,13 +678,13 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                         setPreparedReady(false);
                       }}
                       placeholder="Ej.: Peluquería X / Clínica Y"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="emp-telefono"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Teléfono *
                     </label>
@@ -487,7 +703,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                         setPreparedReady(false);
                       }}
                       placeholder="Ej.: 600 123 456"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                 </div>
@@ -495,7 +711,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                 <div>
                   <label
                     htmlFor="emp-sector"
-                    className="block text-sm font-bold text-[#002147] mb-1.5"
+                    className="block text-sm font-medium text-[#002147] mb-1.5"
                   >
                     Sector de tu negocio
                   </label>
@@ -506,7 +722,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                       setSector(e.target.value);
                       setPreparedReady(false);
                     }}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                   >
                     {SECTORES_FORMULARIO.map((op) => (
                       <option key={op} value={op}>
@@ -520,7 +736,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                   <div>
                     <label
                       htmlFor="emp-entrega"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       ¿Cómo prefieres entregar y recoger?
                     </label>
@@ -531,7 +747,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                         setModalidadEntrega(e.target.value);
                         setPreparedReady(false);
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     >
                       {MODALIDADES_ENTREGA_B2B.map((op) => (
                         <option key={op} value={op}>
@@ -544,7 +760,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                   <div>
                     <label
                       htmlFor="emp-frecuencia"
-                      className="block text-sm font-bold text-[#002147] mb-1.5"
+                      className="block text-sm font-medium text-[#002147] mb-1.5"
                     >
                       Frecuencia aproximada
                     </label>
@@ -555,7 +771,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                         setFrecuencia(e.target.value);
                         setPreparedReady(false);
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     >
                       {FRECUENCIAS_B2B.map((op) => (
                         <option key={op} value={op}>
@@ -569,7 +785,7 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                 <div>
                   <label
                     htmlFor="emp-detalles"
-                    className="block text-sm font-bold text-[#002147] mb-1.5"
+                    className="block text-sm font-medium text-[#002147] mb-1.5"
                   >
                     Prendas, volumen aproximado o barrio en Vigo (opcional)
                   </label>
@@ -582,12 +798,12 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                       setPreparedReady(false);
                     }}
                     placeholder="Ej.: Unas 40 toallas semanales y 6 capas en zona As Travesas / Centro..."
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-slate-50 text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#FAF9F6] text-base lg:text-sm text-slate-900 placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                   />
                 </div>
 
-                <div className="space-y-2.5 pt-1">
-                  <label className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <div className="space-y-1 pt-1">
+                  <label className="flex items-start gap-3 min-h-[44px] py-1.5 text-xs sm:text-sm text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={facturaCif}
@@ -595,37 +811,43 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                         setFacturaCif(e.target.checked);
                         setPreparedReady(false);
                       }}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0F76BB]"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0C65A1] shrink-0"
                     />
                     <span>Necesito factura mensual agrupada con CIF</span>
                   </label>
 
-                  <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                  <label className="flex items-start gap-3 min-h-[44px] py-1.5 text-xs sm:text-sm text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={aceptoPrivacidad}
+                      aria-invalid={Boolean(errorMsg && !aceptoPrivacidad)}
+                      aria-describedby={errorMsg ? 'emp-error-msg' : undefined}
                       onChange={(e) => {
                         setAceptoPrivacidad(e.target.checked);
                         setErrorMsg('');
                       }}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0F76BB]"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0C65A1] shrink-0"
                     />
                     <span>
                       Acepto la{' '}
                       <a
                         href="/privacidad"
                         onClick={(e) => onNavigate('/privacidad', e)}
-                        className="underline font-bold text-[#002147] hover:text-[#0F76BB]"
+                        className="underline font-medium text-[#0C65A1] hover:text-[#002147]"
                       >
                         política de privacidad
-                      </a>
-                      .
+                      </a>{' '}
+                      de {CONTACT_INFO.legalName} (NIF {CONTACT_INFO.cif}) para gestionar esta solicitud comercial.
                     </span>
                   </label>
                 </div>
 
                 {errorMsg && (
-                  <p id="emp-error-msg" role="alert" className="text-xs font-bold text-red-700">
+                  <p
+                    id="emp-error-msg"
+                    role="alert"
+                    className="text-xs sm:text-sm font-medium text-[#9E440E]"
+                  >
                     {errorMsg}
                   </p>
                 )}
@@ -633,44 +855,78 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
                 {!preparedReady ? (
                   <button
                     type="submit"
-                    className="w-full min-h-[48px] bg-[#002147] hover:bg-[#0a3161] text-white font-bold text-sm py-3.5 px-6 rounded-lg transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] bg-[#002147] hover:bg-[#0C65A1] text-white font-semibold text-sm sm:text-base py-3 px-6 rounded-full transition-colors cursor-pointer"
                   >
                     Preparar consulta de empresa para Mimo
                   </button>
                 ) : (
-                  <div className="p-4 rounded-xl border border-[#1FA855]/45 bg-[#EDF5FD] space-y-3">
-                    <div className="flex flex-col sm:flex-row gap-2.5">
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="p-5 rounded-2xl bg-[#F4F9FE] space-y-3"
+                  >
+                    <p className="text-xs sm:text-sm font-medium text-[#002147]">
+                      Mensaje estructurado listo para enviar a Mimo:
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-3">
                       <a
+                        ref={whatsappReadyRef}
                         href={whatsappQuoteHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() =>
-                          trackWhatsAppClick('/servicios-empresas', 'empresas_quote_form', {
-                            service_id: 'servicios-empresas',
-                          })
+                          trackWhatsAppClick(
+                            '/servicios-empresas',
+                            'empresas_quote_form',
+                            {
+                              service_id: 'servicios-empresas',
+                            }
+                          )
                         }
-                        className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm py-3 px-4 rounded-lg transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-5 rounded-full transition-colors sm:whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:ring-offset-2"
                       >
-                        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <MessageCircle
+                          className="w-4 h-4 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>Abrir WhatsApp con Mimo</span>
                       </a>
                       <button
                         type="button"
                         onClick={handleCopy}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] bg-white/95 border border-[#002147] hover:bg-[#002147] hover:text-white text-[#002147] text-xs font-bold py-2.5 px-3.5 rounded-lg cursor-pointer transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[48px] bg-white border border-slate-300 hover:border-[#002147] text-[#002147] text-xs sm:text-sm font-medium py-3 px-5 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       >
-                        {copied ? (
+                        {copyStatus === 'copied' ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-[#147A3E]" />
+                            <Check
+                              className="w-4 h-4 text-[#13733B]"
+                              aria-hidden="true"
+                            />
                             <span>Copiado</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Copiar</span>
+                            <Copy
+                              className="w-4 h-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Copiar texto</span>
                           </>
                         )}
                       </button>
+                    </div>
+
+                    <div role="status" aria-live="polite" className="min-h-0">
+                      {copyStatus === 'copied' && (
+                        <span className="sr-only">
+                          Texto de solicitud copiado al portapapeles.
+                        </span>
+                      )}
+                      {copyStatus === 'error' && (
+                        <p className="text-xs text-[#9E440E] font-medium">
+                          No se pudo copiar automáticamente en este navegador; pulsa «Abrir WhatsApp con Mimo» para enviar el mensaje directamente.
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -680,144 +936,163 @@ export const BusinessLaundryPage: React.FC<BusinessLaundryPageProps> = ({ onNavi
         </div>
       </section>
 
-      {/* 6. BLOQUE DE ENRUTAMIENTO LIMPIO A OTRAS ÁREAS PROFESIONALES */}
-      <section className="py-12 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      {/* 6. Enrutamiento limpio a otras áreas profesionales */}
+      <section
+        aria-labelledby="rutas-b2b-heading"
+        className="py-12 sm:py-16 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="max-w-3xl space-y-1.5">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#002147] tracking-tight">
+            <h2
+              id="rutas-b2b-heading"
+              className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em]"
+            >
               ¿Buscas gestión para pisos turísticos, limpieza de oficinas o tapicerías de tu local?
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Para mantener una atención especializada en cada necesidad empresarial, dispones de páginas dedicadas por área:
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <a
               href="/limpieza-apartamentos-turisticos-vigo"
-              onClick={(e) => onNavigate('/limpieza-apartamentos-turisticos-vigo', e)}
-              className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 hover:border-[#0F76BB] transition-colors flex flex-col justify-between gap-3"
+              onClick={(e) =>
+                onNavigate('/limpieza-apartamentos-turisticos-vigo', e)
+              }
+              className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-6 hover:border-[#0C65A1] transition-colors flex flex-col justify-between gap-4"
             >
-              <div>
-                <p className="text-xs font-mono font-bold text-[#0C65A1] uppercase mb-1">
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-[#0C65A1]">
                   Viviendas vacacionales
                 </p>
-                <p className="text-sm font-extrabold text-[#002147]">
+                <p className="font-editorial-display text-lg font-medium text-[#002147] leading-snug">
                   Limpieza y lencería para apartamentos turísticos en Vigo
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0C65A1]">
+              <span className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1]">
                 <span>Ir a Apartamentos turísticos</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </span>
             </a>
 
             <a
               href="/limpieza-profesional-vigo"
               onClick={(e) => onNavigate('/limpieza-profesional-vigo', e)}
-              className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 hover:border-[#0F76BB] transition-colors flex flex-col justify-between gap-3"
+              className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-6 hover:border-[#0C65A1] transition-colors flex flex-col justify-between gap-4"
             >
-              <div>
-                <p className="text-xs font-mono font-bold text-[#0C65A1] uppercase mb-1">
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-[#0C65A1]">
                   Espacios y locales
                 </p>
-                <p className="text-sm font-extrabold text-[#002147]">
+                <p className="font-editorial-display text-lg font-medium text-[#002147] leading-snug">
                   Limpieza profesional de oficinas, comunidades y clínicas
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0C65A1]">
+              <span className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1]">
                 <span>Ir a Limpieza profesional</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </span>
             </a>
 
             <a
               href="/limpieza-sofas-vigo"
               onClick={(e) => onNavigate('/limpieza-sofas-vigo', e)}
-              className="rounded-xl border border-slate-200 bg-[#F7F6F2] p-5 hover:border-[#0F76BB] transition-colors flex flex-col justify-between gap-3"
+              className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-6 hover:border-[#0C65A1] transition-colors flex flex-col justify-between gap-4"
             >
-              <div>
-                <p className="text-xs font-mono font-bold text-[#0C65A1] uppercase mb-1">
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-[#0C65A1]">
                   Salas de espera
                 </p>
-                <p className="text-sm font-extrabold text-[#002147]">
+                <p className="font-editorial-display text-lg font-medium text-[#002147] leading-snug">
                   Limpieza in situ de sofás, sillones y sillas tapizadas
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0C65A1]">
+              <span className="inline-flex items-center gap-1 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0C65A1]">
                 <span>Ver sofás y tapicerías</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* 7. PREGUNTAS FRECUENTES B2B DE ALTA INTENCIÓN */}
+      {/* 7. Preguntas frecuentes B2B en columna única editorial */}
       <section
         id="preguntas-frecuentes-empresas"
         aria-labelledby="faq-empresas-heading"
-        className="py-12 lg:py-18 bg-[#F7F6F2]"
+        className="py-12 sm:py-16 lg:py-22 bg-[#FAF9F6]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#0C65A1] flex items-center gap-1.5">
-                <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Dudas frecuentes de empresas y autónomos</span>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div>
+            <div className="mb-8 space-y-1.5">
+              <p className="text-xs sm:text-sm font-semibold text-[#0C65A1]">
+                Dudas frecuentes de empresas y autónomos
               </p>
               <h2
                 id="faq-empresas-heading"
-                className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight text-balance"
+                className="font-editorial-display text-2xl sm:text-3xl font-medium text-[#002147] tracking-[-0.02em] leading-[1.15] text-balance"
               >
                 Preguntas frecuentes sobre nuestro servicio de lavandería para empresas en Vigo
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-[1.65]">
                 Sin letra pequeña ni compromisos genéricos: si tu negocio tiene particularidades de tejido, volumen o recogida, consúltalo directamente con Mimo por WhatsApp.
               </p>
             </div>
 
-            <div className="lg:col-span-7 divide-y divide-slate-200 border border-slate-200 bg-white rounded-xl px-5 sm:px-7">
-              {SERVICIO_EMPRESAS_B2B_DATA.preguntasFrecuentes.map((faq, idx) => {
-                const isOpen = openFaqIdx === idx;
-                return (
-                  <div key={faq.pregunta} className="py-4">
-                    <h3 className="m-0">
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                        aria-expanded={isOpen}
-                        className="w-full min-h-[44px] text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-[#002147] cursor-pointer py-1"
-                      >
-                        <span>{faq.pregunta}</span>
-                        <ChevronDown
-                          className={`w-5 h-5 text-[#0C65A1] shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </h3>
-                    {isOpen && (
-                      <div className="pt-2 pb-1 text-sm text-slate-600 leading-relaxed">
-                        {faq.respuesta}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+              {SERVICIO_EMPRESAS_B2B_DATA.preguntasFrecuentes.map((faq) => (
+                <details key={faq.pregunta} className="group py-4 sm:py-5">
+                  <summary className="min-h-[44px] font-semibold text-[#002147] cursor-pointer list-none flex items-center justify-between gap-4 text-[15px] sm:text-base">
+                    <span>{faq.pregunta}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-[#0C65A1] text-xl font-light group-open:rotate-45 transition-transform shrink-0"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-sm sm:text-[15px] text-slate-600 leading-[1.7] pr-6">
+                    {faq.respuesta}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <a
               href="/"
               onClick={(e) => onNavigate('/', e)}
-              className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#002147] hover:text-[#0F76BB]"
+              className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-slate-600 hover:text-[#002147] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Volver a la portada de Tintorería Mimos Navia</span>
             </a>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="/puntos-mimos"
+                onClick={(e) => onNavigate('/puntos-mimos', e)}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0C65A1] hover:text-[#002147] hover:underline whitespace-nowrap"
+              >
+                <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Ver tiendas en Vigo</span>
+              </a>
+              <a
+                href={CONTACT_INFO.phoneHref}
+                onClick={() =>
+                  trackPhoneClick('/servicios-empresas', 'empresas_footer_tel')
+                }
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-white border border-slate-300 hover:border-[#002147] text-[#002147] font-medium text-sm px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+              >
+                <Phone
+                  className="w-4 h-4 text-[#0C65A1] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="tabular-nums">{CONTACT_INFO.phoneDisplay}</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
