@@ -4,7 +4,6 @@ import {
   PuntoRegistro,
   buildGoogleMapsUrl,
   buildMimoWhatsAppUrl,
-  derivarEtiquetasServicios,
 } from '../data/mimosData';
 import { ZONAS_SEO_LOCAL } from '../data/zonasSeoData';
 import { getStoreStatusById } from '../utils/storeStatus';
@@ -43,6 +42,7 @@ export const PuntoRedondelaFicha: React.FC<PuntoRedondelaFichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha del Establecimiento Colaborador"
       establishmentKindLabel="Punto Colaborador Oficial Mimos"
       heroEyebrow="Punto Colaborador Oficial · Redondela"
@@ -126,7 +126,7 @@ export const PuntoRedondelaFicha: React.FC<PuntoRedondelaFichaProps> = ({
         },
       ]}
       whatsappUrl={whatsappUrl}
-      whatsappButtonLabel="Consultar por WhatsApp"
+      whatsappButtonLabel="WhatsApp con Mimo"
       phoneHref={`+34${punto.telefono}`}
       phoneDisplay={punto.telefonos_mostrados}
       phoneButtonLabel="Llamar al punto"
@@ -185,14 +185,52 @@ export const PuntoRedondelaFicha: React.FC<PuntoRedondelaFichaProps> = ({
         address: 'C/ José Regojo, 29 bajo, 36800 Redondela.',
         phoneDisplay: '613 62 47 24',
       }}
-      confirmedServicesPanel={{
-        title: 'Servicios Oficiales Disponibles en Redondela',
-        intro:
-          'Deja y recoge tus prendas en el punto de Redondela. Tus prendas y textiles del hogar son tratados en nuestras instalaciones de Vigo (y las alfombras con taller especialista colaborador) con las mismas tarifas y garantías:',
-        services: derivarEtiquetasServicios(punto.servicios_confirmados),
-        routeTitle: 'Ruta de transporte y entrega directa',
-        routeDescription:
-          'Nuestra furgoneta propia recoge y entrega prendas con regularidad en Redondela. Recibirás aviso cuando tus prendas estén listas en el punto.',
+      atelierPanel={{
+        icon: 'shirt',
+        title: 'Recepción Oficial de Tintorería & Lavandería',
+        subtitle: 'Mismos acabados y precios oficiales que en nuestras tiendas propias de Vigo',
+        badgeLabel: 'Central Mimos Navia',
+        description: (
+          <>
+            En <strong>Mimos Redondela ({punto.direccion})</strong> puedes depositar tus prendas y
+            textiles del hogar para su tratamiento en nuestra planta propia de Navia, así como
+            alfombras para su gestión con taller especialista colaborador:
+          </>
+        ),
+        items: [
+          {
+            title: 'Trajes, americanas y abrigos',
+            description:
+              'Limpieza en seco o acuosa, desmanchado manual y planchado profesional.',
+          },
+          {
+            title: 'Edredones nórdicos y mantas',
+            description: 'Lavado de gran capacidad, higienización y secado controlado.',
+          },
+          {
+            title: 'Alfombras (consultar medidas)',
+            description: 'Recepción en punto y gestión con taller especialista colaborador.',
+          },
+          {
+            title: 'Colada familiar y ropa de hogar',
+            description: 'Lavado y secado para sábanas, toallas, cortinas y ropa diaria.',
+          },
+          {
+            title: 'Camisas y planchado profesional',
+            description: 'Entrega en percha precintada o doblada lista para armario.',
+          },
+          {
+            title: 'Entrega a domicilio opcional',
+            description: 'Coordinación directa por WhatsApp al 655 536 844 en Redondela.',
+          },
+        ],
+        footer: {
+          kind: 'warning-with-link',
+          text: 'Sin arreglos de costura en este local: para composturas acude a nuestras tiendas propias.',
+          linkHref: '/arreglos-de-ropa-vigo',
+          linkLabel: 'Ver tiendas con Arreglos de Ropa',
+          closeModalOnNavigate: true,
+        },
       }}
       servicesSection={{
         kicker: 'Catálogo de Recepción',

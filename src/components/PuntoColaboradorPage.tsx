@@ -376,7 +376,7 @@ export const PuntoColaboradorPage: React.FC<PuntoColaboradorPageProps> = ({
                     Tratamiento profesional en nuestra planta de Navia
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed mt-2">
-                    En nuestra sede central de C/ As Teixugueiras, 11 (Vigo) tratamos cada prenda con más de 25 años de experiencia: desmanchado minucioso, tecnología ecológica Wet Cleaning, limpieza en seco en circuito cerrado y planchado artesanal en mesas de aspiración alemanas Veit.
+                    En nuestra sede central de C/ As Teixugueiras, 11 (Vigo) tratamos cada prenda con más de 15 años de experiencia: desmanchado minucioso, tecnología ecológica Wet Cleaning, limpieza en seco en circuito cerrado y planchado artesanal en mesas de aspiración alemanas Veit.
                   </p>
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-700 pt-3 border-t border-slate-200">

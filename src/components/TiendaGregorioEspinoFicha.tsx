@@ -36,6 +36,7 @@ export const TiendaGregorioEspinoFicha: React.FC<TiendaGregorioEspinoFichaProps>
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha de Tienda Propia · Gregorio Espino"
       establishmentKindLabel="Tienda Propia Mimos · Taller In Situ"
       heroEyebrow="Sede O Calvario / Gregorio Espino"
@@ -132,7 +133,7 @@ export const TiendaGregorioEspinoFicha: React.FC<TiendaGregorioEspinoFichaProps>
           icon: 'scissors',
           title: 'Taller Propio In Situ',
           description:
-            'Modista en tienda con maquinaria industrial para arreglos express y marcaje directo.',
+            'Modista en tienda con maquinaria industrial para arreglos exprés (bajo consulta) y marcaje directo.',
         },
         {
           icon: 'car',

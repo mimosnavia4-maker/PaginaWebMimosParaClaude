@@ -34,6 +34,7 @@ export const PuntoDPassoFicha: React.FC<PuntoDPassoFichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha del Establecimiento Colaborador"
       establishmentKindLabel="Punto Colaborador Oficial Mimos · Vigo"
       heroEyebrow="Punto Colaborador Oficial · Vigo"

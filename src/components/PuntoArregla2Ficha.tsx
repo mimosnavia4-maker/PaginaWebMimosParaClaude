@@ -42,6 +42,7 @@ export const PuntoArregla2Ficha: React.FC<PuntoArregla2FichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha del Establecimiento Colaborador"
       establishmentKindLabel="Punto Colaborador Mimos · Taller In Situ"
       heroEyebrow="Punto Colaborador Oficial · Ponteareas"
@@ -116,7 +117,7 @@ export const PuntoArregla2Ficha: React.FC<PuntoArregla2FichaProps> = ({
         },
       ]}
       whatsappUrl={whatsappUrl}
-      whatsappButtonLabel="WhatsApp de Mimos"
+      whatsappButtonLabel="WhatsApp con Mimo"
       phoneHref={`+34${punto.telefono}`}
       phoneDisplay={punto.telefonos_mostrados}
       mapsUrl={mapsUrl}
@@ -374,7 +375,8 @@ export const PuntoArregla2Ficha: React.FC<PuntoArregla2FichaProps> = ({
             title: 'En Autobús (O Condado)',
             paragraph1:
               'Conexión directa con la estación de autobuses de Ponteareas y líneas comarcales de Vigo, Mondariz y Salvaterra.',
-            paragraph2: 'A escasos minutos a pie desde las principales paradas urbanas.',
+            paragraph2:
+              'Acceso cómodo a pie desde las principales paradas de autobús de Ponteareas.',
           },
           {
             icon: 'map-pin',

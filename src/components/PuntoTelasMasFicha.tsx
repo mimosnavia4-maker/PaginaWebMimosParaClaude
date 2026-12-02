@@ -42,6 +42,7 @@ export const PuntoTelasMasFicha: React.FC<PuntoTelasMasFichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha del Establecimiento Colaborador"
       establishmentKindLabel="Punto Colaborador Mimos · Taller Propio del Colaborador"
       heroEyebrow="Punto Colaborador Oficial · O Porriño"
@@ -382,7 +383,7 @@ export const PuntoTelasMasFicha: React.FC<PuntoTelasMasFichaProps> = ({
             paragraph1:
               'Líneas regulares de autobús interurbano que conectan Vigo, Mos, Tui y Salceda con el centro de O Porriño.',
             paragraph2:
-              'Estación de tren de O Porriño y paradas de bus a escasos 5-6 minutos caminando.',
+              'Estación de tren y paradas de autobús en el entorno céntrico de O Porriño, accesibles a pie.',
           },
           {
             icon: 'map-pin',

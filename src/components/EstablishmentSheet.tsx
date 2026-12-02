@@ -37,6 +37,7 @@ import {
   GoogleReviewsCarouselSection,
   GoogleReviewCardItem,
 } from './GoogleReviewsCarouselSection';
+import { trackPhoneClick, trackWhatsAppClick } from '../utils/analytics';
 
 export type SheetIconName =
   | 'building'
@@ -129,6 +130,7 @@ export interface EstablishmentSheetProps {
   onNavigate?: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
   isModal?: boolean;
   onClose?: () => void;
+  storeId?: string;
 
   modalLabel: string;
   establishmentKindLabel: string;
@@ -307,6 +309,7 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
   onNavigate,
   isModal = false,
   onClose,
+  storeId,
   modalLabel,
   establishmentKindLabel,
   heroEyebrow,
@@ -364,16 +367,68 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
   const activePhoto = photos[activePhotoIndex] ?? photos[0];
   const normalizedPhoneHref = `tel:${phoneHref.replace(/\s+/g, '')}`;
 
-  const handleShare = () => {
-    if (typeof window === 'undefined' || !navigator.clipboard?.writeText) return;
-    navigator.clipboard
-      .writeText(window.location.origin + shareUrlPath)
-      .then(() => {
-        setCopiedShare(true);
-        setTimeout(() => setCopiedShare(false), 2500);
-      })
-      .catch(() => {});
+  const fallbackCopyText = (text: string): boolean => {
+    if (typeof document === 'undefined') return false;
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
   };
+
+  const markShareCopied = () => {
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 2500);
+  };
+
+  const handleShare = () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = window.location.origin + shareUrlPath;
+    const isMobileBrowser =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    if (isMobileBrowser) {
+      navigator
+        .share({ title: pageTitle, url: shareUrl })
+        .catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(markShareCopied).catch(() => {
+              if (fallbackCopyText(shareUrl)) markShareCopied();
+            });
+          } else if (fallbackCopyText(shareUrl)) {
+            markShareCopied();
+          }
+        });
+      return;
+    }
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(shareUrl)
+        .then(markShareCopied)
+        .catch(() => {
+          if (fallbackCopyText(shareUrl)) markShareCopied();
+        });
+    } else if (fallbackCopyText(shareUrl)) {
+      markShareCopied();
+    }
+  };
+
+  const ctaHeroZone = isModal ? 'point_modal' : 'hero';
+  const ctaClosingZone = isModal ? 'point_modal' : 'page_content';
+  const trackOptions = storeId ? { store_id: storeId } : undefined;
 
   const handleInternalLink = (
     href: string,
@@ -565,8 +620,8 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
           </div>
 
           {/* Columna Derecha en escritorio / Primera en móvil: Datos Operativos y Acciones */}
-          <div className="order-1 lg:order-2 lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-white border-b lg:border-b-0 lg:border-l border-slate-200/80">
-            <div>
+          <div className="order-1 lg:order-2 lg:col-span-5 p-6 sm:p-8 flex flex-col gap-5 bg-white border-b lg:border-b-0 lg:border-l border-slate-200/80">
+            <div className="order-1">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <span className="text-xs font-semibold text-[#0C65A1] uppercase tracking-[0.06em]">
                   {heroEyebrow}
@@ -619,12 +674,15 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
                 </div>
               )}
 
-              <div className="mt-4 space-y-3 text-xs sm:text-[13px]">
-                <p className="text-slate-700 flex items-start gap-2 leading-relaxed">
-                  <MapPin className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{addressNode}</span>
-                </p>
+              <p className="mt-4 text-xs sm:text-[13px] text-slate-700 flex items-start gap-2 leading-relaxed">
+                <MapPin className="w-4 h-4 text-[#0C65A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{addressNode}</span>
+              </p>
+            </div>
 
+            {/* Notas operativas y de entorno: debajo de acciones en móvil, debajo de dirección en escritorio */}
+            {(quickSummaryLines?.length || quickInfoBox?.length) && (
+              <div className="order-3 lg:order-2 space-y-3 text-xs sm:text-[13px]">
                 {quickSummaryLines && quickSummaryLines.length > 0 && (
                   <div className="space-y-2.5 pt-1">
                     {quickSummaryLines.map((line, i) => (
@@ -660,15 +718,16 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
                   </div>
                 )}
               </div>
-            </div>
+            )}
 
-            {/* Acciones de contacto directo */}
-            <div className="space-y-2.5 pt-2">
+            {/* Acciones de contacto directo: arriba en móvil (tras dirección) y abajo en escritorio */}
+            <div className="order-2 lg:order-3 lg:mt-auto space-y-2.5 pt-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick(shareUrlPath, ctaHeroZone, trackOptions)}
                   className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm py-3 px-4 rounded-full transition-colors text-center"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -677,6 +736,7 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
 
                 <a
                   href={normalizedPhoneHref}
+                  onClick={() => trackPhoneClick(shareUrlPath, ctaHeroZone, trackOptions)}
                   className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-white hover:bg-[#002147] text-[#002147] hover:text-white font-semibold text-sm py-3 px-4 rounded-full border border-[#002147] transition-colors group tabular-nums text-center"
                 >
                   <Phone
@@ -1369,6 +1429,7 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick(shareUrlPath, ctaClosingZone, trackOptions)}
               className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-xs sm:text-sm py-3 px-5 rounded-full transition-colors text-center"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1376,6 +1437,7 @@ export const EstablishmentSheet: React.FC<EstablishmentSheetProps> = ({
             </a>
             <a
               href={normalizedPhoneHref}
+              onClick={() => trackPhoneClick(shareUrlPath, ctaClosingZone, trackOptions)}
               className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-white hover:bg-[#002147] text-[#002147] hover:text-white font-semibold text-xs sm:text-sm py-2.5 px-5 rounded-full border border-[#002147] transition-colors group tabular-nums text-center"
             >
               <Phone

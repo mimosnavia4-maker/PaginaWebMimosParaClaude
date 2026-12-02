@@ -42,6 +42,7 @@ export const PuntoGondomarFicha: React.FC<PuntoGondomarFichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha del Establecimiento Colaborador"
       establishmentKindLabel="Punto Colaborador Mimos · Taller In Situ"
       heroEyebrow="Punto Colaborador Oficial · Gondomar"
@@ -116,7 +117,7 @@ export const PuntoGondomarFicha: React.FC<PuntoGondomarFichaProps> = ({
         },
       ]}
       whatsappUrl={whatsappUrl}
-      whatsappButtonLabel="WhatsApp de Mimos"
+      whatsappButtonLabel="WhatsApp con Mimo"
       phoneHref={`+34${punto.telefono}`}
       phoneDisplay={punto.telefonos_mostrados}
       mapsUrl={mapsUrl}
@@ -386,7 +387,8 @@ export const PuntoGondomarFicha: React.FC<PuntoGondomarFichaProps> = ({
             title: 'En Autobús (Val Miñor)',
             paragraph1:
               'Líneas del transporte metropolitano que enlazan Vigo con Gondomar, Nigrán, Ramallosa y Baiona con parada cercana.',
-            paragraph2: 'Parada de autobús a pocos metros de la tienda.',
+            paragraph2:
+              'Paradas de autobús urbano e interurbano en el centro de Gondomar, accesibles a pie hasta la avenida.',
           },
           {
             icon: 'map-pin',

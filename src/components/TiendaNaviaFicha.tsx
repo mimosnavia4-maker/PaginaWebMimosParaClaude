@@ -34,6 +34,7 @@ export const TiendaNaviaFicha: React.FC<TiendaNaviaFichaProps> = ({
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha de Sede Central Mimos · Navia"
       establishmentKindLabel="Sede Central Mimos · Navia"
       heroEyebrow="Sede Central & Domicilio Social"
@@ -112,7 +113,7 @@ export const TiendaNaviaFicha: React.FC<TiendaNaviaFichaProps> = ({
         },
       ]}
       whatsappUrl={whatsappUrl}
-      whatsappButtonLabel="WhatsApp de Navia"
+      whatsappButtonLabel="WhatsApp con Mimo"
       phoneHref={`+34${punto.telefono}`}
       phoneDisplay={punto.telefonos_mostrados}
       mapsUrl={mapsUrl}
@@ -229,9 +230,9 @@ export const TiendaNaviaFicha: React.FC<TiendaNaviaFichaProps> = ({
         ],
         footer: {
           kind: 'link',
-          text: '¿Buscas una tienda con modista y probador in situ en el acto?',
-          linkHref: '/tienda-mimos-gregorio-espino-vigo',
-          linkLabel: 'Visitar Mimos Gregorio Espino (Taller In Situ)',
+          text: '¿Prefieres taller de costura con probador in situ? Acude a Gregorio Espino o Rúa de Venezuela.',
+          linkHref: '/arreglos-de-ropa-vigo',
+          linkLabel: 'Ver tiendas con taller in situ (G. Espino y Venezuela)',
         },
       }}
       servicesSection={{

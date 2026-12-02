@@ -31,11 +31,22 @@ export const TiendaVenezuelaFicha: React.FC<TiendaVenezuelaFichaProps> = ({
   );
   const mapsUrl = buildGoogleMapsUrl(punto);
 
+  const ratingRecord = STORE_GOOGLE_RATINGS['rua-venezuela'];
+  const ratingDisplay =
+    ratingRecord.ratingValue != null
+      ? ratingRecord.ratingValue.toFixed(1).replace('.', ',')
+      : '4,4';
+  const reviewCountText =
+    ratingRecord.reviewCount != null
+      ? `${ratingRecord.reviewCount} reseñas en Google`
+      : 'Reseñas reales en Google';
+
   return (
     <EstablishmentSheet
       onNavigate={onNavigate}
       isModal={isModal}
       onClose={onClose}
+      storeId={punto.id}
       modalLabel="Ficha de Tienda Propia · Mimos Venezuela"
       establishmentKindLabel="Tienda Propia Mimos · Taller In Situ"
       heroEyebrow="Sede Centro · Santiago de Vigo"
@@ -89,7 +100,7 @@ export const TiendaVenezuelaFicha: React.FC<TiendaVenezuelaFichaProps> = ({
       ]}
       reviewsJumpAnchor={{
         targetId: 'resenas-venezuela',
-        label: '4,4 · 10 reseñas en Google · Leer opiniones',
+        label: `${ratingDisplay} · ${reviewCountText} · Leer opiniones`,
       }}
       addressNode={
         <>
@@ -355,13 +366,13 @@ export const TiendaVenezuelaFicha: React.FC<TiendaVenezuelaFichaProps> = ({
         subtitle:
           'Lo que valoran nuestros clientes del trato cercano, probador y servicio de costura y tintorería en Rúa de Venezuela, 29.',
         reviews: STORE_GOOGLE_REVIEWS['rua-venezuela'],
-        ratingValue: STORE_GOOGLE_RATINGS['rua-venezuela'].ratingValue,
-        ratingDisplay: '4,4',
-        reviewCountLabel: '10 reseñas en Google',
+        ratingValue: ratingRecord.ratingValue,
+        ratingDisplay,
+        reviewCountLabel: reviewCountText,
         googleReviewsHref:
-          STORE_GOOGLE_RATINGS['rua-venezuela'].googleMapsUrl ||
+          ratingRecord.googleMapsUrl ||
           'https://maps.app.goo.gl/5J2kjhdMZqPEPPY38',
-        writeReviewHref: STORE_GOOGLE_RATINGS['rua-venezuela'].writeReviewUrl,
+        writeReviewHref: ratingRecord.writeReviewUrl,
         trackAriaLabel: 'Carrusel de reseñas reales de Mimos Venezuela en Google',
       }}
       planningSection={{
@@ -478,7 +489,7 @@ export const TiendaVenezuelaFicha: React.FC<TiendaVenezuelaFichaProps> = ({
           <>
             En nuestra entreplanta de <strong>Rúa de Venezuela, 29</strong> combinamos taller propio
             de arreglos con la atención directa de Tintorería Mimos. Trae tu prenda, pruébate el
-            largo en el acto o envíanos una foto por WhatsApp antes de desplazarte.
+            largo al momento o envíanos una foto por WhatsApp antes de desplazarte.
           </>
         ),
         whatsappLabel: 'Consultar ahora con Mimo',
