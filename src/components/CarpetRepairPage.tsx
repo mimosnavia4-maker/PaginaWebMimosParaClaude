@@ -147,7 +147,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
   const [localidad, setLocalidad] = useState('Vigo');
   const [formaEntrega, setFormaEntrega] = useState(DELIVERY_MODES[0].value);
   const [notas, setNotas] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
 
   const buildRepairWhatsAppMessage = () => {
     const cleanTramo = tramoAfectado.trim();
@@ -177,14 +177,43 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
 
   const whatsappUrl = buildMimoWhatsAppUrl(buildRepairWhatsAppMessage());
 
-  const handleCopy = async () => {
+  const copyWithTextareaFallback = (text: string): boolean => {
     try {
-      await navigator.clipboard.writeText(buildRepairWhatsAppMessage());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const succeeded = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return succeeded;
     } catch {
-      // ignore clipboard errors
+      return false;
     }
+  };
+
+  const handleCopy = async () => {
+    const message = buildRepairWhatsAppMessage();
+    let copiedOk = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(message);
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+
+    if (!copiedOk) {
+      copiedOk = copyWithTextareaFallback(message);
+    }
+
+    setCopyStatus(copiedOk ? 'copied' : 'fallback');
+    setTimeout(() => setCopyStatus('idle'), 3500);
   };
 
   const scrollToSection = (id: string) => {
@@ -336,7 +365,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                     key={mode.id}
                     className={`rounded-2xl border p-5 sm:p-7 flex-col justify-between space-y-5 ${
                       isCombined
-                        ? 'border-[#0F76BB]/25 bg-[#F4F9FE]'
+                        ? 'border-[#0C65A1]/25 bg-[#F4F9FE]'
                         : 'border-slate-200/80 bg-[#FAF9F6]'
                     } ${isSelected ? 'flex' : 'hidden md:flex'}`}
                   >
@@ -560,7 +589,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
           </ol>
 
           {/* Bloque honesto de viabilidad técnica y estado del reverso */}
-          <div className="rounded-2xl border border-[#0F76BB]/20 bg-[#F4F9FE] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="rounded-2xl border border-[#0C65A1]/20 bg-[#F4F9FE] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             <div className="lg:col-span-7 space-y-2.5">
               <p className="text-xs font-medium text-[#0C65A1] uppercase tracking-[0.06em]">
                 Honestidad técnica antes de que te desplaces
@@ -646,7 +675,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                         className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#002147] border-[#002147] text-white'
-                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                         }`}
                       >
                         {m.shortLabel}
@@ -673,7 +702,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                         className={`min-h-[48px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium leading-snug border transition-colors cursor-pointer text-center flex items-center justify-center ${
                           active
                             ? 'bg-[#002147] border-[#002147] text-white'
-                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                         }`}
                       >
                         {w.shortLabel}
@@ -748,7 +777,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                       ? 'Ej.: 40 (o 170 para un lado completo)'
                       : 'Ej.: 1,70 (o 3,40 si son los 2 lados)'
                   }
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                 />
               </div>
 
@@ -769,7 +798,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap truncate ${
                           active
                             ? 'bg-[#002147] border-[#002147] text-white'
-                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                         }`}
                       >
                         {r.shortLabel}
@@ -791,7 +820,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   id="rep-localidad"
                   value={localidad}
                   onChange={(e) => setLocalidad(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#002147] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                 >
                   {ZONAS_SERVICIO.map((loc) => (
                     <option key={loc} value={loc}>
@@ -826,7 +855,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap truncate ${
                           active
                             ? 'bg-[#002147] border-[#002147] text-white'
-                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                            : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                         }`}
                       >
                         {d.shortLabel}
@@ -849,7 +878,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   value={notas}
                   onChange={(e) => setNotas(e.target.value)}
                   placeholder="Ej.: Alfombra de lana de 2,40 × 1,70 m. El aspirador arrancó parte de los flecos de un extremo."
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] transition-colors"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#FAF9F6] px-3.5 py-2.5 text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] transition-colors"
                 />
               </div>
 
@@ -885,7 +914,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   onClick={handleCopy}
                   className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-slate-300 bg-white hover:border-[#002147] px-5 py-3 rounded-full text-xs font-medium text-[#002147] cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
-                  {copied ? (
+                  {copyStatus === 'copied' ? (
                     <>
                       <Check className="w-4 h-4 text-[#13733B]" aria-hidden="true" />
                       <span>Copiado</span>
@@ -898,6 +927,11 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                   )}
                 </button>
               </div>
+              {copyStatus === 'fallback' && (
+                <p role="status" aria-live="polite" className="text-xs text-[#9E440E]">
+                  No pudimos copiar el texto automáticamente en este navegador; pulsa directamente el botón verde de WhatsApp para enviarlo.
+                </p>
+              )}
             </div>
 
             {/* Barra lateral en DOM único: Qué 4 fotos enviar + De qué depende el presupuesto */}
@@ -938,7 +972,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
 
               {/* Bloque 1: Qué fotos enviar */}
               <div
-                className={`rounded-2xl md:rounded-2xl border border-[#0F76BB]/20 bg-white p-5 sm:p-7 space-y-4 ${
+                className={`rounded-2xl md:rounded-2xl border border-[#0C65A1]/20 bg-white p-5 sm:p-7 space-y-4 ${
                   mobileGuideTab === 'fotos' ? 'block' : 'hidden md:block'
                 }`}
               >
@@ -950,7 +984,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                 </div>
 
                 {/* Esquema visual rápido para distinguir cabecera/fleco, festón lateral, esquina y reverso */}
-                <div className="rounded-xl bg-[#F4F9FE] border border-[#0F76BB]/20 p-3.5 space-y-2.5">
+                <div className="rounded-xl bg-[#F4F9FE] border border-[#0C65A1]/20 p-3.5 space-y-2.5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0C65A1]">
                     Referencia rápida de partes de la alfombra
                   </p>
@@ -1106,7 +1140,7 @@ export const CarpetRepairPage: React.FC<CarpetRepairPageProps> = ({ onNavigate }
                     key={t.id}
                     href={href}
                     onClick={(e) => onNavigate(href, e)}
-                    className="group rounded-2xl border border-slate-200/80 hover:border-[#0F76BB] bg-[#FAF9F6] p-5 flex flex-col justify-between space-y-3 transition-colors"
+                    className="group rounded-2xl border border-slate-200/80 hover:border-[#0C65A1] bg-[#FAF9F6] p-5 flex flex-col justify-between space-y-3 transition-colors"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">

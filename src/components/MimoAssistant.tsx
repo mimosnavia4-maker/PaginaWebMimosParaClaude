@@ -132,7 +132,7 @@ function getLocalFaqReply(query: string): {
     };
   }
   return {
-    text: `Para darte el precio exacto o resolver tu consulta al instante, pulsa el botón inferior para abrir el WhatsApp de Mimo (${CONTACT_INFO.whatsappNumber}) con tu pregunta ya escrita.`,
+    text: `Para darte el precio exacto o atender tu consulta, pulsa el botón inferior para abrir el WhatsApp de Mimo (${CONTACT_INFO.whatsappNumber}) con tu pregunta ya escrita.`,
     whatsappUrl: buildMimoWhatsAppUrl(`Hola, Mimo. Quiero consultar: ${query.trim()}`),
     whatsappCtaLabel: 'Enviar consulta a Mimo por WhatsApp',
   };

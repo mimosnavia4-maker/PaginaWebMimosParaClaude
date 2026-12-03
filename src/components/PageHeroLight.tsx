@@ -81,7 +81,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
       className={
         editorial
           ? `relative ${compactMobile ? 'py-7 sm:py-14 lg:py-16' : 'py-10 sm:py-14 lg:py-16'} bg-[#FAF9F6] border-b border-slate-200/70 overflow-hidden`
-          : `relative ${compactMobile ? 'py-7 sm:py-14 lg:py-16' : 'py-10 sm:py-14 lg:py-16'} bg-gradient-to-br from-white via-[#F4F9FE] to-[#EDF5FD] border-b border-slate-200 overflow-hidden`
+          : `relative ${compactMobile ? 'py-7 sm:py-14 lg:py-16' : 'py-10 sm:py-14 lg:py-16'} bg-[#FAF9F6] border-b border-slate-200/80 overflow-hidden`
       }
     >
       <div className={editorial ? 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
@@ -133,7 +133,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
               className={
                 editorial
                   ? 'font-editorial-display text-3xl sm:text-4xl lg:text-[2.85rem] font-medium text-[#002147] tracking-[-0.02em] leading-[1.08] text-balance'
-                  : 'text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold text-[#002147] tracking-tight leading-[1.1] text-balance'
+                  : 'font-editorial-display text-3xl sm:text-4xl lg:text-[2.85rem] font-medium text-[#002147] tracking-[-0.02em] leading-[1.08] text-balance'
               }
             >
               {title}
@@ -187,7 +187,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                   } ${
                     editorial
                       ? 'rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs sm:text-sm text-slate-600 leading-[1.6]'
-                      : 'border-l-2 border-[#0F76BB] pl-4 py-1 text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/70 rounded-r-sm'
+                      : 'border-l-2 border-[#0C65A1] pl-4 py-1 text-xs sm:text-sm text-slate-700 leading-relaxed bg-white rounded-r-sm'
                   }`}
                 >
                   {note}
@@ -204,7 +204,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                 className={
                   editorial
                     ? 'inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm sm:text-base transition-colors text-center sm:whitespace-nowrap shrink-0'
-                    : 'inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-lg bg-[#1FA855] hover:bg-[#25B860] text-[#002147] font-bold text-sm sm:text-base transition-colors text-center sm:whitespace-nowrap shrink-0 shadow-xs'
+                    : 'inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#13733B] hover:bg-[#0F5C2F] text-white font-semibold text-sm sm:text-base transition-colors text-center sm:whitespace-nowrap shrink-0'
                 }
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -271,7 +271,7 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                   )}
                 </figure>
               ) : (
-                <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                <figure className="rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
                   {!imgError ? (
                     <img
                       src={image.src}
@@ -287,9 +287,9 @@ export const PageHeroLight: React.FC<PageHeroLightProps> = ({
                       className="w-full aspect-[4/3] object-cover"
                     />
                   ) : (
-                    <div className="w-full aspect-[4/3] bg-gradient-to-br from-[#EDF5FD] to-[#DCEBFA] flex flex-col items-center justify-center p-6 text-center text-[#002147]">
+                    <div className="w-full aspect-[4/3] bg-[#F4F9FE] flex flex-col items-center justify-center p-6 text-center text-[#002147]">
                       <Sparkles className="w-9 h-9 text-[#0C65A1] mb-2" aria-hidden="true" />
-                      <p className="font-extrabold text-base">{image.fallbackTitle}</p>
+                      <p className="font-semibold text-base">{image.fallbackTitle}</p>
                       {image.fallbackSubtitle && (
                         <p className="text-xs text-slate-600 mt-1">{image.fallbackSubtitle}</p>
                       )}

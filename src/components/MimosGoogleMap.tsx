@@ -173,7 +173,7 @@ function drawMimosPinDataUrl(
   return canvas.toDataURL('image/png');
 }
 
-const DEFAULT_TIENDA_PIN_SVG = buildFallbackPinSvg('#0F76BB', '#60B5F6');
+const DEFAULT_TIENDA_PIN_SVG = buildFallbackPinSvg('#0C65A1', '#60B5F6');
 const DEFAULT_PUNTO_PIN_SVG = buildFallbackPinSvg('#002147', '#64748B');
 
 export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
@@ -206,7 +206,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
       if (cancelled) return;
       try {
         setClassicPinUrls({
-          tienda: drawMimosPinDataUrl(img, '#0F76BB', 'rgba(96,181,246,0.55)', 44),
+          tienda: drawMimosPinDataUrl(img, '#0C65A1', 'rgba(96,181,246,0.55)', 44),
           punto: drawMimosPinDataUrl(img, '#002147', 'rgba(0,33,71,0.35)', 40),
         });
       } catch {
@@ -781,7 +781,7 @@ export const MimosGoogleMap: React.FC<MimosGoogleMapProps> = ({
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded text-white ${
-                          activePunto.tipo === 'tienda' ? 'bg-[#0F76BB]' : 'bg-[#002147]'
+                          activePunto.tipo === 'tienda' ? 'bg-[#0C65A1]' : 'bg-[#002147]'
                         }`}
                       >
                         {activePunto.tipo === 'tienda' ? (

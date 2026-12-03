@@ -1,16 +1,14 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Dialog } from './Dialog';
-import { 
-  Search, 
-  Printer, 
-  Info, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Sparkles, 
+import {
+  AlertTriangle,
   ArrowRight,
-  ExternalLink,
-  HelpCircle
+  CheckCircle2,
+  Printer,
+  Search,
+  X,
 } from 'lucide-react';
+import { PUNTOS_COLABORADORES, TIENDAS_PROPIAS } from '../data/mimosData';
 
 export interface SimboloTextil {
   id: string;
@@ -424,7 +422,7 @@ export const SIMBOLOS_TEXTILES: SimboloTextil[] = [
     significado: 'La prenda debe limpiarse en tintorería especializada mediante disolventes.',
     detalleTecnico: 'El círculo es el símbolo reservado internacionalmente a los profesionales del cuidado textil.',
     riesgo: 'Cualquier intento de lavado en agua doméstica encogerá el paño y apelmazará la prenda.',
-    recomendacionMimos: 'Entrega tu prenda en cualquiera de nuestras 3 tiendas en Vigo o en nuestros 5 puntos colaboradores.',
+    recomendacionMimos: `Entrega tu prenda en cualquiera de nuestras ${TIENDAS_PROPIAS.length} tiendas en Vigo o en nuestros ${PUNTOS_COLABORADORES.length} puntos colaboradores.`,
     svgCode: `<circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="5"/>`,
     servicioRelacionado: {
       texto: 'Tiendas y puntos de recogida en Vigo',
@@ -528,14 +526,15 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>('todas');
   const [busqueda, setBusqueda] = useState<string>('');
   const [simboloActivo, setSimboloActivo] = useState<SimboloTextil | null>(null);
+  const [printFeedback, setPrintFeedback] = useState<string | null>(null);
 
   const categorias = [
     { id: 'todas', label: 'Todos los símbolos', count: SIMBOLOS_TEXTILES.length },
-    { id: 'lavado', label: '1. Lavado en agua', count: SIMBOLOS_TEXTILES.filter(s => s.categoria === 'lavado').length },
-    { id: 'blanqueo', label: '2. Blanqueo / Lejía', count: SIMBOLOS_TEXTILES.filter(s => s.categoria === 'blanqueo').length },
-    { id: 'secado', label: '3. Secado', count: SIMBOLOS_TEXTILES.filter(s => s.categoria === 'secado').length },
-    { id: 'planchado', label: '4. Planchado', count: SIMBOLOS_TEXTILES.filter(s => s.categoria === 'planchado').length },
-    { id: 'profesional', label: '5. Tintorería (P, F, W)', count: SIMBOLOS_TEXTILES.filter(s => s.categoria === 'profesional').length },
+    { id: 'lavado', label: '1. Lavado en agua', count: SIMBOLOS_TEXTILES.filter((s) => s.categoria === 'lavado').length },
+    { id: 'blanqueo', label: '2. Blanqueo / Lejía', count: SIMBOLOS_TEXTILES.filter((s) => s.categoria === 'blanqueo').length },
+    { id: 'secado', label: '3. Secado', count: SIMBOLOS_TEXTILES.filter((s) => s.categoria === 'secado').length },
+    { id: 'planchado', label: '4. Planchado', count: SIMBOLOS_TEXTILES.filter((s) => s.categoria === 'planchado').length },
+    { id: 'profesional', label: '5. Tintorería (P, F, W)', count: SIMBOLOS_TEXTILES.filter((s) => s.categoria === 'profesional').length },
   ];
 
   const simbolosFiltrados = useMemo(() => {
@@ -556,88 +555,171 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
   }, [categoriaSeleccionada, busqueda]);
 
   const handlePrint = () => {
-    window.print();
+    setPrintFeedback(null);
+    try {
+      if (typeof window !== 'undefined' && typeof window.print === 'function') {
+        window.print();
+        setPrintFeedback('Si tu navegador o vista móvil no abre la impresión automática, utiliza la opción «Imprimir» o «Compartir → PDF» del menú del navegador.');
+      } else {
+        setPrintFeedback('Utiliza la opción «Imprimir» o «Guardar como PDF» del menú de tu navegador.');
+      }
+    } catch {
+      setPrintFeedback('Tu navegador ha restringido la impresión directa. Usa «Imprimir» o «Guardar como PDF» desde su menú.');
+    }
   };
+
+  const filasLavado = [
+    {
+      pictograma: 'Cubeta 30°C (1 punto)',
+      ciclo: 'Máx 30 °C · Muy suave',
+      fibras: 'Seda, encajes, elastano, ropa técnica deportiva y prendas oscuras',
+      riesgo: 'Pérdida de elasticidad y desteñido acelerado',
+      critico: false,
+    },
+    {
+      pictograma: 'Cubeta 40°C (2 puntos)',
+      ciclo: 'Máx 40 °C · Estándar',
+      fibras: 'Algodón de color, poliéster, camisas de diario, vaqueros',
+      riesgo: 'Afieltrado en lanas y encogimiento en viscosa',
+      critico: false,
+    },
+    {
+      pictograma: 'Cubeta 60°C (3 puntos)',
+      ciclo: 'Máx 60 °C · Higienizante',
+      fibras: 'Toallas de rizo de algodón, sábanas blancas y mantelerías',
+      riesgo: 'Encogimiento drástico de prendas confeccionadas',
+      critico: false,
+    },
+    {
+      pictograma: 'Mano sumergida',
+      ciclo: 'Máx 40 °C · Sin frotar',
+      fibras: 'Cashmere, mohair, angora, seda salvaje, pedrería',
+      riesgo: 'Encogimiento irreversible de hasta 2 tallas en lavadora',
+      critico: false,
+    },
+    {
+      pictograma: 'Cubeta tachada',
+      ciclo: 'Prohibido agua',
+      fibras: 'Americanas sastre, abrigos de lana, vestidos de fiesta',
+      riesgo: 'Deformación estructural de entretelas y hombreras',
+      critico: true,
+    },
+  ];
+
+  const filasPlanchado = [
+    {
+      icono: '1 punto (•)',
+      temp: '110 °C',
+      fibras: 'Acetato, nylon, acrílico, seda natural',
+      vapor: 'Sin vapor',
+      consejo: 'Usar paño húmedo intermedio',
+      critico: false,
+    },
+    {
+      icono: '2 puntos (••)',
+      temp: '150 °C',
+      fibras: 'Lana, mezclas poliéster-algodón, viscosa',
+      vapor: 'Vapor moderado',
+      consejo: 'Planchar por el revés para no crear brillos',
+      critico: false,
+    },
+    {
+      icono: '3 puntos (•••)',
+      temp: '200 °C',
+      fibras: 'Lino puro, algodón pesado, mantelerías',
+      vapor: 'Vapor intenso',
+      consejo: 'Humedecer la prenda antes de comenzar',
+      critico: false,
+    },
+    {
+      icono: 'Plancha tachada',
+      temp: '0 °C (No planchar)',
+      fibras: 'Relleno térmico, cuero sintético, elásticos',
+      vapor: 'Totalmente prohibido',
+      consejo: 'Tratar con túnel de vapor vertical',
+      critico: true,
+    },
+  ];
 
   return (
     <div className="my-10 space-y-12">
       {/* Banner de Autoridad Técnica ISO 3758:2023 */}
-      <div className="p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#F4F9FE] via-white to-[#EDF5FD] text-[#002147] shadow-xs border border-slate-200">
+      <div className="p-6 sm:p-7 rounded-2xl bg-[#F4F9FE] text-[#002147] border border-slate-200/80">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <p className="text-xs sm:text-sm font-bold text-[#0C65A1]">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0C65A1]">
               Estándar Internacional ISO 3758:2023
             </p>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#002147]">
+            <h2 className="font-editorial-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#002147]">
               Secuencia obligatoria de los 5 pictogramas textiles
             </h2>
             <p className="text-sm sm:text-base text-slate-700 max-w-2xl leading-relaxed">
-              Toda etiqueta textil internacional debe leerse siempre en este orden estricto de izquierda a derecha. Si falta algún símbolo, se presupone que el tejido admite el tratamiento general.
+              Toda etiqueta textil internacional debe leerse en este orden de izquierda a derecha. Si falta algún símbolo, se presupone que el tejido admite el tratamiento general.
             </p>
           </div>
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-sm px-4 py-2.5 rounded-xl transition-colors shadow-xs shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors shrink-0 cursor-pointer"
             title="Imprimir o guardar como PDF para tener junto a tu lavadora"
           >
-            <Printer className="w-4 h-4" aria-hidden="true" />
+            <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Imprimir Guía A4</span>
           </button>
         </div>
 
         {/* Las 5 familias visuales en orden */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-200">
-          <div className="flex flex-col items-center text-center p-3 rounded-xl bg-white border border-slate-200">
-            <span className="text-xs font-bold text-[#0C65A1] mb-1">Paso 1</span>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-200/80">
+          <div className="flex flex-col items-center text-center p-3 rounded-2xl bg-white border border-slate-200/80">
+            <span className="text-xs font-semibold text-[#0C65A1] mb-1">Paso 1</span>
             <div className="w-9 h-9 text-[#002147]">
               <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current stroke-[5]" aria-hidden="true">
                 <path d="M 12,32 L 17,80 L 83,80 L 88,32 Q 78,42 68,32 Q 58,22 48,32 Q 38,42 28,32 Q 20,24 12,32 Z" />
               </svg>
             </div>
-            <span className="text-xs font-semibold text-slate-700 mt-1">Lavado (Cubeta)</span>
+            <span className="text-xs font-medium text-slate-700 mt-1">Lavado (Cubeta)</span>
           </div>
 
-          <div className="flex flex-col items-center text-center p-3 rounded-xl bg-white border border-slate-200">
-            <span className="text-xs font-bold text-[#0C65A1] mb-1">Paso 2</span>
+          <div className="flex flex-col items-center text-center p-3 rounded-2xl bg-white border border-slate-200/80">
+            <span className="text-xs font-semibold text-[#0C65A1] mb-1">Paso 2</span>
             <div className="w-9 h-9 text-[#002147]">
               <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current stroke-[5]" aria-hidden="true">
                 <polygon points="50,15 12,85 88,85" />
               </svg>
             </div>
-            <span className="text-xs font-semibold text-slate-700 mt-1">Blanqueo (Triángulo)</span>
+            <span className="text-xs font-medium text-slate-700 mt-1">Blanqueo (Triángulo)</span>
           </div>
 
-          <div className="flex flex-col items-center text-center p-3 rounded-xl bg-white border border-slate-200">
-            <span className="text-xs font-bold text-[#0C65A1] mb-1">Paso 3</span>
+          <div className="flex flex-col items-center text-center p-3 rounded-2xl bg-white border border-slate-200/80">
+            <span className="text-xs font-semibold text-[#0C65A1] mb-1">Paso 3</span>
             <div className="w-9 h-9 text-[#002147]">
               <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current stroke-[5]" aria-hidden="true">
                 <rect x="15" y="15" width="70" height="70" rx="6" />
                 <circle cx="50" cy="50" r="26" />
               </svg>
             </div>
-            <span className="text-xs font-semibold text-slate-700 mt-1">Secado (Cuadrado)</span>
+            <span className="text-xs font-medium text-slate-700 mt-1">Secado (Cuadrado)</span>
           </div>
 
-          <div className="flex flex-col items-center text-center p-3 rounded-xl bg-white border border-slate-200">
-            <span className="text-xs font-bold text-[#0C65A1] mb-1">Paso 4</span>
+          <div className="flex flex-col items-center text-center p-3 rounded-2xl bg-white border border-slate-200/80">
+            <span className="text-xs font-semibold text-[#0C65A1] mb-1">Paso 4</span>
             <div className="w-9 h-9 text-[#002147]">
               <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current stroke-[5]" aria-hidden="true">
                 <path d="M 18,65 L 82,65 C 82,65 80,42 60,42 L 28,42 L 18,65 Z M 28,42 L 28,26 L 68,26" />
               </svg>
             </div>
-            <span className="text-xs font-semibold text-slate-700 mt-1">Plancha</span>
+            <span className="text-xs font-medium text-slate-700 mt-1">Plancha</span>
           </div>
 
-          <div className="flex flex-col items-center text-center p-3 rounded-xl bg-white border border-slate-200 col-span-2 sm:col-span-1">
-            <span className="text-xs font-bold text-[#0C65A1] mb-1">Paso 5</span>
+          <div className="flex flex-col items-center text-center p-3 rounded-2xl bg-white border border-slate-200/80 col-span-2 sm:col-span-1">
+            <span className="text-xs font-semibold text-[#0C65A1] mb-1">Paso 5</span>
             <div className="w-9 h-9 text-[#002147]">
               <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current stroke-[5]" aria-hidden="true">
                 <circle cx="50" cy="50" r="35" />
                 <text x="50" y="62" fontFamily="sans-serif" fontSize="34" fontWeight="900" textAnchor="middle" fill="currentColor">P</text>
               </svg>
             </div>
-            <span className="text-xs font-semibold text-slate-700 mt-1">Tintorería (Círculo)</span>
+            <span className="text-xs font-medium text-slate-700 mt-1">Tintorería (Círculo)</span>
           </div>
         </div>
       </div>
@@ -646,13 +728,13 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               type="text"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar símbolo (ej: 30°, percloroetileno, lejía, plancha, lana...)"
-              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base lg:text-sm rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F76BB]"
+              placeholder="Buscar símbolo (ej: 30°, percloroetileno, lejía, plancha...)"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base lg:text-sm rounded-2xl border border-slate-300 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0C65A1]"
               aria-label="Buscar símbolo textil"
             />
           </div>
@@ -662,21 +744,25 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
         </div>
 
         {/* Pestañas de categorías */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-          {categorias.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setCategoriaSeleccionada(cat.id)}
-              className={`min-h-[44px] text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer tabular-nums ${
-                categoriaSeleccionada === cat.id
-                  ? 'bg-[#0F76BB] text-white shadow-xs'
-                  : 'bg-[#F4F9FE] text-[#002147] border border-slate-200 hover:bg-[#EDF5FD]'
-              }`}
-            >
-              {cat.label} ({cat.count})
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2 border-b border-slate-200/80 pb-4">
+          {categorias.map((cat) => {
+            const active = categoriaSeleccionada === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategoriaSeleccionada(cat.id)}
+                className={`min-h-[44px] text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition-colors cursor-pointer tabular-nums ${
+                  active
+                    ? 'bg-[#0C65A1] text-white'
+                    : 'bg-[#FAF9F6] text-[#002147] border border-slate-200/90 hover:border-[#0C65A1]'
+                }`}
+              >
+                {cat.label} ({cat.count})
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -687,22 +773,21 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
             key={simbolo.id}
             type="button"
             onClick={() => setSimboloActivo(simbolo)}
-            className="text-left group cursor-pointer rounded-2xl border border-slate-200 bg-white hover:border-[#0F76BB] p-5 transition-all hover:shadow-sm flex flex-col justify-between"
+            className="text-left group cursor-pointer rounded-2xl border border-slate-200/80 bg-[#FAF9F6] hover:border-[#0C65A1] p-5 transition-colors flex flex-col justify-between"
           >
             <div className="w-full">
-              {/* Encabezado con Icono SVG nítido */}
               <div className="flex items-start gap-4 mb-4">
                 <div
-                  className="w-16 h-16 shrink-0 rounded-xl bg-[#F4F9FE] border border-slate-200 p-2 flex items-center justify-center text-[#002147] group-hover:scale-105 transition-transform"
+                  className="w-16 h-16 shrink-0 rounded-2xl bg-white border border-slate-200/80 p-2 flex items-center justify-center text-[#002147]"
                   dangerouslySetInnerHTML={{
-                    __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" aria-label="${simbolo.nombre}">${simbolo.svgCode}</svg>`
+                    __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" aria-label="${simbolo.nombre}">${simbolo.svgCode}</svg>`,
                   }}
                 />
                 <div className="space-y-1 min-w-0">
-                  <span className="inline-block text-[11px] font-bold text-[#0C65A1]">
+                  <span className="inline-block text-xs font-semibold text-[#0C65A1]">
                     {simbolo.categoriaNombre}
                   </span>
-                  <h3 className="text-base font-extrabold text-[#002147] leading-snug">
+                  <h3 className="font-editorial-display text-base font-medium text-[#002147] leading-snug">
                     {simbolo.nombre}
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -711,27 +796,24 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
                 </div>
               </div>
 
-              {/* Significado directo */}
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
                 {simbolo.significado}
               </p>
 
-              {/* Riesgo o precaución */}
-              <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
+              <div className="p-3 rounded-2xl bg-[#FFF8F5] border border-[#9E440E]/20 text-xs text-[#7C3209] space-y-1">
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#9E440E] shrink-0" aria-hidden="true" />
                   <span>Riesgo al tratarlo en casa:</span>
                 </div>
                 <p className="leading-normal">{simbolo.riesgo}</p>
               </div>
             </div>
 
-            {/* Footer de tarjeta con recomendación y enlace */}
-            <div className="w-full mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-500">
-                Consejo experto de Mimos
+            <div className="w-full mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+              <span className="font-medium text-slate-500">
+                Consejo de Mimos
               </span>
-              <span className="font-bold text-[#0C65A1] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+              <span className="font-semibold text-[#0C65A1] group-hover:underline flex items-center gap-1">
                 Ver detalle técnico →
               </span>
             </div>
@@ -739,7 +821,7 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
         ))}
       </div>
 
-      {/* Modal / Ficha Desplegada al hacer clic en un símbolo con Dialog accesible */}
+      {/* Modal de detalle accesible */}
       <Dialog
         isOpen={Boolean(simboloActivo)}
         onClose={() => setSimboloActivo(null)}
@@ -751,16 +833,16 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div
-                  className="w-16 h-16 shrink-0 rounded-2xl bg-[#F4F9FE] border border-slate-200 p-2 text-[#002147] flex items-center justify-center"
+                  className="w-16 h-16 shrink-0 rounded-2xl bg-[#F4F9FE] border border-slate-200/80 p-2 text-[#002147] flex items-center justify-center"
                   dangerouslySetInnerHTML={{
-                    __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" aria-label="${simboloActivo.nombre}">${simboloActivo.svgCode}</svg>`
+                    __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" aria-label="${simboloActivo.nombre}">${simboloActivo.svgCode}</svg>`,
                   }}
                 />
                 <div>
-                  <span className="text-xs font-bold text-[#0C65A1]">
+                  <span className="text-xs font-semibold text-[#0C65A1]">
                     {simboloActivo.categoriaNombre}
                   </span>
-                  <h3 id="simbolo-modal-titulo" className="text-xl font-extrabold text-[#002147]">
+                  <h3 id="simbolo-modal-titulo" className="font-editorial-display text-xl font-medium text-[#002147]">
                     {simboloActivo.nombre}
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -771,40 +853,40 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setSimboloActivo(null)}
-                className="w-10 h-10 rounded-full bg-[#F4F9FE] hover:bg-[#EDF5FD] border border-slate-200 text-[#002147] flex items-center justify-center font-bold text-sm cursor-pointer shrink-0"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-[#FAF9F6] hover:bg-[#F4F9FE] border border-slate-200 text-[#002147] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Cerrar modal"
               >
-                ✕
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-3.5 text-sm text-slate-700">
-              <div className="p-3.5 rounded-xl bg-[#F7F6F2] border border-slate-200">
-                <h4 className="text-xs font-bold text-[#002147] mb-1">
+              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200/80">
+                <h4 className="text-xs font-semibold text-[#002147] mb-1">
                   Fundamento fisicoquímico (Norma ISO)
                 </h4>
                 <p className="leading-relaxed">{simboloActivo.detalleTecnico}</p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
-                <h4 className="text-xs font-bold text-rose-800 mb-1 flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#FFF8F5] border border-[#9E440E]/20 text-[#7C3209]">
+                <h4 className="text-xs font-semibold text-[#9E440E] mb-1 flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Riesgo de error doméstico</span>
                 </h4>
                 <p className="leading-relaxed">{simboloActivo.riesgo}</p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                <h4 className="text-xs font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-                  <span>Recomendación del maestro tintorero (Mimos Vigo)</span>
+              <div className="p-4 rounded-2xl bg-[#F4F9FE] border border-slate-200/80 text-[#002147]">
+                <h4 className="text-xs font-semibold text-[#13733B] mb-1 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#13733B] shrink-0" aria-hidden="true" />
+                  <span>Recomendación de Tintorería Mimos Vigo</span>
                 </h4>
-                <p className="leading-relaxed">{simboloActivo.recomendacionMimos}</p>
+                <p className="leading-relaxed text-slate-700">{simboloActivo.recomendacionMimos}</p>
               </div>
             </div>
 
             {simboloActivo.servicioRelacionado && (
-              <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-3">
                 <span className="text-xs text-slate-600">
                   ¿Dudas con esta prenda?
                 </span>
@@ -814,10 +896,10 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
                     setSimboloActivo(null);
                     onNavigate(simboloActivo.servicioRelacionado!.href, e);
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] font-bold text-xs text-[#0C65A1] hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-xs text-[#0C65A1] hover:underline"
                 >
                   <span>{simboloActivo.servicioRelacionado.texto}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             )}
@@ -825,191 +907,236 @@ export const TextileCareSymbols: React.FC<TextileCareSymbolsProps> = ({ onNaviga
         )}
       </Dialog>
 
-      {/* Tablas Nativas HTML para Motores de Búsqueda y Featured Snippets */}
-      <div className="space-y-8 pt-6">
-        <div className="border-b border-slate-200 pb-3">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#002147]">
+      {/* Tablas comparativas con tarjetas en móvil y tabla completa en desktop */}
+      <div className="space-y-8 pt-4">
+        <div className="border-b border-slate-200/80 pb-3">
+          <h2 className="font-editorial-display text-xl sm:text-2xl font-medium text-[#002147]">
             Tablas comparativas oficiales de temperaturas y fibras textiles
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Respuestas rápidas para consultar temperaturas máximas, compatibilidad con fibras (lana, seda, algodón, lino) y ciclos recomendados.
+            Consulta rápida de temperaturas máximas, compatibilidad con fibras (lana, seda, algodón, lino) y ciclos recomendados.
           </p>
         </div>
 
         {/* Tabla 1: Lavado y Temperaturas */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="space-y-3 md:hidden">
+          {filasLavado.map((row) => (
+            <div
+              key={row.pictograma}
+              className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
+                row.critico
+                  ? 'bg-[#FFF8F5] border-[#9E440E]/25'
+                  : 'bg-[#FAF9F6] border-slate-200/80'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-sm text-[#002147]">{row.pictograma}</span>
+                <span className="font-semibold text-[#0C65A1] tabular-nums">{row.ciclo}</span>
+              </div>
+              <p className="text-slate-700 leading-relaxed">
+                <strong className="text-[#002147]">Fibras:</strong> {row.fibras}
+              </p>
+              <p className="text-[#9E440E] leading-relaxed">
+                <strong>Riesgo si se supera:</strong> {row.riesgo}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead className="bg-[#EDF5FD] text-[#002147] border-b border-slate-200">
+            <thead className="bg-[#F4F9FE] text-[#002147] border-b border-slate-200">
               <tr>
-                <th className="p-3.5 font-extrabold">Pictograma</th>
-                <th className="p-3.5 font-extrabold">Temperatura / Ciclo</th>
-                <th className="p-3.5 font-extrabold">Fibras compatibles</th>
-                <th className="p-3.5 font-extrabold">Consecuencia de superarla</th>
+                <th className="p-3.5 font-semibold">Pictograma</th>
+                <th className="p-3.5 font-semibold">Temperatura / Ciclo</th>
+                <th className="p-3.5 font-semibold">Fibras compatibles</th>
+                <th className="p-3.5 font-semibold">Consecuencia de superarla</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">Cubeta 30°C (1 punto)</td>
-                <td className="p-3.5 font-semibold tabular-nums">Máx 30 °C · Muy suave</td>
-                <td className="p-3.5">Seda, encajes, elastano, ropa técnica deportiva y prendas oscuras</td>
-                <td className="p-3.5 text-rose-700">Pérdida de elasticidad y desteñido acelerado</td>
-              </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">Cubeta 40°C (2 puntos)</td>
-                <td className="p-3.5 font-semibold tabular-nums">Máx 40 °C · Estándar</td>
-                <td className="p-3.5">Algodón de color, poliéster, camisas de diario, vaqueros</td>
-                <td className="p-3.5 text-amber-700">Afieltrado en lanas y encogimiento en viscosa</td>
-              </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">Cubeta 60°C (3 puntos)</td>
-                <td className="p-3.5 font-semibold tabular-nums">Máx 60 °C · Higienizante</td>
-                <td className="p-3.5">Toallas de rizo de algodón, sábanas blancas y mantelerías</td>
-                <td className="p-3.5 text-rose-700">Encogimiento drástico de prendas confeccionadas</td>
-              </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">Mano sumergida</td>
-                <td className="p-3.5 font-semibold tabular-nums">Máx 40 °C · Sin frotar</td>
-                <td className="p-3.5">Cashmere, mohair, angora, seda salvaje, pedrería</td>
-                <td className="p-3.5 text-rose-700">Encogimiento irreversible de hasta 2 tallas en lavadora</td>
-              </tr>
-              <tr className="hover:bg-rose-50/70 bg-rose-50/40">
-                <td className="p-3.5 font-bold text-rose-800">Cubeta tachada</td>
-                <td className="p-3.5 font-bold text-rose-800">Prohibido agua</td>
-                <td className="p-3.5">Americanas sastre, abrigos de lana, vestidos de fiesta</td>
-                <td className="p-3.5 text-rose-700">Deformación estructural de entretelas y hombreras</td>
-              </tr>
+            <tbody className="divide-y divide-slate-200/80 bg-white text-slate-700">
+              {filasLavado.map((row) => (
+                <tr
+                  key={row.pictograma}
+                  className={row.critico ? 'bg-[#FFF8F5]' : 'hover:bg-[#FAF9F6]'}
+                >
+                  <td className={`p-3.5 font-semibold ${row.critico ? 'text-[#9E440E]' : 'text-[#002147]'}`}>
+                    {row.pictograma}
+                  </td>
+                  <td className={`p-3.5 font-medium tabular-nums ${row.critico ? 'text-[#9E440E]' : ''}`}>
+                    {row.ciclo}
+                  </td>
+                  <td className="p-3.5">{row.fibras}</td>
+                  <td className="p-3.5 text-[#9E440E]">{row.riesgo}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
         {/* Tabla 2: Planchado Profesional vs Doméstico */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="space-y-3 md:hidden">
+          {filasPlanchado.map((row) => (
+            <div
+              key={row.icono}
+              className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
+                row.critico
+                  ? 'bg-[#FFF8F5] border-[#9E440E]/25'
+                  : 'bg-[#FAF9F6] border-slate-200/80'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-sm text-[#002147]">{row.icono}</span>
+                <span className="font-semibold text-[#0C65A1] tabular-nums">
+                  {row.temp} · {row.vapor}
+                </span>
+              </div>
+              <p className="text-slate-700 leading-relaxed">
+                <strong className="text-[#002147]">Fibras:</strong> {row.fibras}
+              </p>
+              <p className="text-slate-600 leading-relaxed">
+                <strong className="text-[#002147]">Consejo:</strong> {row.consejo}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead className="bg-[#EDF5FD] text-[#002147] border-b border-slate-200">
+            <thead className="bg-[#F4F9FE] text-[#002147] border-b border-slate-200">
               <tr>
-                <th className="p-3.5 font-extrabold">Icono Plancha</th>
-                <th className="p-3.5 font-extrabold">Temperatura límite</th>
-                <th className="p-3.5 font-extrabold">Fibras indicadas</th>
-                <th className="p-3.5 font-extrabold">Uso de vapor</th>
-                <th className="p-3.5 font-extrabold">Consejo de tintorería</th>
+                <th className="p-3.5 font-semibold">Icono Plancha</th>
+                <th className="p-3.5 font-semibold">Temperatura límite</th>
+                <th className="p-3.5 font-semibold">Fibras indicadas</th>
+                <th className="p-3.5 font-semibold">Uso de vapor</th>
+                <th className="p-3.5 font-semibold">Consejo de tintorería</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">1 punto (•)</td>
-                <td className="p-3.5 font-semibold tabular-nums">110 °C</td>
-                <td className="p-3.5">Acetato, nylon, acrílico, seda natural</td>
-                <td className="p-3.5 font-semibold text-rose-700">Sin vapor</td>
-                <td className="p-3.5">Usar paño húmedo intermedio</td>
-              </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">2 puntos (••)</td>
-                <td className="p-3.5 font-semibold tabular-nums">150 °C</td>
-                <td className="p-3.5">Lana, mezclas poliéster-algodón, viscosa</td>
-                <td className="p-3.5 text-emerald-700 font-semibold">Vapor moderado</td>
-                <td className="p-3.5">Planchar por el revés para no crear brillos</td>
-              </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-bold text-[#002147]">3 puntos (•••)</td>
-                <td className="p-3.5 font-semibold tabular-nums">200 °C</td>
-                <td className="p-3.5">Lino puro, algodón pesado, mantelerías</td>
-                <td className="p-3.5 text-emerald-700 font-semibold">Vapor intenso</td>
-                <td className="p-3.5">Humedecer la prenda antes de comenzar</td>
-              </tr>
-              <tr className="hover:bg-rose-50/70 bg-rose-50/40">
-                <td className="p-3.5 font-bold text-rose-800">Plancha tachada</td>
-                <td className="p-3.5 font-bold text-rose-800 tabular-nums">0 °C (No planchar)</td>
-                <td className="p-3.5">Relleno térmico, cuero sintético, elásticos</td>
-                <td className="p-3.5 text-rose-700">Totalmente prohibido</td>
-                <td className="p-3.5">Tratar con túnel de vapor vertical</td>
-              </tr>
+            <tbody className="divide-y divide-slate-200/80 bg-white text-slate-700">
+              {filasPlanchado.map((row) => (
+                <tr
+                  key={row.icono}
+                  className={row.critico ? 'bg-[#FFF8F5]' : 'hover:bg-[#FAF9F6]'}
+                >
+                  <td className={`p-3.5 font-semibold ${row.critico ? 'text-[#9E440E]' : 'text-[#002147]'}`}>
+                    {row.icono}
+                  </td>
+                  <td className="p-3.5 font-medium tabular-nums">{row.temp}</td>
+                  <td className="p-3.5">{row.fibras}</td>
+                  <td className="p-3.5 font-medium">{row.vapor}</td>
+                  <td className="p-3.5">{row.consejo}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
         {/* Tabla 3: Cuidado Profesional (Círculos P, F, W) */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="space-y-3 md:hidden">
+          <div className="p-4 rounded-2xl border border-slate-200/80 bg-[#FAF9F6] text-xs space-y-1.5">
+            <p className="font-semibold text-sm text-[#002147]">Círculo con P · Percloroetileno</p>
+            <p className="text-slate-700">Trajes sastre, abrigos de paño y faldas plisadas. Exclusivo tintorería.</p>
+            <a href="/tintoreria-vigo" onClick={(e) => onNavigate('/tintoreria-vigo', e)} className="inline-flex items-center min-h-[44px] font-semibold text-[#0C65A1] underline">
+              Limpieza en seco profesional
+            </a>
+          </div>
+          <div className="p-4 rounded-2xl border border-slate-200/80 bg-[#FAF9F6] text-xs space-y-1.5">
+            <p className="font-semibold text-sm text-[#002147]">Círculo con F · Hidrocarburos suaves</p>
+            <p className="text-slate-700">Vestidos de fiesta, sedas naturales y bordados. Riesgo de sangrado en casa.</p>
+          </div>
+          <div className="p-4 rounded-2xl border border-[#0C65A1]/25 bg-[#F4F9FE] text-xs space-y-1.5">
+            <p className="font-semibold text-sm text-[#002147]">Círculo con W · Wet Cleaning (Mimos Navia)</p>
+            <p className="text-slate-700">Edredones de plumón, lanas vírgenes e impermeables con dosificación controlada.</p>
+          </div>
+        </div>
+
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead className="bg-[#EDF5FD] text-[#002147] border-b border-slate-200">
+            <thead className="bg-[#F4F9FE] text-[#002147] border-b border-slate-200">
               <tr>
-                <th className="p-3.5 font-extrabold">Círculo profesional</th>
-                <th className="p-3.5 font-extrabold">Método químico</th>
-                <th className="p-3.5 font-extrabold">Prendas típicas</th>
-                <th className="p-3.5 font-extrabold">¿Se puede hacer en casa?</th>
-                <th className="p-3.5 font-extrabold">Solución en Tintorería Mimos</th>
+                <th className="p-3.5 font-semibold">Círculo profesional</th>
+                <th className="p-3.5 font-semibold">Método químico</th>
+                <th className="p-3.5 font-semibold">Prendas típicas</th>
+                <th className="p-3.5 font-semibold">¿Se puede hacer en casa?</th>
+                <th className="p-3.5 font-semibold">Solución en Tintorería Mimos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-extrabold text-[#002147]">Círculo con P</td>
-                <td className="p-3.5 font-semibold">Percloroetileno y solventes habituales</td>
+            <tbody className="divide-y divide-slate-200/80 bg-white text-slate-700">
+              <tr className="hover:bg-[#FAF9F6]">
+                <td className="p-3.5 font-semibold text-[#002147]">Círculo con P</td>
+                <td className="p-3.5 font-medium">Percloroetileno y solventes habituales</td>
                 <td className="p-3.5">Trajes sastre, abrigos de paño, faldas plisadas</td>
-                <td className="p-3.5 font-bold text-rose-700">No (Exclusivo tintorería)</td>
+                <td className="p-3.5 font-semibold text-[#9E440E]">No (Exclusivo tintorería)</td>
                 <td className="p-3.5">
-                  <a href="/tintoreria-vigo" onClick={(e) => onNavigate('/tintoreria-vigo', e)} className="text-[#0C65A1] font-bold underline">
+                  <a href="/tintoreria-vigo" onClick={(e) => onNavigate('/tintoreria-vigo', e)} className="text-[#0C65A1] font-semibold underline">
                     Limpieza en seco profesional
                   </a>
                 </td>
               </tr>
-              <tr className="hover:bg-[#F4F9FE]">
-                <td className="p-3.5 font-extrabold text-[#002147]">Círculo con F</td>
-                <td className="p-3.5 font-semibold">Solventes de hidrocarburos suaves</td>
+              <tr className="hover:bg-[#FAF9F6]">
+                <td className="p-3.5 font-semibold text-[#002147]">Círculo con F</td>
+                <td className="p-3.5 font-medium">Solventes de hidrocarburos suaves</td>
                 <td className="p-3.5">Vestidos de fiesta, sedas naturales, bordados</td>
-                <td className="p-3.5 font-bold text-rose-700">No (Riesgo de sangrado de tinte)</td>
+                <td className="p-3.5 font-semibold text-[#9E440E]">No (Riesgo de sangrado de tinte)</td>
                 <td className="p-3.5">Tratamiento delicado de alta tintorería</td>
               </tr>
-              <tr className="hover:bg-emerald-50/70 bg-emerald-50/40">
-                <td className="p-3.5 font-extrabold text-emerald-800">Círculo con W</td>
-                <td className="p-3.5 font-semibold">Wet Cleaning (Agua profesional ecológica)</td>
+              <tr className="bg-[#F4F9FE]">
+                <td className="p-3.5 font-semibold text-[#002147]">Círculo con W</td>
+                <td className="p-3.5 font-medium">Wet Cleaning (Agua profesional ecológica)</td>
                 <td className="p-3.5">Edredones de plumón, lanas vírgenes, impermeables</td>
-                <td className="p-3.5 font-bold text-rose-700">No (Requiere dosificación controlada)</td>
-                <td className="p-3.5">
-                  <span className="font-bold text-emerald-800">Especialidad de Mimos Navia</span>
-                </td>
+                <td className="p-3.5 font-semibold text-[#9E440E]">No (Requiere dosificación controlada)</td>
+                <td className="p-3.5 font-semibold text-[#13733B]">Especialidad de Mimos Navia</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Recuadro descargable / imprimible (Link Magnet) */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-dashed border-[#0F76BB]/40 bg-[#F4F9FE] flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0C65A1]">
-            <Printer className="w-4 h-4" aria-hidden="true" />
-            <span>Recurso descargable para casa y lavandería</span>
+      {/* Recuadro imprimible */}
+      <div className="p-6 sm:p-8 rounded-2xl border border-dashed border-[#0C65A1]/40 bg-[#F4F9FE] space-y-3">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0C65A1]">
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              <span>Recurso descargable para casa y lavandería</span>
+            </div>
+            <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
+              Guía de símbolos de lavado para imprimir en A4
+            </h3>
+            <p className="text-sm text-slate-700 max-w-xl leading-relaxed">
+              Hemos preparado esta guía en formato limpio para que puedas imprimirla o guardarla como PDF y resolver cualquier duda rápidamente. Si tu prenda pide P, F o W o tienes dudas con el tejido,{' '}
+              <a
+                href="/tintoreria-vigo"
+                onClick={(e) => onNavigate('/tintoreria-vigo', e)}
+                className="font-semibold text-[#0C65A1] underline underline-offset-2"
+              >
+                consulta nuestra tintorería
+              </a>{' '}
+              o{' '}
+              <a
+                href="/lavanderia-vigo"
+                onClick={(e) => onNavigate('/lavanderia-vigo', e)}
+                className="font-semibold text-[#0C65A1] underline underline-offset-2"
+              >
+                lavandería atendida en Vigo
+              </a>
+              .
+            </p>
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold text-[#002147]">
-            Chuleta de símbolos de lavado para imprimir en A4
-          </h3>
-          <p className="text-sm text-slate-700 max-w-xl leading-relaxed">
-            Hemos maquetado esta guía en formato imprimible limpio para que puedas colgarla junto a tu lavadora o en el cuarto de plancha y resolver cualquier duda en 2 segundos. Si tu prenda pide P, F o W o tienes dudas con el tejido,{' '}
-            <a
-              href="/tintoreria-vigo"
-              onClick={(e) => onNavigate('/tintoreria-vigo', e)}
-              className="font-bold text-[#0C65A1] underline underline-offset-2"
-            >
-              consulta nuestra tintorería
-            </a>{' '}
-            o{' '}
-            <a
-              href="/lavanderia-vigo"
-              onClick={(e) => onNavigate('/lavanderia-vigo', e)}
-              className="font-bold text-[#0C65A1] underline underline-offset-2"
-            >
-              lavandería atendida en Vigo
-            </a>
-            .
-          </p>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-[#0C65A1] hover:bg-[#002147] text-white font-semibold text-sm sm:text-base px-6 py-3 rounded-full transition-colors shrink-0 w-full sm:w-auto cursor-pointer"
+          >
+            <Printer className="w-5 h-5" aria-hidden="true" />
+            <span>Imprimir o Guardar PDF</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handlePrint}
-          className="inline-flex items-center justify-center gap-2.5 min-h-[48px] bg-[#0F76BB] hover:bg-[#0B5C94] text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl transition-colors shadow-xs shrink-0 w-full sm:w-auto cursor-pointer"
-        >
-          <Printer className="w-5 h-5" aria-hidden="true" />
-          <span>Imprimir o Guardar PDF</span>
-        </button>
+
+        {printFeedback && (
+          <p role="status" className="text-xs text-slate-600 pt-1">
+            {printFeedback}
+          </p>
+        )}
       </div>
     </div>
   );

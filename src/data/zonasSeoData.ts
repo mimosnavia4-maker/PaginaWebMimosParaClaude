@@ -329,7 +329,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
       {
         pregunta: '¿Puedo consultar dudas o presupuestos antes de llevar las prendas?',
         respuesta:
-          'Por supuesto. Puedes escribirnos directamente por WhatsApp al 655 536 844 o llamar a la tienda Telas y Más al 605 02 76 52. Con una foto de la prenda o del arreglo te orientamos al instante.',
+          'Por supuesto. Puedes escribirnos directamente por WhatsApp al 655 536 844 o llamar a la tienda Telas y Más al 605 02 76 52. Con una foto de la prenda o del arreglo te orientamos con rapidez.',
       },
       {
         pregunta: 'Si después no puedo desplazarme a recogerlas, ¿podéis llevármelas a casa?',
@@ -418,7 +418,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
         direccion: 'Alcalde Gregorio Espino, 42 · 36205 Vigo',
         href: '/tienda-mimos-gregorio-espino-vigo',
         detalle:
-          'A unos 15 minutos desde Mos por la A-55. Taller propio de costura in situ, tintorería y colada.',
+          'Acceso directo desde Mos por la A-55. Taller propio de costura in situ, tintorería y colada.',
       },
       {
         nombre: 'Sede central Mimos Navia (Vigo)',
@@ -456,7 +456,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
         paso: '03',
         titulo: 'Tratamiento en nuestra planta de Navia y devolución',
         detalle:
-          'Procesamos tus prendas o textiles del hogar en nuestras instalaciones propias de Vigo con secado completo anti-humedad (y gestionamos tus alfombras con taller especialista colaborador) antes de devolvértelos listos.',
+          'Procesamos tus prendas o textiles del hogar en nuestras instalaciones propias de Vigo con secado completo antihumedad (y gestionamos tus alfombras con taller especialista colaborador) antes de devolvértelos listos.',
       },
     ],
     preguntasFrecuentes: [
@@ -506,7 +506,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
         direccion: 'C/ Teixugueiras, 11, bajo 9 · 36212 Vigo',
         href: '/tienda-mimos-navia-vigo',
         detalle:
-          'A unos 10 minutos por la VG-20 desde A Ramallosa o Panxón. Sábados mañana abierto.',
+          'Acceso directo por la VG-20 desde A Ramallosa o Panxón. Sábados por la mañana abierto.',
       },
     ],
     tienePendientes: false,
@@ -535,7 +535,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
       },
       {
         paso: '03',
-        titulo: 'Lavado, secado completo anti-humedad y devolución',
+        titulo: 'Lavado, secado completo antihumedad y devolución',
         detalle:
           'Tratamos tus prendas y textiles del hogar en nuestra planta central de Vigo con secado completo controlado (y gestionamos tus alfombras mediante taller especialista colaborador) antes de devolvértelos embolsados o en percha.',
       },
@@ -559,7 +559,7 @@ const ZONAS_SEO_LOCAL_BASE: ZonaSEOLocal[] = [
       {
         pregunta: '¿Atendéis viviendas vacacionales y pisos turísticos en el Val Miñor?',
         respuesta:
-          'Sí, ofrecemos lavado y secado completo anti-humedad de sábanas, toallas, protectores y nórdicos para propietarios y gestores de alojamientos en Nigrán consultando frecuencia con Mimo.',
+          'Sí, ofrecemos lavado y secado completo antihumedad de sábanas, toallas, protectores y nórdicos para propietarios y gestores de alojamientos en Nigrán consultando frecuencia con Mimo.',
       },
     ],
     whatsappUrl: buildMimoWhatsAppUrl(

@@ -78,7 +78,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
       : 'Tintorería Mimos Navia – C/ Teixugueiras, 11, bajo 9 (Vigo)'
   );
   const [detallesExtra, setDetallesExtra] = useState<string>('');
-  const [copied, setCopied] = useState<boolean>(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
 
   const buildArregloWhatsAppMessage = () => {
     const lines = [
@@ -98,14 +98,43 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
 
   const whatsappArregloUrl = buildMimoWhatsAppUrl(buildArregloWhatsAppMessage());
 
-  const handleCopyMessage = async () => {
+  const copyWithTextareaFallback = (text: string): boolean => {
     try {
-      await navigator.clipboard.writeText(buildArregloWhatsAppMessage());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const succeeded = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return succeeded;
     } catch {
-      // ignore clipboard errors
+      return false;
     }
+  };
+
+  const handleCopyMessage = async () => {
+    const message = buildArregloWhatsAppMessage();
+    let copiedOk = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(message);
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+
+    if (!copiedOk) {
+      copiedOk = copyWithTextareaFallback(message);
+    }
+
+    setCopyStatus(copiedOk ? 'copied' : 'fallback');
+    setTimeout(() => setCopyStatus('idle'), 3500);
   };
 
   const filteredEstablecimientos = useMemo(() => {
@@ -729,7 +758,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#F4F9FE] border border-[#0F76BB]/15 p-5 sm:p-7 space-y-3">
+                <div className="rounded-2xl bg-[#F4F9FE] border border-[#0C65A1]/15 p-5 sm:p-7 space-y-3">
                   <div className="flex items-center gap-3.5">
                     <img
                       src="/images/ositos/osito-tintoreria.webp"
@@ -955,7 +984,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   )
                 }
                 aria-label="Filtrar por servicio confirmado"
-                className="hidden md:block min-h-[44px] px-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-[#002147] focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="hidden md:block min-h-[44px] px-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-[#002147] focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               >
                 <option value="costura_arreglos">
                   Costura y arreglos ({PUNTOS_CON_COSTURA.length})
@@ -971,7 +1000,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   setSelectedTipo(e.target.value as 'todos' | 'tienda' | 'punto')
                 }
                 aria-label="Filtrar por tienda propia o punto colaborador"
-                className="hidden md:block min-h-[44px] px-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-[#002147] focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="hidden md:block min-h-[44px] px-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-[#002147] focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               >
                 <option value="todos">Tiendas y colaboradores</option>
                 <option value="tienda">
@@ -994,7 +1023,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Calle, localidad o CP..."
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-slate-800 placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-full border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-slate-800 placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                 />
               </div>
 
@@ -1007,7 +1036,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                       e.target.checked ? 'todos_servicios' : 'costura_arreglos'
                     )
                   }
-                  className="w-4 h-4 rounded border-slate-300 text-[#0F76BB] focus:ring-[#0F76BB]"
+                  className="w-4 h-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0C65A1]"
                 />
                 <span>Incluir puntos sin costura ({REGISTROS_PUNTOS.length} en total)</span>
               </label>
@@ -1346,7 +1375,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 value={detallesExtra}
                 onChange={(e) => setDetallesExtra(e.target.value)}
                 placeholder="Ej.: Es un pantalón de traje con vuelta, o un abrigo con forro..."
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               />
             </div>
 
@@ -1371,7 +1400,7 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 onClick={handleCopyMessage}
                 className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-slate-300 bg-white hover:border-[#002147] px-5 py-3 rounded-full text-xs font-medium text-[#002147] cursor-pointer transition-colors"
               >
-                {copied ? (
+                {copyStatus === 'copied' ? (
                   <>
                     <Check className="w-4 h-4 text-[#13733B]" aria-hidden="true" />
                     <span>Copiado</span>
@@ -1384,6 +1413,12 @@ export const ClothingAlterationsPage: React.FC<ClothingAlterationsPageProps> = (
                 )}
               </button>
             </div>
+
+            {copyStatus === 'fallback' && (
+              <p role="status" aria-live="polite" className="text-xs text-[#9E440E] text-center">
+                No pudimos copiar el texto automáticamente en este navegador; pulsa directamente el botón verde de WhatsApp para enviarlo.
+              </p>
+            )}
 
             <p className="text-xs text-slate-600 text-center">
               El presupuesto definitivo y el plazo de entrega se confirman al revisar la prenda en el establecimiento.

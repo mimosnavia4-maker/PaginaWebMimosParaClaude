@@ -269,7 +269,39 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   </p>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                {/* Vista móvil apilada sin scroll horizontal */}
+                <div className="md:hidden space-y-3">
+                  {detalle.comparativaTabla.filas.map((fila) => (
+                    <article
+                      key={fila.criterio}
+                      className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3"
+                    >
+                      <h3 className="font-editorial-display text-base font-medium text-[#002147]">
+                        {fila.criterio}
+                      </h3>
+                      <dl className="space-y-2 text-xs">
+                        {detalle.comparativaTabla!.columnas.map((col, idx) => (
+                          <div
+                            key={col}
+                            className={`rounded-xl p-2.5 ${
+                              idx === 0
+                                ? 'bg-[#F4F9FE] border border-[#0C65A1]/15'
+                                : 'bg-[#FAF9F6] border border-slate-200/70'
+                            }`}
+                          >
+                            <dt className="font-semibold text-[#002147] mb-0.5">{col}</dt>
+                            <dd className="text-slate-700 leading-relaxed">
+                              {fila.valores[idx]}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Tabla comparativa en escritorio */}
+                <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                   <table className="w-full min-w-[680px] text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr className="bg-[#F4F9FE] text-[#002147] border-b border-slate-200">
@@ -363,7 +395,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                     <strong className="font-semibold text-[#002147]">1. Foto o tipo de prenda/artículo:</strong> muestra el tejido completo y, si hay manchas o rozaduras, un detalle cercano.
                   </li>
                   <li>
-                    <strong className="font-semibold text-[#002147]">2. Etiqueta de composición y cuidado:</strong> ayuda a confirmar tratamiento al instante (o si pide teñido / impermeabilizado).
+                    <strong className="font-semibold text-[#002147]">2. Etiqueta de composición y cuidado:</strong> ayuda a confirmar el tratamiento adecuado (o si pide teñido / impermeabilizado).
                   </li>
                   <li>
                     <strong className="font-semibold text-[#002147]">3. Tienda o zona de entrega:</strong> indícanos si prefieres entregar sin mínimo en tiendas/puntos o consultar ruta a domicilio.
@@ -399,7 +431,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                         id="service-consulta-select"
                         value={selectedOpcion}
                         onChange={(e) => setSelectedOpcion(e.target.value)}
-                        className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-base lg:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-base lg:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1]"
                       >
                         {detalle.consultaOpciones.map((op) => (
                           <option key={op} value={op}>
@@ -422,7 +454,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                         value={notaConsulta}
                         onChange={(e) => setNotaConsulta(e.target.value)}
                         placeholder={detalle.consultaPlaceholder}
-                        className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-base lg:text-sm placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB]"
+                        className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-base lg:text-sm placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1]"
                       />
                     </div>
                   </div>
@@ -445,7 +477,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
               ) : (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-700 leading-[1.6] font-normal">
-                    Nuestro asistente <strong className="font-semibold text-[#002147]">Mimo</strong> te indica las condiciones al instante por WhatsApp según tus prendas y zona:
+                    Nuestro asistente <strong className="font-semibold text-[#002147]">Mimo</strong> te indica las condiciones por WhatsApp según tus prendas y zona:
                   </p>
                   <a
                     href={servicio.whatsappUrl}
@@ -695,10 +727,10 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   key={link.href}
                   href={link.href}
                   onClick={(e) => onNavigate(link.href, e)}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between hover:border-[#0F76BB] transition-colors"
+                  className="group rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between hover:border-[#0C65A1] transition-colors"
                 >
                   <div className="space-y-2 mb-4">
-                    <h3 className="text-sm sm:text-base font-semibold text-[#002147] group-hover:text-[#0F76BB] transition-colors">
+                    <h3 className="text-sm sm:text-base font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
                       {link.titulo}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] font-normal">
@@ -785,7 +817,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 key={s.id}
                 href={s.url}
                 onClick={(e) => onNavigate(s.url, e)}
-                className="p-4 min-h-[48px] rounded-2xl border border-slate-200 hover:border-[#0F76BB] bg-[#FAF9F6] flex items-center justify-between gap-2 transition-colors"
+                className="p-4 min-h-[48px] rounded-2xl border border-slate-200 hover:border-[#0C65A1] bg-[#FAF9F6] flex items-center justify-between gap-2 transition-colors"
               >
                 <span className="text-xs sm:text-sm font-semibold text-[#002147]">
                   {s.index}. {s.titulo}
@@ -798,7 +830,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           <a
             href="/"
             onClick={(e) => onNavigate('/', e)}
-            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0F76BB]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#002147] hover:text-[#0C65A1]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Volver a la portada de Tintorería Mimos Navia</span>

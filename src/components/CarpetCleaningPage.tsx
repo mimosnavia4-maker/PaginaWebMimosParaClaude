@@ -74,7 +74,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
     'Quiero consultar recogida y entrega a domicilio'
   );
   const [observaciones, setObservaciones] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
 
   const [mobileSpecsTab, setMobileSpecsTab] = useState<'tipos' | 'medir' | 'flecos'>(
     'tipos'
@@ -160,14 +160,43 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
 
   const whatsappUrl = buildMimoWhatsAppUrl(buildCarpetWhatsAppMessage());
 
-  const handleCopy = async () => {
+  const copyWithTextareaFallback = (text: string): boolean => {
     try {
-      await navigator.clipboard.writeText(buildCarpetWhatsAppMessage());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const succeeded = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return succeeded;
     } catch {
-      // ignore clipboard errors
+      return false;
     }
+  };
+
+  const handleCopy = async () => {
+    const message = buildCarpetWhatsAppMessage();
+    let copiedOk = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(message);
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+
+    if (!copiedOk) {
+      copiedOk = copyWithTextareaFallback(message);
+    }
+
+    setCopyStatus(copiedOk ? 'copied' : 'fallback');
+    setTimeout(() => setCopyStatus('idle'), 3500);
   };
 
   const scrollToSection = (id: string) => {
@@ -388,7 +417,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 mobileSpecsTab === 'medir' ? 'block' : 'hidden md:block'
               }`}
             >
-              <div className="rounded-2xl border border-[#0F76BB]/20 bg-[#F4F9FE] p-5 sm:p-7 space-y-4 sm:space-y-5">
+              <div className="rounded-2xl border border-[#0C65A1]/20 bg-[#F4F9FE] p-5 sm:p-7 space-y-4 sm:space-y-5">
                 <div className="flex items-center gap-2 text-[#0C65A1]">
                   <Ruler className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em]">
@@ -408,7 +437,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 space-y-3">
                   <div className="grid grid-cols-12 gap-3 items-center">
                     <div className="col-span-7">
-                      <div className="aspect-[3/2] rounded-xl border border-dashed border-[#0F76BB] bg-[#F4F9FE] flex flex-col items-center justify-center p-2.5 sm:p-3 text-center">
+                      <div className="aspect-[3/2] rounded-xl border border-dashed border-[#0C65A1] bg-[#F4F9FE] flex flex-col items-center justify-center p-2.5 sm:p-3 text-center">
                         <span className="text-[10px] sm:text-[11px] font-mono font-semibold text-[#0C65A1] uppercase">
                           Largo (ej. 2,40 m) →
                         </span>
@@ -421,7 +450,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       </div>
                     </div>
                     <div className="col-span-5 flex flex-col items-center">
-                      <div className="w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-full border border-dashed border-[#0F76BB] bg-[#F4F9FE] flex flex-col items-center justify-center p-1.5 sm:p-2 text-center">
+                      <div className="w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-full border border-dashed border-[#0C65A1] bg-[#F4F9FE] flex flex-col items-center justify-center p-1.5 sm:p-2 text-center">
                         <span className="text-[10px] font-mono font-semibold text-[#0C65A1]">
                           ← Ø →
                         </span>
@@ -658,7 +687,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       key={t.id}
                       href={href}
                       onClick={(e) => onNavigate(href, e)}
-                      className="group p-3.5 rounded-xl bg-[#FAF9F6] border border-slate-200/80 hover:border-[#0F76BB] transition-colors flex flex-col justify-between"
+                      className="group p-3.5 rounded-xl bg-[#FAF9F6] border border-slate-200/80 hover:border-[#0C65A1] transition-colors flex flex-col justify-between"
                     >
                       <div>
                         <p className="font-semibold text-[#002147] group-hover:text-[#0C65A1] transition-colors">
@@ -691,7 +720,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#0F76BB]/20 bg-[#F4F9FE] p-5 sm:p-7">
+              <div className="rounded-2xl border border-[#0C65A1]/20 bg-[#F4F9FE] p-5 sm:p-7">
                 <div className="flex items-center gap-2 text-[#0C65A1] mb-2">
                   <Camera className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <h3 className="font-editorial-display text-lg sm:text-xl font-medium text-[#002147]">
@@ -849,7 +878,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#002147] border-[#002147] text-white'
-                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                       }`}
                     >
                       {opt.label}
@@ -970,7 +999,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       value={largo}
                       onChange={(e) => setLargo(e.target.value)}
                       placeholder="Ej.: 2,40 o 240"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                   <div>
@@ -987,7 +1016,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       value={ancho}
                       onChange={(e) => setAncho(e.target.value)}
                       placeholder="Ej.: 1,70 o 170"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                     />
                   </div>
                 </div>
@@ -1006,7 +1035,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                     value={diametro}
                     onChange={(e) => setDiametro(e.target.value)}
                     placeholder="Ej.: 1,60 o 160"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
                   />
                 </div>
               )}
@@ -1017,13 +1046,13 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                     type="checkbox"
                     checked={tieneFlecos}
                     onChange={(e) => setTieneFlecos(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#0F76BB] focus:ring-[#0F76BB]"
+                    className="w-4 h-4 rounded border-slate-300 text-[#0C65A1] focus:ring-[#0C65A1]"
                   />
                   <span>Tiene flecos en los extremos</span>
                 </label>
 
                 {estimatedAreaM2 && formattedNormalizedMeasure && (
-                  <span className="font-mono font-medium text-[#0C65A1] bg-[#F4F9FE] px-3 py-1 rounded-full border border-[#0F76BB]/20 tabular-nums">
+                  <span className="font-mono font-medium text-[#0C65A1] bg-[#F4F9FE] px-3 py-1 rounded-full border border-[#0C65A1]/20 tabular-nums">
                     {formattedNormalizedMeasure} · aprox. {estimatedAreaM2.toFixed(2).replace('.', ',')} m²
                   </span>
                 )}
@@ -1062,7 +1091,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                       className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#002147] border-[#002147] text-white'
-                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0F76BB]'
+                          : 'bg-[#FAF9F6] border-slate-200 text-[#002147] hover:border-[#0C65A1]'
                       }`}
                     >
                       {opt.label}
@@ -1149,7 +1178,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 value={observaciones}
                 onChange={(e) => setObservaciones(e.target.value)}
                 placeholder="Ej.: Mancha de café y flecos algo sueltos. Disponible por las tardes."
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0F76BB] focus:border-[#0F76BB] focus:outline-hidden transition-colors"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAF9F6] text-base sm:text-sm text-[#002147] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#0C65A1] focus:border-[#0C65A1] focus:outline-hidden transition-colors"
               />
             </div>
 
@@ -1174,7 +1203,7 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 onClick={handleCopy}
                 className="min-h-[48px] inline-flex items-center justify-center gap-1.5 border border-slate-300 bg-white hover:border-[#002147] px-5 py-3 rounded-full text-xs font-medium text-[#002147] cursor-pointer transition-colors"
               >
-                {copied ? (
+                {copyStatus === 'copied' ? (
                   <>
                     <Check className="w-4 h-4 text-[#13733B]" aria-hidden="true" />
                     <span>Mensaje copiado</span>
@@ -1187,6 +1216,12 @@ export const CarpetCleaningPage: React.FC<CarpetCleaningPageProps> = ({
                 )}
               </button>
             </div>
+
+            {copyStatus === 'fallback' && (
+              <p role="status" aria-live="polite" className="text-xs text-[#9E440E] text-center">
+                No pudimos copiar el texto automáticamente en este navegador; pulsa directamente el botón verde de WhatsApp para enviarlo.
+              </p>
+            )}
 
             <p className="text-xs text-slate-600 text-center leading-relaxed">
               El presupuesto queda confirmado una vez que Mimo revise medidas, características y fotos de tu alfombra en WhatsApp.

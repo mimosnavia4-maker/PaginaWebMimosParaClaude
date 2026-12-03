@@ -183,7 +183,7 @@ export const PreviewWhyAndGuidesSection: React.FC<PreviewWhyAndGuidesSectionProp
                 Preguntas frecuentes sobre tintorería, plazos y recogida en Vigo
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-[1.65] font-normal">
-                Si quieres orientarte al instante para una prenda concreta o un sofá, envíanos una fotografía por WhatsApp antes de venir.
+                Si quieres orientarte mejor para una prenda concreta o un sofá, envíanos una fotografía por WhatsApp antes de venir.
               </p>
               <a
                 href={CONTACT_INFO.whatsappGeneralHref}

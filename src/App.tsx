@@ -535,14 +535,14 @@ export function App() {
       <div inert={mimoOpen} className="flex flex-col flex-1">
         {/* Aviso amable de disponibilidad de mapa para visitantes */}
         {quotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs sm:text-sm text-center sticky top-0 z-50 shadow-xs flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <div className="bg-[#FFF8F5] border-b border-[#9E440E]/20 text-[#9E440E] px-4 py-2.5 text-xs sm:text-sm text-center sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span>
               El mapa interactivo se encuentra temporalmente en mantenimiento. Nuestras 3 tiendas propias y 5 puntos colaboradores atienden con total normalidad.
             </span>
             <a
               href="/#puntos"
               onClick={(e) => handleNavigate('/#puntos', e)}
-              className="underline font-bold text-amber-950 hover:text-amber-700"
+              className="underline font-semibold text-[#002147] hover:text-[#0C65A1]"
             >
               Ver direcciones, horarios y teléfonos
             </a>

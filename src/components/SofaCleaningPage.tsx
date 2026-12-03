@@ -538,7 +538,7 @@ export const SofaCleaningPage: React.FC<SofaCleaningPageProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#0F76BB]/20 bg-[#F4F9FE] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="rounded-2xl border border-[#0C65A1]/20 bg-[#F4F9FE] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-[0.06em] font-medium text-[#0C65A1]">
                   <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
